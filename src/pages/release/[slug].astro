@@ -1,0 +1,75 @@
+---
+import Base from '../../layouts/Base.astro';
+import Cover from '../../components/Cover.astro';
+import AlbumGrid from '../../components/AlbumGrid.astro';
+import { db, longDate, weekStart, weekLabel, amazonUrl, variantLabel, artistSlug, labelSlug, slugify, albumSummary, type Album } from '../../lib/data';
+import { albumLd, faqLd } from '../../lib/ld';
+import { AMAZON_TAG } from '../../lib/site';
+export function getStaticPaths() { return db().albums.map((album) => ({ params: { slug: album.slug }, props: { album } })); }
+const { album } = Astro.props as { album: Album };
+const { artists } = db();
+const w = weekStart(album.firstDate);
+const summary = albumSummary(album);
+const labelNames = album.labels.map((l) => l.name).join(', ');
+const qa: [string, string][] = [
+  [`When is ${album.title} by ${album.artistLine} released on vinyl?`, `${album.title} is released on vinyl on ${longDate(album.firstDate)}${album.variants.length > 1 ? `, with ${album.variants.length} vinyl variants listed` : ''}.`],
+  ...(labelNames ? [[`What label released ${album.title} on vinyl?`, `${album.title} is released on vinyl by ${labelNames}.`] as [string, string]] : []),
+  ...(album.variants.length > 1 ? [[`What vinyl variants of ${album.title} are there?`, album.variants.map((v) => `${variantLabel(v)} (${v.labels[0]?.catno || 'no cat. no.'}, ${longDate(v.released)})`).join('; ') + '.'] as [string, string]] : []),
+];
+const more = album.artists.flatMap((a) => artists.get(artistSlug(a))?.albums || []).filter((x) => x !== album).slice(0, 8);
+---
+<Base title={`${album.artistLine} – ${album.title} (Vinyl, ${album.firstDate.slice(0, 4)})`} description={summary}
+  crumbs={[{ name: weekLabel(w), href: `/week/${w}/` }, { name: album.title, href: `/release/${album.slug}/` }]}
+  jsonld={[albumLd(album), faqLd(qa)]}>
+  <article class="album">
+    <div class="album-top">
+      <Cover src={album.cover} alt={`${album.artistLine} – ${album.title} vinyl cover`} size={500} eager />
+      <div>
+        <h1>{album.title}</h1>
+        <p class="by">by {album.artists.map((a, i) => <>{a.name === 'Various' ? 'Various Artists' : <a href={`/artist/${artistSlug(a)}/`}>{a.name}</a>}{i < album.artists.length - 1 ? (a.join && a.join !== ',' ? ` ${a.join} ` : ', ') : ''}</>)}</p>
+        <p class="summary">{summary}</p>
+        <dl class="facts">
+          <dt>Vinyl release date</dt><dd><time datetime={album.firstDate}>{longDate(album.firstDate)}</time> · <a href={`/week/${w}/`}>see that week</a></dd>
+          {album.labels.length > 0 && <><dt>Label</dt><dd>{album.labels.map((l, i) => <>{i > 0 && ', '}<a href={`/label/${labelSlug(l)}/`}>{l.name}</a></>)}</dd></>}
+          {album.genres.length > 0 && <><dt>Genre</dt><dd>{album.genres.map((g, i) => <>{i > 0 && ', '}<a href={`/genre/${slugify(g)}/`}>{g}</a></>)}</dd></>}
+          {album.styles.length > 0 && <><dt>Style</dt><dd>{album.styles.map((g, i) => <>{i > 0 && ', '}<a href={`/style/${slugify(g)}/`}>{g}</a></>)}</dd></>}
+        </dl>
+        <a class="buy big" href={amazonUrl(album)} rel="sponsored nofollow noopener" target="_blank">Find this vinyl on Amazon</a>
+        <p class="fine">{AMAZON_TAG ? 'As an Amazon Associate we earn from qualifying purchases.' : 'Opens Amazon search results.'} Availability varies by variant.</p>
+      </div>
+    </div>
+
+    <section>
+      <h2>Vinyl variants ({album.variants.length})</h2>
+      <table class="variants">
+        <thead><tr><th>Format</th><th>Label / Cat. no.</th><th>Country</th><th>Released</th><th>Barcode</th><th></th></tr></thead>
+        <tbody>
+          {album.variants.map((v) => (
+            <tr>
+              <td>{variantLabel(v)}</td>
+              <td>{v.labels.map((l) => `${l.name}${l.catno && l.catno !== 'none' ? ` – ${l.catno}` : ''}`).join('; ')}</td>
+              <td>{v.country || '–'}</td>
+              <td><time datetime={v.released}>{longDate(v.released)}</time></td>
+              <td>{v.barcodes[0] || '–'}</td>
+              <td><a href={v.uri}>Data provided by Discogs</a></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+
+    {album.tracklist.length > 0 && (
+      <section>
+        <h2>Tracklist</h2>
+        <ol class="tracks">{album.tracklist.map((t) => <li><span class="pos">{t.p}</span> {t.t} {t.d && <span class="dur">{t.d}</span>}</li>)}</ol>
+      </section>
+    )}
+
+    <section class="faq">
+      <h2>Quick answers</h2>
+      {qa.map(([q, a]) => <><h3>{q}</h3><p>{a}</p></>)}
+    </section>
+
+    {more.length > 0 && <section><h2>More new vinyl from {album.artistLine}</h2><AlbumGrid albums={more} /></section>}
+  </article>
+</Base>

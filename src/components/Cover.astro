@@ -1,0 +1,8 @@
+---
+interface Props { src: string | null; alt: string; size?: number; eager?: boolean }
+const { src, alt, size = 250, eager = false } = Astro.props;
+const initials = alt.split(/\s+/).slice(0, 2).map((w) => w[0] || '').join('').toUpperCase();
+---
+{src
+  ? <img class="cover" src={src.replace('front-500', `front-${size <= 250 ? 250 : 500}`)} alt={alt} width={size} height={size} loading={eager ? 'eager' : 'lazy'} decoding="async" />
+  : <div class="cover ph" role="img" aria-label={alt} style={`width:${size}px;height:${size}px`}><span>{initials}</span></div>}

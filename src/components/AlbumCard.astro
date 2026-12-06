@@ -1,0 +1,19 @@
+---
+import type { Album } from '../lib/data';
+import { shortDate, amazonUrl } from '../lib/data';
+import Cover from './Cover.astro';
+interface Props { album: Album; showDate?: boolean }
+const { album, showDate = true } = Astro.props;
+---
+<article class="card">
+  <a href={`/release/${album.slug}/`} class="card-link">
+    <Cover src={album.cover} alt={`${album.artistLine} – ${album.title} vinyl cover`} />
+    <h3>{album.title}</h3>
+  </a>
+  <p class="artist">{album.artistLine}</p>
+  <p class="meta">
+    {showDate && <time datetime={album.firstDate}>{shortDate(album.firstDate)}</time>}
+    {[showDate ? '' : null, album.labels[0]?.name, album.variants.length > 1 ? `${album.variants.length} variants` : null].filter((x) => x != null).join(' · ')}
+  </p>
+  <a class="buy" href={amazonUrl(album)} rel="sponsored nofollow noopener" target="_blank">Find on Amazon</a>
+</article>

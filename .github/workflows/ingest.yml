@@ -1,0 +1,42 @@
+name: Daily Discogs import
+
+on:
+  schedule:
+    - cron: '15 9 * * *' # daily, 09:15 UTC
+  workflow_dispatch:
+    inputs:
+      max_details:
+        description: Max Discogs release lookups this run
+        default: '2500'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ingest
+  cancel-in-progress: false
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Import from Discogs
+        env:
+          DISCOGS_TOKEN: ${{ secrets.DISCOGS_TOKEN }}
+          MAX_DETAILS: ${{ inputs.max_details || '2500' }}
+          TIME_BUDGET_MIN: '300'
+        run: node scripts/ingest.mjs
+      - name: Commit data
+        run: |
+          git config user.name "newonvinyl-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          git diff --cached --quiet && exit 0
+          git commit -m "Data: daily Discogs import $(date -u +%F)"
+          git pull --rebase origin main
+          git push

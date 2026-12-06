@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro';
+import { db, weekLabel, currentWeek } from '../lib/data';
+const { weeks, weekList } = db();
+const cw = currentWeek();
+const byMonth = new Map<string, string[]>();
+for (const w of [...weekList].reverse()) {
+  const m = new Date(w + 'T00:00:00Z').toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+  (byMonth.get(m) || byMonth.set(m, []).get(m)!).push(w);
+}
+---
+<Base title="All vinyl release weeks" description="Browse new vinyl releases week by week, from September 2026 to today and upcoming weeks." crumbs={[{ name: 'All weeks', href: '/weeks/' }]}>
+  <h1>All release weeks</h1>
+  {[...byMonth.entries()].map(([m, ws]) => (
+    <section>
+      <h2>{m}</h2>
+      <ul class="weeks">
+        {ws.map((w) => <li><a href={`/week/${w}/`}>{weekLabel(w)}</a> <span class="count">{weeks.get(w)!.length} releases{w === cw ? ' · this week' : w > cw ? ' · upcoming' : ''}</span></li>)}
+      </ul>
+    </section>
+  ))}
+</Base>

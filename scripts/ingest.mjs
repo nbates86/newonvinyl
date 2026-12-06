@@ -1,0 +1,215 @@
+// Daily ingest: Discogs (catalog data, CC0) + MusicBrainz / Cover Art Archive (covers).
+// Discogs images are NOT used: the Discogs API terms class them as Restricted Data.
+// Env: DISCOGS_TOKEN (required), MAX_DETAILS, MAX_SEARCH_PAGES, MAX_COVER_LOOKUPS, START_DATE.
+import fs from 'node:fs/promises';
+import path from 'node:path';
+
+const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const DATA = path.join(ROOT, 'data');
+const REL_DIR = path.join(DATA, 'releases');
+const SEEN_FILE = path.join(DATA, 'seen.json');
+const META_FILE = path.join(DATA, 'meta.json');
+const PENDING_FILE = path.join(DATA, 'pending.json');
+
+const TOKEN = process.env.DISCOGS_TOKEN;
+if (!TOKEN) { console.error('DISCOGS_TOKEN is not set'); process.exit(1); }
+const START_DATE = process.env.START_DATE || '2026-09-01';
+const MAX_DETAILS = +(process.env.MAX_DETAILS || 2500);
+const MAX_SEARCH_PAGES = +(process.env.MAX_SEARCH_PAGES || 40);
+const MAX_COVER_LOOKUPS = +(process.env.MAX_COVER_LOOKUPS || 1500);
+const TIME_BUDGET_MS = +(process.env.TIME_BUDGET_MIN || 300) * 60_000;
+const UA = 'NewOnVinyl/1.0 (+https://newonvinyl.com/about/)';
+const started = Date.now();
+const outOfTime = () => Date.now() - started > TIME_BUDGET_MS;
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const today = new Date();
+const startYear = +START_DATE.slice(0, 4);
+const years = [];
+for (let y = startYear; y <= today.getUTCFullYear() + 1; y++) years.push(y);
+
+// Discogs genres (top-level). Searching per genre keeps each query under the search result cap.
+const GENRES = ['Rock', 'Electronic', 'Pop', 'Hip Hop', 'Jazz', 'Funk / Soul', 'Folk, World, & Country',
+  'Classical', 'Reggae', 'Latin', 'Blues', 'Stage & Screen', 'Non-Music', 'Children\'s', 'Brass & Military'];
+
+// ---------- Discogs client with rate limiting ----------
+let remaining = 60;
+async function discogs(url, attempt = 0) {
+  if (remaining <= 3) await sleep(15_000);
+  else await sleep(1050); // ~57 req/min
+  const res = await fetch(url, { headers: { Authorization: `Discogs token=${TOKEN}`, 'User-Agent': UA } });
+  remaining = +(res.headers.get('x-discogs-ratelimit-remaining') ?? remaining);
+  if (res.status === 429 || res.status >= 500) {
+    if (attempt >= 5) throw new Error(`Discogs ${res.status} for ${url}`);
+    await sleep(30_000 * (attempt + 1));
+    return discogs(url, attempt + 1);
+  }
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`Discogs ${res.status} for ${url}: ${await res.text()}`);
+  return res.json();
+}
+
+// ---------- MusicBrainz (1 req/s) ----------
+async function mb(url) {
+  await sleep(1100);
+  const res = await fetch(url, { headers: { 'User-Agent': UA, Accept: 'application/json' } });
+  if (res.status === 503) { await sleep(5000); return null; }
+  if (!res.ok) return null;
+  return res.json();
+}
+async function caaHas(url) {
+  try {
+    const res = await fetch(url, { method: 'HEAD', redirect: 'manual', headers: { 'User-Agent': UA } });
+    return res.status >= 200 && res.status < 400;
+  } catch { return false; }
+}
+
+// ---------- storage ----------
+async function readJson(file, fallback) {
+  try { return JSON.parse(await fs.readFile(file, 'utf8')); } catch { return fallback; }
+}
+async function loadReleases() {
+  const map = new Map();
+  for (const f of await fs.readdir(REL_DIR).catch(() => [])) {
+    if (!f.endsWith('.json')) continue;
+    for (const r of await readJson(path.join(REL_DIR, f), [])) map.set(r.id, r);
+  }
+  return map;
+}
+async function saveReleases(map) {
+  const byMonth = {};
+  for (const r of map.values()) (byMonth[r.released.slice(0, 7)] ||= []).push(r);
+  for (const f of await fs.readdir(REL_DIR).catch(() => [])) if (f.endsWith('.json')) await fs.rm(path.join(REL_DIR, f));
+  for (const [m, list] of Object.entries(byMonth)) {
+    list.sort((a, b) => a.released.localeCompare(b.released) || a.id - b.id);
+    await fs.writeFile(path.join(REL_DIR, `${m}.json`), JSON.stringify(list, null, 0).replace(/\},\{"id"/g, '},\n{"id"') + '\n');
+  }
+}
+
+// ---------- normalisation ----------
+const clean = (s = '') => s.replace(/\s\(\d+\)$/, '').trim(); // "Artist (2)" -> "Artist"
+function normalize(d) {
+  const barcodes = (d.identifiers || []).filter((i) => i.type === 'Barcode')
+    .map((i) => i.value.replace(/[^0-9]/g, '')).filter((v) => v.length >= 8);
+  return {
+    id: d.id,
+    masterId: d.master_id || null,
+    title: d.title,
+    artists: (d.artists || []).map((a) => ({ id: a.id, name: clean(a.anv || a.name), join: a.join || '' })),
+    labels: dedupe((d.labels || []).map((l) => ({ id: l.id, name: clean(l.name), catno: l.catno })), (l) => l.id),
+    released: d.released,
+    country: d.country || null,
+    genres: d.genres || [],
+    styles: d.styles || [],
+    formats: (d.formats || []).map((f) => ({ name: f.name, qty: f.qty, descriptions: f.descriptions || [], text: f.text || '' })),
+    barcodes: [...new Set(barcodes)].slice(0, 3),
+    tracklist: (d.tracklist || []).filter((t) => t.type_ === 'track').map((t) => ({ p: t.position, t: t.title, d: t.duration || '' })),
+    notes: (d.notes || '').slice(0, 600),
+    uri: d.uri || `https://www.discogs.com/release/${d.id}`,
+    cover: null,
+    coverChecked: false,
+  };
+}
+function dedupe(arr, key) { const s = new Set(); return arr.filter((x) => !s.has(key(x)) && s.add(key(x))); }
+const fullDate = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s || '') && !s.endsWith('-00') && !s.includes('-00-');
+
+// ---------- main ----------
+const releases = await loadReleases();
+const seen = await readJson(SEEN_FILE, {}); // id -> released string (or '' when unknown)
+const meta = await readJson(META_FILE, {});
+console.log(`Loaded ${releases.size} releases, ${Object.keys(seen).length} seen ids`);
+
+// 1) Search for candidate vinyl releases.
+//    Per (year, genre): scan the newest pages until nothing new turns up, then continue the
+//    backfill from where the previous run stopped (meta.backfillPage) until the end is reached.
+const backfillPage = meta.backfillPage || {};
+const candidates = new Set((await readJson(PENDING_FILE, [])).filter((id) => !(id in seen)));
+let searchCalls = 0;
+async function searchPage(year, genre, page) {
+  const q = new URLSearchParams({ type: 'release', format: 'Vinyl', year: String(year), genre,
+    sort: 'date_added', sort_order: 'desc', per_page: '100', page: String(page) });
+  const res = await discogs(`https://api.discogs.com/database/search?${q}`);
+  searchCalls++;
+  let fresh = 0;
+  for (const r of res?.results || []) if (!(r.id in seen) && !candidates.has(r.id)) { candidates.add(r.id); fresh++; }
+  return { fresh, pages: res?.pagination?.pages || 0, items: res?.pagination?.items || 0 };
+}
+for (const year of years) {
+  for (const genre of GENRES) {
+    if (outOfTime()) break;
+    const key = `${year}|${genre}`;
+    // head scan
+    let stale = 0, page = 1, info;
+    do {
+      info = await searchPage(year, genre, page);
+      if (page === 1) console.log(`search ${key}: ${info.items} items, ${info.pages} pages`);
+      stale = info.fresh ? 0 : stale + 1;
+      page++;
+    } while (page <= info.pages && page <= 10 && stale < 2 && !outOfTime());
+    // backfill continuation
+    let bp = backfillPage[key] ?? page;
+    if (bp === -1) continue;
+    let budget = MAX_SEARCH_PAGES;
+    while (bp <= info.pages && budget-- > 0 && !outOfTime()) { await searchPage(year, genre, bp); bp++; }
+    backfillPage[key] = bp > info.pages ? -1 : bp;
+  }
+}
+console.log(`Search calls: ${searchCalls}, new candidate ids: ${candidates.size}`);
+
+// 2) Fetch details for new candidates (newest ids first) to get exact release dates.
+const allPending = [...candidates].sort((a, b) => b - a);
+const queue = allPending.slice(0, MAX_DETAILS);
+let added = 0, fetched = 0;
+for (const id of queue) {
+  if (outOfTime()) break;
+  const d = await discogs(`https://api.discogs.com/releases/${id}`);
+  fetched++;
+  seen[id] = d?.released || '';
+  if (d && fullDate(d.released) && d.released >= START_DATE
+      && (d.formats || []).some((f) => f.name === 'Vinyl')) {
+    releases.set(d.id, normalize(d));
+    added++;
+  }
+  if (fetched % 200 === 0) console.log(`details ${fetched}/${queue.length}, kept ${added}`);
+}
+console.log(`Fetched ${fetched} release details, kept ${added}`);
+
+// 3) Re-check previously seen ids that had only a partial date (they often get an exact date later).
+//    Small budget each run.
+const partial = Object.entries(seen).filter(([, v]) => v && !fullDate(v) && v.slice(0, 4) >= String(startYear))
+  .map(([k]) => +k).sort((a, b) => b - a).slice(0, 150);
+for (const id of partial) {
+  if (outOfTime()) break;
+  const d = await discogs(`https://api.discogs.com/releases/${id}`);
+  seen[id] = d?.released || '';
+  if (d && fullDate(d.released) && d.released >= START_DATE) { releases.set(d.id, normalize(d)); added++; }
+}
+
+// 4) Covers from Cover Art Archive via MusicBrainz barcode lookup.
+let coverLookups = 0, coversFound = 0;
+for (const r of [...releases.values()].sort((a, b) => b.released.localeCompare(a.released))) {
+  if (r.coverChecked || coverLookups >= MAX_COVER_LOOKUPS || outOfTime()) continue;
+  r.coverChecked = true;
+  if (!r.barcodes.length) continue;
+  coverLookups++;
+  const res = await mb(`https://musicbrainz.org/ws/2/release/?query=barcode:${r.barcodes[0]}&fmt=json&limit=3`);
+  const hit = res?.releases?.[0];
+  if (!hit) continue;
+  r.mbid = hit.id;
+  const rg = hit['release-group']?.id;
+  if (await caaHas(`https://coverartarchive.org/release/${hit.id}/front-250`)) {
+    r.cover = `https://coverartarchive.org/release/${hit.id}/front-500`;
+  } else if (rg && await caaHas(`https://coverartarchive.org/release-group/${rg}/front-250`)) {
+    r.cover = `https://coverartarchive.org/release-group/${rg}/front-500`;
+  }
+  if (r.cover) coversFound++;
+}
+console.log(`Cover lookups: ${coverLookups}, found ${coversFound}`);
+
+// 5) Save.
+await saveReleases(releases);
+await fs.writeFile(PENDING_FILE, JSON.stringify(allPending.filter((id) => !(id in seen))) + '\n');
+await fs.writeFile(SEEN_FILE, JSON.stringify(seen) + '\n');
+await fs.writeFile(META_FILE, JSON.stringify({ ...meta, backfillPage, lastRun: new Date().toISOString(),
+  releaseCount: releases.size, lastRunStats: { searchCalls, fetched, added, coverLookups, coversFound } }, null, 2) + '\n');
+console.log(`Done. ${releases.size} releases stored.`);

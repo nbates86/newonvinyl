@@ -1,0 +1,8 @@
+---
+import Base from '../layouts/Base.astro';
+import { currentWeek } from '../lib/data';
+---
+<Base title="Page not found" description="Page not found." noindex>
+  <h1>Page not found</h1>
+  <p>Try <a href={`/week/${currentWeek()}/`}>this week's new vinyl releases</a> or <a href="/weeks/">browse all weeks</a>.</p>
+</Base>

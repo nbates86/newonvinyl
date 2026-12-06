@@ -1,0 +1,15 @@
+---
+import Base from '../../layouts/Base.astro';
+import WeekView from '../../components/WeekView.astro';
+import { db, weekLabel } from '../../lib/data';
+import { itemList } from '../../lib/ld';
+export function getStaticPaths() { return db().weekList.map((week) => ({ params: { week } })); }
+const { week } = Astro.params as { week: string };
+const albums = db().weeks.get(week) || [];
+const label = weekLabel(week);
+---
+<Base title={`New vinyl releases: ${label}`} description={`${albums.length} new vinyl records released ${label}, with release dates, labels, pressing variants and where to buy.`}
+  crumbs={[{ name: 'All weeks', href: '/weeks/' }, { name: label, href: `/week/${week}/` }]}
+  jsonld={[itemList(`New vinyl releases, ${label}`, albums)]} noindex={albums.length === 0}>
+  <WeekView week={week} heading={`New vinyl releases: ${label}`} />
+</Base>

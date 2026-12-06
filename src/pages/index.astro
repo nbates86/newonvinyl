@@ -1,0 +1,13 @@
+---
+import Base from '../layouts/Base.astro';
+import WeekView from '../components/WeekView.astro';
+import { db, currentWeek, weekLabel } from '../lib/data';
+import { itemList, websiteLd } from '../lib/ld';
+import { SITE_NAME } from '../lib/site';
+const w = currentWeek();
+const albums = db().weeks.get(w) || [];
+---
+<Base title={SITE_NAME} description={`New vinyl releases this week (${weekLabel(w)}): ${albums.length} new records with release dates, labels, variants and where to buy.`}
+  jsonld={[websiteLd(), itemList(`New vinyl releases, week of ${weekLabel(w)}`, albums)]}>
+  <WeekView week={w} heading={`New vinyl releases this week`} />
+</Base>

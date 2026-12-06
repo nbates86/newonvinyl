@@ -1,0 +1,65 @@
+---
+import { SITE_NAME, SITE_URL, AMAZON_TAG } from '../lib/site';
+import { currentWeek } from '../lib/data';
+interface Props { title: string; description: string; jsonld?: object[]; noindex?: boolean; crumbs?: { name: string; href: string }[] }
+const { title, description, jsonld = [], noindex = false, crumbs = [] } = Astro.props;
+const canonical = SITE_URL + Astro.url.pathname;
+const fullTitle = title === SITE_NAME ? title : `${title} | ${SITE_NAME}`;
+const crumbLd = crumbs.length ? [{
+  '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+  itemListElement: [{ name: 'Home', href: '/' }, ...crumbs].map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: SITE_URL + c.href })),
+}] : [];
+const ld = [...crumbLd, ...jsonld];
+const cw = currentWeek();
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{fullTitle}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  {noindex && <meta name="robots" content="noindex,follow" />}
+  <meta property="og:site_name" content={SITE_NAME} />
+  <meta property="og:title" content={fullTitle} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="alternate" type="application/rss+xml" title="New On Vinyl releases" href="/rss.xml" />
+  <link rel="sitemap" href="/sitemap-index.xml" />
+  {ld.map((o) => <script type="application/ld+json" set:html={JSON.stringify(o)} />)}
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <a class="brand" href="/"><span class="disc" aria-hidden="true"></span>New On Vinyl</a>
+      <nav aria-label="Main">
+        <a href={`/week/${cw}/`}>This week</a>
+        <a href="/weeks/">All weeks</a>
+        <a href="/genres/">Genres</a>
+        <a href="/labels/">Labels</a>
+        <a href="/artists/">Artists</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    {crumbs.length > 0 && (
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a>{crumbs.map((c) => <> / <a href={c.href}>{c.name}</a></>)}</nav>
+    )}
+    <slot />
+  </main>
+  <footer class="foot">
+    <div class="wrap">
+      {AMAZON_TAG
+        ? <p><strong>As an Amazon Associate I earn from qualifying purchases.</strong> Buy links to Amazon are affiliate links. <a href="/disclosure/">Disclosure</a></p>
+        : <p>Buy links go to Amazon search results. <a href="/disclosure/">Disclosure</a></p>}
+      <p>Release data provided by <a href="https://www.discogs.com/">Discogs</a>. New On Vinyl is not affiliated with, sponsored or endorsed by Discogs. Cover art from the <a href="https://coverartarchive.org/">Cover Art Archive</a>.</p>
+      <p><a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/disclosure/">Affiliate disclosure</a> · <a href="/rss.xml">RSS</a></p>
+    </div>
+  </footer>
+</body>
+</html>
