@@ -1,1 +1,43 @@
-{}
+{
+  "backfillPage": {
+    "2026|Rock": 51,
+    "2026|Electronic": 51,
+    "2026|Pop": 51,
+    "2026|Hip Hop": 51,
+    "2026|Jazz": -1,
+    "2026|Funk / Soul": -1,
+    "2026|Folk, World, & Country": 51,
+    "2026|Classical": -1,
+    "2026|Reggae": -1,
+    "2026|Latin": -1,
+    "2026|Blues": -1,
+    "2026|Stage & Screen": -1,
+    "2026|Non-Music": -1,
+    "2026|Children's": -1,
+    "2026|Brass & Military": -1,
+    "2027|Rock": -1,
+    "2027|Electronic": -1,
+    "2027|Pop": -1,
+    "2027|Hip Hop": -1,
+    "2027|Jazz": -1,
+    "2027|Funk / Soul": -1,
+    "2027|Folk, World, & Country": -1,
+    "2027|Classical": -1,
+    "2027|Reggae": -1,
+    "2027|Latin": -1,
+    "2027|Blues": -1,
+    "2027|Stage & Screen": -1,
+    "2027|Non-Music": -1,
+    "2027|Children's": -1,
+    "2027|Brass & Military": -1
+  },
+  "lastRun": "2026-12-06T21:12:30.962Z",
+  "releaseCount": 1470,
+  "lastRunStats": {
+    "searchCalls": 441,
+    "fetched": 2500,
+    "added": 1470,
+    "coverLookups": 782,
+    "coversFound": 10
+  }
+}
