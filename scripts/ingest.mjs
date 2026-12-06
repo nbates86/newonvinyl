@@ -32,6 +32,23 @@ for (let y = startYear; y <= today.getUTCFullYear() + 1; y++) years.push(y);
 const GENRES = ['Rock', 'Electronic', 'Pop', 'Hip Hop', 'Jazz', 'Funk / Soul', 'Folk, World, & Country',
   'Classical', 'Reggae', 'Latin', 'Blues', 'Stage & Screen', 'Non-Music', 'Children\'s', 'Brass & Military'];
 
+// Genres with more than 10,000 results per year are also searched style by style,
+// because Discogs only serves the first 100 pages of any search.
+const BIG_GENRE_STYLES = {
+  Rock: ['Indie Rock', 'Alternative Rock', 'Pop Rock', 'Hard Rock', 'Punk', 'Heavy Metal', 'Psychedelic Rock', 'Classic Rock',
+    'Prog Rock', 'Blues Rock', 'Garage Rock', 'Post-Punk', 'Rock & Roll', 'Black Metal', 'Death Metal', 'Thrash', 'Doom Metal',
+    'Stoner Rock', 'Shoegaze', 'Folk Rock', 'Soft Rock', 'Hardcore', 'Experimental', 'Noise', 'Grunge', 'Country Rock',
+    'Southern Rock', 'Krautrock', 'Art Rock', 'New Wave', 'Lo-Fi', 'Emo', 'Power Pop', 'Rockabilly', 'Post Rock', 'Glam',
+    'Goth Rock', 'Sludge Metal', 'Speed Metal', 'Progressive Metal', 'Oi', 'Ska', 'Surf', 'Space Rock', 'Math Rock', 'Indie Pop'],
+  Electronic: ['House', 'Techno', 'Ambient', 'Experimental', 'Synth-pop', 'Deep House', 'Tech House', 'Minimal', 'Electro',
+    'Drum n Bass', 'Downtempo', 'Trance', 'Disco', 'Breakbeat', 'Dub Techno', 'Leftfield', 'IDM', 'Industrial', 'Dubstep',
+    'Acid', 'EBM', 'Darkwave', 'Minimal Techno', 'Progressive House', 'Hardcore', 'Italodisco', 'Nu-Disco', 'Jungle',
+    'Bass Music', 'Electro House', 'Hard Techno', 'Trip Hop', 'Coldwave', 'Breaks', 'Garage House', 'Balearic', 'Soundtrack'],
+  Pop: ['Synth-pop', 'Pop Rock', 'Ballad', 'Indie Pop', 'Vocal', 'Chanson', 'Europop', 'J-pop', 'K-pop', 'Soft Rock', 'Schlager',
+    'City Pop', 'Bubblegum', 'Easy Listening', 'Dance-pop', 'Folk', 'Disco', 'Soundtrack', 'Novelty'],
+  'Folk, World, & Country': ['Folk', 'Country', 'Folk Rock', 'Americana', 'Bluegrass', 'Celtic', 'African', 'Country Rock', 'Neofolk'],
+};
+
 // ---------- Discogs client with rate limiting ----------
 let remaining = 60;
 async function discogs(url, attempt = 0) {
@@ -125,8 +142,8 @@ console.log(`Loaded ${releases.size} releases, ${Object.keys(seen).length} seen 
 const backfillPage = meta.backfillPage || {};
 const candidates = new Set((await readJson(PENDING_FILE, [])).filter((id) => !(id in seen)));
 let searchCalls = 0;
-async function searchPage(year, genre, page) {
-  const q = new URLSearchParams({ type: 'release', format: 'Vinyl', year: String(year), genre,
+async function searchPage(year, genre, page, style) {
+  const q = new URLSearchParams({ type: 'release', format: 'Vinyl', year: String(year), genre, ...(style ? { style } : {}),
     sort: 'date_added', sort_order: 'desc', per_page: '100', page: String(page) });
   const res = await discogs(`https://api.discogs.com/database/search?${q}`);
   searchCalls++;
@@ -134,28 +151,36 @@ async function searchPage(year, genre, page) {
   for (const r of res?.results || []) if (!(r.id in seen) && !candidates.has(r.id)) { candidates.add(r.id); fresh++; }
   return { fresh, empty: !(res?.results?.length), pages: res?.pagination?.pages || 0, items: res?.pagination?.items || 0 };
 }
-for (const year of years) {
-  for (const genre of GENRES) {
-    if (outOfTime()) break;
-    const key = `${year}|${genre}`;
-    // head scan
-    let stale = 0, page = 1, info;
-    do {
-      info = await searchPage(year, genre, page);
-      if (page === 1) console.log(`search ${key}: ${info.items} items, ${info.pages} pages`);
-      stale = info.fresh ? 0 : stale + 1;
-      page++;
-    } while (page <= info.pages && page <= 10 && stale < 2 && !outOfTime());
-    // backfill continuation
-    let bp = backfillPage[key] ?? page;
-    if (bp === -1) continue;
-    let budget = MAX_SEARCH_PAGES;
-    let ended = false;
+async function scanSlice(year, genre, style) {
+  const key = `${year}|${genre}${style ? `|${style}` : ''}`;
+  // head scan: newest additions first, stop after two pages with nothing new
+  let stale = 0, page = 1, info;
+  do {
+    info = await searchPage(year, genre, page, style);
+    if (page === 1) console.log(`search ${key}: ${info.items} items, ${info.pages} pages`);
+    stale = info.fresh ? 0 : stale + 1;
+    page++;
+  } while (page <= info.pages && page <= 10 && stale < 2 && !outOfTime());
+  // backfill continuation from where the last run stopped
+  let bp = backfillPage[key] ?? page;
+  if (bp !== -1) {
+    let budget = MAX_SEARCH_PAGES, ended = false;
     while (bp <= info.pages && budget-- > 0 && !outOfTime()) {
-      const r = await searchPage(year, genre, bp); bp++;
+      const r = await searchPage(year, genre, bp, style); bp++;
       if (r.empty) { ended = true; break; } // Discogs stops serving results past its page cap
     }
     backfillPage[key] = ended || bp > info.pages ? -1 : bp;
+  }
+  return info;
+}
+for (const year of years) {
+  for (const genre of GENRES) {
+    if (outOfTime()) break;
+    const info = await scanSlice(year, genre);
+    if (info.items > 10_000) for (const style of BIG_GENRE_STYLES[genre] || []) {
+      if (outOfTime()) break;
+      await scanSlice(year, genre, style);
+    }
   }
 }
 console.log(`Search calls: ${searchCalls}, new candidate ids: ${candidates.size}`);
@@ -189,23 +214,41 @@ for (const id of partial) {
   if (d && fullDate(d.released) && d.released >= START_DATE) { releases.set(d.id, normalize(d)); added++; }
 }
 
-// 4) Covers from Cover Art Archive via MusicBrainz barcode lookup.
-let coverLookups = 0, coversFound = 0;
-for (const r of [...releases.values()].sort((a, b) => b.released.localeCompare(a.released))) {
-  if (r.coverChecked || coverLookups >= MAX_COVER_LOOKUPS || outOfTime()) continue;
-  r.coverChecked = true;
-  if (!r.barcodes.length) continue;
-  coverLookups++;
-  const res = await mb(`https://musicbrainz.org/ws/2/release/?query=barcode:${r.barcodes[0]}&fmt=json&limit=3`);
-  const hit = res?.releases?.[0];
-  if (!hit) continue;
-  r.mbid = hit.id;
-  const rg = hit['release-group']?.id;
-  if (await caaHas(`https://coverartarchive.org/release/${hit.id}/front-250`)) {
-    r.cover = `https://coverartarchive.org/release/${hit.id}/front-500`;
-  } else if (rg && await caaHas(`https://coverartarchive.org/release-group/${rg}/front-250`)) {
-    r.cover = `https://coverartarchive.org/release-group/${rg}/front-500`;
+// 4) Covers from Cover Art Archive (MusicBrainz). Try the exact barcode first (with and without
+//    leading zeros), then fall back to the album's release group by artist + title, which finds the
+//    original album artwork for reissues and new pressings.
+const luceneEsc = (t) => t.replace(/([+\-!(){}\[\]^"~*?:\\/]|&&|\|\|)/g, '\\$1');
+const baseTitle = (t) => t.replace(/\s*[\(\[][^\)\]]*(vinyl|edition|remaster|anniversary|deluxe|reissue|lp|color|colour)[^\)\]]*[\)\]]/gi, '').trim();
+async function findCover(r) {
+  for (const bc of [...new Set(r.barcodes.flatMap((b) => [b, b.replace(/^0+/, ''), b.length === 12 ? '0' + b : b]))].slice(0, 3)) {
+    coverLookups++;
+    const res = await mb(`https://musicbrainz.org/ws/2/release/?query=barcode:${bc}&fmt=json&limit=3`);
+    const hit = res?.releases?.find((x) => x.score >= 90);
+    if (!hit) continue;
+    r.mbid = hit.id;
+    if (await caaHas(`https://coverartarchive.org/release/${hit.id}/front-250`)) return `https://coverartarchive.org/release/${hit.id}/front-500`;
+    const rg = hit['release-group']?.id;
+    if (rg && await caaHas(`https://coverartarchive.org/release-group/${rg}/front-250`)) return `https://coverartarchive.org/release-group/${rg}/front-500`;
+    break;
   }
+  const artist = r.artists[0]?.name;
+  if (!artist || artist === 'Various') return null;
+  coverLookups++;
+  const q = `releasegroup:"${luceneEsc(baseTitle(r.title))}" AND artist:"${luceneEsc(artist)}"`;
+  const res = await mb(`https://musicbrainz.org/ws/2/release-group/?query=${encodeURIComponent(q)}&fmt=json&limit=3`);
+  for (const rg of (res?.['release-groups'] || []).filter((x) => x.score >= 95).slice(0, 2)) {
+    if (await caaHas(`https://coverartarchive.org/release-group/${rg.id}/front-250`)) { r.mbRg = rg.id; return `https://coverartarchive.org/release-group/${rg.id}/front-500`; }
+  }
+  return null;
+}
+let coverLookups = 0, coversFound = 0;
+const recheckBefore = new Date(Date.now() - 7 * 864e5).toISOString();
+for (const r of [...releases.values()].sort((a, b) => b.released.localeCompare(a.released))) {
+  if (r.cover || coverLookups >= MAX_COVER_LOOKUPS || outOfTime()) continue;
+  // retry releases without a cover once a week (MusicBrainz fills in over time)
+  if (r.coverChecked && r.coverCheckedAt && r.coverCheckedAt > recheckBefore) continue;
+  r.coverChecked = true; r.coverCheckedAt = new Date().toISOString();
+  r.cover = await findCover(r);
   if (r.cover) coversFound++;
 }
 console.log(`Cover lookups: ${coverLookups}, found ${coversFound}`);
