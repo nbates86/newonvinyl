@@ -132,7 +132,7 @@ async function searchPage(year, genre, page) {
   searchCalls++;
   let fresh = 0;
   for (const r of res?.results || []) if (!(r.id in seen) && !candidates.has(r.id)) { candidates.add(r.id); fresh++; }
-  return { fresh, pages: res?.pagination?.pages || 0, items: res?.pagination?.items || 0 };
+  return { fresh, empty: !(res?.results?.length), pages: res?.pagination?.pages || 0, items: res?.pagination?.items || 0 };
 }
 for (const year of years) {
   for (const genre of GENRES) {
@@ -150,8 +150,12 @@ for (const year of years) {
     let bp = backfillPage[key] ?? page;
     if (bp === -1) continue;
     let budget = MAX_SEARCH_PAGES;
-    while (bp <= info.pages && budget-- > 0 && !outOfTime()) { await searchPage(year, genre, bp); bp++; }
-    backfillPage[key] = bp > info.pages ? -1 : bp;
+    let ended = false;
+    while (bp <= info.pages && budget-- > 0 && !outOfTime()) {
+      const r = await searchPage(year, genre, bp); bp++;
+      if (r.empty) { ended = true; break; } // Discogs stops serving results past its page cap
+    }
+    backfillPage[key] = ended || bp > info.pages ? -1 : bp;
   }
 }
 console.log(`Search calls: ${searchCalls}, new candidate ids: ${candidates.size}`);
