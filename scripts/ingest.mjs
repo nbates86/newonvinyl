@@ -10,12 +10,15 @@ const REL_DIR = path.join(DATA, 'releases');
 const SEEN_FILE = path.join(DATA, 'seen.json');
 const META_FILE = path.join(DATA, 'meta.json');
 const PENDING_FILE = path.join(DATA, 'pending.json');
+const ARTISTS_FILE = path.join(DATA, 'artists.json');
 
 const TOKEN = process.env.DISCOGS_TOKEN;
 if (!TOKEN) { console.error('DISCOGS_TOKEN is not set'); process.exit(1); }
 const START_DATE = process.env.START_DATE || '2026-09-01';
 const MAX_DETAILS = +(process.env.MAX_DETAILS || 2500);
 const MAX_SEARCH_PAGES = +(process.env.MAX_SEARCH_PAGES || 40);
+const MIN_SITELINKS = +(process.env.NOTABLE_MIN_SITELINKS || 10);
+const MIN_WANTS = +(process.env.NOTABLE_MIN_WANTS || 150);
 const MAX_COVER_LOOKUPS = +(process.env.MAX_COVER_LOOKUPS || 1500);
 const TIME_BUDGET_MS = +(process.env.TIME_BUDGET_MIN || 300) * 60_000;
 const UA = 'NewOnVinyl/1.0 (+https://newonvinyl.com/about/)';
@@ -123,6 +126,8 @@ function normalize(d) {
     tracklist: (d.tracklist || []).filter((t) => t.type_ === 'track').map((t) => ({ p: t.position, t: t.title, d: t.duration || '' })),
     notes: (d.notes || '').slice(0, 600),
     uri: d.uri || `https://www.discogs.com/release/${d.id}`,
+    want: d.community?.want || 0,
+    have: d.community?.have || 0,
     cover: null,
     coverChecked: false,
   };
@@ -214,7 +219,33 @@ for (const id of partial) {
   if (d && fullDate(d.released) && d.released >= START_DATE) { releases.set(d.id, normalize(d)); added++; }
 }
 
-// 4) Covers from Cover Art Archive (MusicBrainz). Try the exact barcode first (with and without
+// 4) Artist popularity: number of Wikipedia language editions (Wikidata sitelinks) for each
+//    Discogs artist id (Wikidata property P1953). The site uses it to show only well-known artists.
+const artistScores = await readJson(ARTISTS_FILE, {}); // id -> { s: sitelinks, at: ISO date }
+const monthAgo = new Date(Date.now() - 30 * 864e5).toISOString();
+const toScore = [...new Set([...releases.values()].flatMap((r) => r.artists.map((a) => a.id)))]
+  .filter((id) => id && id !== 194 && (!artistScores[id] || (artistScores[id].s === 0 && artistScores[id].at < monthAgo)));
+let scored = 0;
+for (let i = 0; i < toScore.length && !outOfTime(); i += 150) {
+  const batch = toScore.slice(i, i + 150);
+  const query = `SELECT ?d (MAX(?l) AS ?links) WHERE { VALUES ?d { ${batch.map((id) => `"${id}"`).join(' ')} } ?item wdt:P1953 ?d . ?item wikibase:sitelinks ?l . } GROUP BY ?d`;
+  try {
+    await sleep(1000);
+    const res = await fetch('https://query.wikidata.org/sparql', { method: 'POST',
+      headers: { 'User-Agent': UA, Accept: 'application/sparql-results+json', 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ query }) });
+    if (!res.ok) { console.log(`wikidata ${res.status}`); await sleep(10_000); continue; }
+    const json = await res.json();
+    const found = Object.fromEntries(json.results.bindings.map((b) => [b.d.value, +b.links.value]));
+    const at = new Date().toISOString().slice(0, 10);
+    for (const id of batch) artistScores[id] = { s: found[id] || 0, at };
+    scored += batch.length;
+  } catch (e) { console.log(`wikidata error: ${e.message}`); }
+}
+const notable = Object.values(artistScores).filter((a) => a.s >= MIN_SITELINKS).length;
+console.log(`Artist scores: ${scored} looked up, ${notable} of ${Object.keys(artistScores).length} artists have ${MIN_SITELINKS}+ Wikipedia editions`);
+
+// 5) Covers from Cover Art Archive (MusicBrainz). Try the exact barcode first (with and without
 //    leading zeros), then fall back to the album's release group by artist + title, which finds the
 //    original album artwork for reissues and new pressings.
 const luceneEsc = (t) => t.replace(/([+\-!(){}\[\]^"~*?:\\/]|&&|\|\|)/g, '\\$1');
@@ -241,10 +272,13 @@ async function findCover(r) {
   }
   return null;
 }
+const isNotable = (r) => (r.want || 0) >= MIN_WANTS
+  || r.artists.some((a) => (artistScores[a.id]?.s || 0) >= MIN_SITELINKS);
 let coverLookups = 0, coversFound = 0;
 const recheckBefore = new Date(Date.now() - 7 * 864e5).toISOString();
 for (const r of [...releases.values()].sort((a, b) => b.released.localeCompare(a.released))) {
   if (r.cover || coverLookups >= MAX_COVER_LOOKUPS || outOfTime()) continue;
+  if (!isNotable(r)) continue; // only spend lookups on releases the site will show
   // retry releases without a cover once a week (MusicBrainz fills in over time)
   if (r.coverChecked && r.coverCheckedAt && r.coverCheckedAt > recheckBefore) continue;
   r.coverChecked = true; r.coverCheckedAt = new Date().toISOString();
@@ -253,9 +287,10 @@ for (const r of [...releases.values()].sort((a, b) => b.released.localeCompare(a
 }
 console.log(`Cover lookups: ${coverLookups}, found ${coversFound}`);
 
-// 5) Save.
+// 6) Save.
 await saveReleases(releases);
 await fs.writeFile(PENDING_FILE, JSON.stringify(allPending.filter((id) => !(id in seen))) + '\n');
+await fs.writeFile(ARTISTS_FILE, JSON.stringify(artistScores) + '\n');
 await fs.writeFile(SEEN_FILE, JSON.stringify(seen) + '\n');
 await fs.writeFile(META_FILE, JSON.stringify({ ...meta, backfillPage, lastRun: new Date().toISOString(),
   releaseCount: releases.size, lastRunStats: { searchCalls, fetched, added, coverLookups, coversFound } }, null, 2) + '\n');

@@ -9,7 +9,7 @@ export interface Release {
   released: string; country: string | null; genres: string[]; styles: string[];
   formats: { name: string; qty: string; descriptions: string[]; text: string }[];
   barcodes: string[]; tracklist: { p: string; t: string; d: string }[]; notes: string; uri: string;
-  cover: string | null; mbid?: string;
+  cover: string | null; mbid?: string; want?: number; have?: number;
 }
 /** An album groups the vinyl variants of one Discogs master (or a single release without a master). */
 export interface Album {
@@ -55,8 +55,19 @@ function load(): Release[] {
     .filter((r) => r.released >= START_DATE);
 }
 
+// Only well-known artists: an artist counts as well known when their Wikipedia article exists in at
+// least NOTABLE_MIN_SITELINKS languages (from Wikidata), or a release has NOTABLE_MIN_WANTS Discogs wants.
+const MIN_SITELINKS = +(process.env.NOTABLE_MIN_SITELINKS || 10);
+const MIN_WANTS = +(process.env.NOTABLE_MIN_WANTS || 150);
+function notableFilter(): (r: Release) => boolean {
+  const file = path.join(process.cwd(), 'data', 'artists.json');
+  const scores: Record<string, { s: number }> = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
+  if (process.env.SHOW_ALL || !Object.keys(scores).length) return () => true; // not scored yet: show everything
+  return (r) => (r.want || 0) >= MIN_WANTS || r.artists.some((a) => (scores[a.id]?.s || 0) >= MIN_SITELINKS);
+}
+
 function build() {
-  const releases = load();
+  const releases = load().filter(notableFilter());
   // group variants into albums
   const groups = new Map<string, Release[]>();
   for (const r of releases) {
