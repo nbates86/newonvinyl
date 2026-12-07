@@ -1,8 +1,8 @@
 {
   "backfillPage": {
-    "2026|Rock": 91,
-    "2026|Electronic": 91,
-    "2026|Pop": 91,
+    "2026|Rock": -1,
+    "2026|Electronic": -1,
+    "2026|Pop": -1,
     "2026|Hip Hop": -1,
     "2026|Jazz": -1,
     "2026|Funk / Soul": -1,
@@ -30,11 +30,11 @@
     "2027|Non-Music": -1,
     "2027|Children's": -1,
     "2027|Brass & Military": -1,
-    "2026|Rock|Indie Rock": 43,
-    "2026|Rock|Alternative Rock": 43,
+    "2026|Rock|Indie Rock": -1,
+    "2026|Rock|Alternative Rock": -1,
     "2026|Rock|Pop Rock": -1,
     "2026|Rock|Hard Rock": -1,
-    "2026|Rock|Punk": 43,
+    "2026|Rock|Punk": -1,
     "2026|Rock|Heavy Metal": -1,
     "2026|Rock|Psychedelic Rock": -1,
     "2026|Rock|Classic Rock": -1,
@@ -76,7 +76,7 @@
     "2026|Rock|Space Rock": -1,
     "2026|Rock|Math Rock": -1,
     "2026|Rock|Indie Pop": -1,
-    "2026|Electronic|House": 43,
+    "2026|Electronic|House": -1,
     "2026|Electronic|Techno": -1,
     "2026|Electronic|Ambient": -1,
     "2026|Electronic|Experimental": -1,
@@ -133,13 +133,13 @@
     "2026|Pop|Soundtrack": -1,
     "2026|Pop|Novelty": -1
   },
-  "lastRun": "2026-12-07T00:17:41.796Z",
-  "releaseCount": 2962,
+  "lastRun": "2026-12-07T09:11:01.141Z",
+  "releaseCount": 7180,
   "lastRunStats": {
-    "searchCalls": 1244,
-    "fetched": 2500,
-    "added": 1492,
-    "coverLookups": 1501,
-    "coversFound": 193
+    "searchCalls": 345,
+    "fetched": 7000,
+    "added": 4218,
+    "coverLookups": 1503,
+    "coversFound": 267
   }
 }
