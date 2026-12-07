@@ -7,7 +7,7 @@ on:
     inputs:
       max_details:
         description: Max Discogs release lookups this run
-        default: '2500'
+        default: '7000'
 
 permissions:
   contents: write
@@ -28,10 +28,11 @@ jobs:
       - name: Import from Discogs
         env:
           DISCOGS_TOKEN: ${{ secrets.DISCOGS_TOKEN }}
-          MAX_DETAILS: ${{ inputs.max_details || '2500' }}
+          MAX_DETAILS: ${{ inputs.max_details || '7000' }}
           TIME_BUDGET_MIN: '300'
         run: node scripts/ingest.mjs
       - name: Commit data
+        if: always()
         run: |
           git config user.name "newonvinyl-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

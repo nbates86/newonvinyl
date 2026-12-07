@@ -15,7 +15,7 @@ const ARTISTS_FILE = path.join(DATA, 'artists.json');
 const TOKEN = process.env.DISCOGS_TOKEN;
 if (!TOKEN) { console.error('DISCOGS_TOKEN is not set'); process.exit(1); }
 const START_DATE = process.env.START_DATE || '2026-09-01';
-const MAX_DETAILS = +(process.env.MAX_DETAILS || 2500);
+const MAX_DETAILS = +(process.env.MAX_DETAILS || 7000);
 const MAX_SEARCH_PAGES = +(process.env.MAX_SEARCH_PAGES || 40);
 const MIN_SITELINKS = +(process.env.NOTABLE_MIN_SITELINKS || 10);
 const MIN_WANTS = +(process.env.NOTABLE_MIN_WANTS || 150);
@@ -57,7 +57,14 @@ let remaining = 60;
 async function discogs(url, attempt = 0) {
   if (remaining <= 3) await sleep(15_000);
   else await sleep(1050); // ~57 req/min
-  const res = await fetch(url, { headers: { Authorization: `Discogs token=${TOKEN}`, 'User-Agent': UA } });
+  let res;
+  try {
+    res = await fetch(url, { headers: { Authorization: `Discogs token=${TOKEN}`, 'User-Agent': UA } });
+  } catch (e) { // network hiccup: back off and retry
+    if (attempt >= 5) { console.log(`Discogs network error, giving up on ${url}: ${e.message}`); return null; }
+    await sleep(10_000 * (attempt + 1));
+    return discogs(url, attempt + 1);
+  }
   remaining = +(res.headers.get('x-discogs-ratelimit-remaining') ?? remaining);
   if (res.status === 429 || res.status >= 500) {
     if (attempt >= 5) throw new Error(`Discogs ${res.status} for ${url}`);
@@ -72,10 +79,12 @@ async function discogs(url, attempt = 0) {
 // ---------- MusicBrainz (1 req/s) ----------
 async function mb(url) {
   await sleep(1100);
-  const res = await fetch(url, { headers: { 'User-Agent': UA, Accept: 'application/json' } });
-  if (res.status === 503) { await sleep(5000); return null; }
-  if (!res.ok) return null;
-  return res.json();
+  try {
+    const res = await fetch(url, { headers: { 'User-Agent': UA, Accept: 'application/json' } });
+    if (res.status === 503) { await sleep(5000); return null; }
+    if (!res.ok) return null;
+    return await res.json();
+  } catch (e) { console.log(`MusicBrainz error: ${e.message}`); await sleep(5000); return null; }
 }
 async function caaHas(url) {
   try {
@@ -136,6 +145,12 @@ function dedupe(arr, key) { const s = new Set(); return arr.filter((x) => !s.has
 const fullDate = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s || '') && !s.endsWith('-00') && !s.includes('-00-');
 
 // ---------- main ----------
+// Saves releases, seen ids and the pending queue so a crash later in the run loses nothing.
+async function checkpoint() {
+  await saveReleases(releases);
+  await fs.writeFile(SEEN_FILE, JSON.stringify(seen) + '\n');
+  await fs.writeFile(PENDING_FILE, JSON.stringify([...candidates].filter((id) => !(id in seen)).sort((a, b) => b - a)) + '\n');
+}
 const releases = await loadReleases();
 const seen = await readJson(SEEN_FILE, {}); // id -> released string (or '' when unknown)
 const meta = await readJson(META_FILE, {});
@@ -208,6 +223,8 @@ for (const id of queue) {
 }
 console.log(`Fetched ${fetched} release details, kept ${added}`);
 
+await checkpoint();
+
 // 3) Re-check previously seen ids that had only a partial date (they often get an exact date later).
 //    Small budget each run.
 const partial = Object.entries(seen).filter(([, v]) => v && !fullDate(v) && v.slice(0, 4) >= String(startYear))
@@ -244,6 +261,9 @@ for (let i = 0; i < toScore.length && !outOfTime(); i += 150) {
 }
 const notable = Object.values(artistScores).filter((a) => a.s >= MIN_SITELINKS).length;
 console.log(`Artist scores: ${scored} looked up, ${notable} of ${Object.keys(artistScores).length} artists have ${MIN_SITELINKS}+ Wikipedia editions`);
+
+await fs.writeFile(ARTISTS_FILE, JSON.stringify(artistScores) + '\n');
+await checkpoint();
 
 // 5) Covers from Cover Art Archive (MusicBrainz). Try the exact barcode first (with and without
 //    leading zeros), then fall back to the album's release group by artist + title, which finds the
