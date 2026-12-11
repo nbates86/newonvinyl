@@ -133,13 +133,13 @@
     "2026|Pop|Soundtrack": -1,
     "2026|Pop|Novelty": -1
   },
-  "lastRun": "2026-12-10T03:56:28.065Z",
-  "releaseCount": 15871,
+  "lastRun": "2026-12-11T06:34:33.059Z",
+  "releaseCount": 16187,
   "lastRunStats": {
-    "searchCalls": 282,
+    "searchCalls": 266,
     "fetched": 7000,
-    "added": 1151,
-    "coverLookups": 1500,
-    "coversFound": 338
+    "added": 316,
+    "coverLookups": 1502,
+    "coversFound": 310
   }
 }
