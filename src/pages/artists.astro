@@ -1,5 +1,6 @@
 ---
 import AZIndex from '../components/AZIndex.astro';
 import { db } from '../lib/data';
+const items = [...db().artists.values()].map((e) => ({ ...e, albums: e.discography || e.albums }));
 ---
-<AZIndex title="Artists" description="Every artist with a new vinyl release since September 2026, A to Z." items={[...db().artists.values()]} base="/artist/" href="/artists/" />
+<AZIndex title="Artists" description="Every artist we track, A to Z: which of their albums are on vinyl, which are in print, and which have never been pressed." items={items} base="/artist/" href="/artists/" />

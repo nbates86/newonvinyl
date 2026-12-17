@@ -1,6 +1,6 @@
 # newonvinyl.com
 
-Weekly new vinyl releases (from September 2026), built with Astro as a fully static site and hosted on Cloudflare.
+**Is it on vinyl?** For albums by well-known artists: every official vinyl pressing, whether it's likely in print, what's coming to vinyl, and which albums have never been pressed. Plus a weekly feed of new vinyl releases (from September 2026). Astro static site, hosted on Cloudflare.
 
 ## How it works
 
@@ -8,8 +8,12 @@ Weekly new vinyl releases (from September 2026), built with Astro as a fully sta
    It searches Discogs for vinyl releases, fetches each new release for its exact date, looks up cover art on
    MusicBrainz / Cover Art Archive by barcode, and commits the results to `data/`.
    A big backlog is spread over several runs (see `data/pending.json` and `meta.json`).
+   Then `scripts/discography.mjs` crawls artist discographies: well-known artists come from Wikidata (Discogs artist id,
+   ranked by number of Wikipedia languages), one file per artist in `data/discography/`. Artists with new releases
+   are crawled first, then the most famous, then anything older than 30 days. Covers come from the Cover Art Archive.
 2. **Deploy** – each commit to `main` triggers a Cloudflare build (`npm run build`, output `dist/`).
-3. **Pages** – home (this week), `/week/<monday>/`, `/release/<slug>/` (one page per album, all vinyl variants),
+3. **Pages** – home ("Is it on vinyl?" search, first time on vinyl, coming soon, never on vinyl), `/album/<slug>/` (one answer page per album),
+   `/artist/<slug>/` (every album with its vinyl status), `/first-time-on-vinyl/`, `/coming-to-vinyl/`, `/not-on-vinyl/`, `/week/<monday>/`,
    `/artist/`, `/label/`, `/genre/`, `/style/`, A–Z indexes, `sitemap-index.xml`, `rss.xml`, `llms.txt`, schema.org JSON-LD.
 
 ## Settings
@@ -18,19 +22,22 @@ Weekly new vinyl releases (from September 2026), built with Astro as a fully sta
 |---|---|---|
 | GitHub Actions secret | `DISCOGS_TOKEN` | Discogs personal access token |
 | Cloudflare build variable | `AMAZON_TAG` | Amazon Associates tag (optional; turns on affiliate links and disclosures) |
+| Cloudflare build variable | `EBAY_CAMPAIGN_ID` | eBay Partner Network campaign id (optional) |
+| Cloudflare build variable | `MAX_DISCOG_ALBUMS` | Cap on discography album pages (default 10000; Cloudflare free plan serves 20,000 files) |
 | Cloudflare build variable | `NODE_VERSION` | `22` |
 
 ## Data rules
 
 - Discogs catalog data is CC0. Discogs **images are not used** (Restricted Data under the Discogs API terms); covers come from the Cover Art Archive.
 - Every release page links back to Discogs with "Data provided by Discogs", and the footer says the site isn't affiliated with Discogs.
+- Buy links are all built in `src/lib/retailers.ts`; add a retailer there.
 - Amazon: no prices or Amazon images are shown (those need the Creators API). Links use `rel="sponsored nofollow"`. With `AMAZON_TAG` set, the required Associates disclosure appears in the footer, on release pages and on `/disclosure/`.
 
 ## Local development
 
 ```sh
 npm install
-npm run fixtures            # writes fake data to /tmp/nov-fixtures
-DATA_DIR=/tmp/nov-fixtures npm run dev
+npm run fixtures -- /tmp/nov   # writes fake feed + discography data
+DATA_ROOT=/tmp/nov npm run dev
 DISCOGS_TOKEN=... MAX_DETAILS=50 npm run ingest   # real import, small
 ```

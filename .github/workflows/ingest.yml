@@ -29,8 +29,14 @@ jobs:
         env:
           DISCOGS_TOKEN: ${{ secrets.DISCOGS_TOKEN }}
           MAX_DETAILS: ${{ inputs.max_details || '7000' }}
-          TIME_BUDGET_MIN: '300'
+          TIME_BUDGET_MIN: '140'
         run: node scripts/ingest.mjs
+      - name: Crawl artist discographies (is it on vinyl?)
+        if: always()
+        env:
+          DISCOGS_TOKEN: ${{ secrets.DISCOGS_TOKEN }}
+          TIME_BUDGET_MIN: '160'
+        run: node scripts/discography.mjs
       - name: Commit data
         if: always()
         run: |

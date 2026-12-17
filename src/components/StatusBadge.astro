@@ -1,0 +1,8 @@
+---
+import { statusLabel, type Album } from '../lib/data';
+interface Props { album: Album; big?: boolean }
+const { album, big = false } = Astro.props;
+const cls = album.status === 'no' ? 'no' : album.status === 'coming' || album.comingDate ? 'coming' : album.recent ? 'yes' : 'old';
+const text = big ? (album.status === 'yes' ? 'Yes' : album.status === 'no' ? 'No' : 'Coming soon') : statusLabel(album);
+---
+<span class={`badge ${cls}${big ? ' big' : ''}`}>{text}</span>

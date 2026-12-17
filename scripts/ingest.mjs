@@ -4,8 +4,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
-const DATA = path.join(ROOT, 'data');
+import { DATA, UA, sleep, readJson, discogs, mb, caaHas, luceneEsc, baseTitle, clean } from './lib.mjs';
 const REL_DIR = path.join(DATA, 'releases');
 const SEEN_FILE = path.join(DATA, 'seen.json');
 const META_FILE = path.join(DATA, 'meta.json');
@@ -21,11 +20,9 @@ const MIN_SITELINKS = +(process.env.NOTABLE_MIN_SITELINKS || 10);
 const MIN_WANTS = +(process.env.NOTABLE_MIN_WANTS || 150);
 const MAX_COVER_LOOKUPS = +(process.env.MAX_COVER_LOOKUPS || 1500);
 const TIME_BUDGET_MS = +(process.env.TIME_BUDGET_MIN || 300) * 60_000;
-const UA = 'NewOnVinyl/1.0 (+https://newonvinyl.com/about/)';
 const started = Date.now();
 const outOfTime = () => Date.now() - started > TIME_BUDGET_MS;
 
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const today = new Date();
 const startYear = +START_DATE.slice(0, 4);
 const years = [];
@@ -52,51 +49,7 @@ const BIG_GENRE_STYLES = {
   'Folk, World, & Country': ['Folk', 'Country', 'Folk Rock', 'Americana', 'Bluegrass', 'Celtic', 'African', 'Country Rock', 'Neofolk'],
 };
 
-// ---------- Discogs client with rate limiting ----------
-let remaining = 60;
-async function discogs(url, attempt = 0) {
-  if (remaining <= 3) await sleep(15_000);
-  else await sleep(1050); // ~57 req/min
-  let res;
-  try {
-    res = await fetch(url, { headers: { Authorization: `Discogs token=${TOKEN}`, 'User-Agent': UA } });
-  } catch (e) { // network hiccup: back off and retry
-    if (attempt >= 5) { console.log(`Discogs network error, giving up on ${url}: ${e.message}`); return null; }
-    await sleep(10_000 * (attempt + 1));
-    return discogs(url, attempt + 1);
-  }
-  remaining = +(res.headers.get('x-discogs-ratelimit-remaining') ?? remaining);
-  if (res.status === 429 || res.status >= 500) {
-    if (attempt >= 5) throw new Error(`Discogs ${res.status} for ${url}`);
-    await sleep(30_000 * (attempt + 1));
-    return discogs(url, attempt + 1);
-  }
-  if (res.status === 404) return null;
-  if (!res.ok) throw new Error(`Discogs ${res.status} for ${url}: ${await res.text()}`);
-  return res.json();
-}
-
-// ---------- MusicBrainz (1 req/s) ----------
-async function mb(url) {
-  await sleep(1100);
-  try {
-    const res = await fetch(url, { headers: { 'User-Agent': UA, Accept: 'application/json' } });
-    if (res.status === 503) { await sleep(5000); return null; }
-    if (!res.ok) return null;
-    return await res.json();
-  } catch (e) { console.log(`MusicBrainz error: ${e.message}`); await sleep(5000); return null; }
-}
-async function caaHas(url) {
-  try {
-    const res = await fetch(url, { method: 'HEAD', redirect: 'manual', headers: { 'User-Agent': UA } });
-    return res.status >= 200 && res.status < 400;
-  } catch { return false; }
-}
-
 // ---------- storage ----------
-async function readJson(file, fallback) {
-  try { return JSON.parse(await fs.readFile(file, 'utf8')); } catch { return fallback; }
-}
 async function loadReleases() {
   const map = new Map();
   for (const f of await fs.readdir(REL_DIR).catch(() => [])) {
@@ -116,7 +69,6 @@ async function saveReleases(map) {
 }
 
 // ---------- normalisation ----------
-const clean = (s = '') => s.replace(/\s\(\d+\)$/, '').trim(); // "Artist (2)" -> "Artist"
 function normalize(d) {
   const barcodes = (d.identifiers || []).filter((i) => i.type === 'Barcode')
     .map((i) => i.value.replace(/[^0-9]/g, '')).filter((v) => v.length >= 8);
@@ -268,8 +220,6 @@ await checkpoint();
 // 5) Covers from Cover Art Archive (MusicBrainz). Try the exact barcode first (with and without
 //    leading zeros), then fall back to the album's release group by artist + title, which finds the
 //    original album artwork for reissues and new pressings.
-const luceneEsc = (t) => t.replace(/([+\-!(){}\[\]^"~*?:\\/]|&&|\|\|)/g, '\\$1');
-const baseTitle = (t) => t.replace(/\s*[\(\[][^\)\]]*(vinyl|edition|remaster|anniversary|deluxe|reissue|lp|color|colour)[^\)\]]*[\)\]]/gi, '').trim();
 async function findCover(r) {
   for (const bc of [...new Set(r.barcodes.flatMap((b) => [b, b.replace(/^0+/, ''), b.length === 12 ? '0' + b : b]))].slice(0, 3)) {
     coverLookups++;

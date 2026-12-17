@@ -1,5 +1,6 @@
 ---
-import { SITE_NAME, SITE_URL, AMAZON_TAG } from '../lib/site';
+import { SITE_NAME, SITE_URL } from '../lib/site';
+import { activeAffiliates } from '../lib/retailers';
 import { currentWeek } from '../lib/data';
 interface Props { title: string; description: string; jsonld?: object[]; noindex?: boolean; crumbs?: { name: string; href: string }[] }
 const { title, description, jsonld = [], noindex = false, crumbs = [] } = Astro.props;
@@ -11,6 +12,7 @@ const crumbLd = crumbs.length ? [{
 }] : [];
 const ld = [...crumbLd, ...jsonld];
 const cw = currentWeek();
+const affiliates = activeAffiliates();
 ---
 <!doctype html>
 <html lang="en">
@@ -28,7 +30,7 @@ const cw = currentWeek();
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-  <link rel="alternate" type="application/rss+xml" title="New On Vinyl releases" href="/rss.xml" />
+  <link rel="alternate" type="application/rss+xml" title="New On Vinyl: new pressings" href="/rss.xml" />
   <link rel="sitemap" href="/sitemap-index.xml" />
   {ld.map((o) => <script type="application/ld+json" set:html={JSON.stringify(o)} />)}
   <link rel="stylesheet" href="/styles.css" />
@@ -38,11 +40,11 @@ const cw = currentWeek();
     <div class="wrap">
       <a class="brand" href="/"><span class="disc" aria-hidden="true"></span>New On Vinyl</a>
       <nav aria-label="Main">
-        <a href={`/week/${cw}/`}>This week</a>
-        <a href="/weeks/">All weeks</a>
-        <a href="/genres/">Genres</a>
-        <a href="/labels/">Labels</a>
+        <a href="/first-time-on-vinyl/">First time on vinyl</a>
+        <a href="/coming-to-vinyl/">Coming soon</a>
+        <a href="/not-on-vinyl/">Not on vinyl</a>
         <a href="/artists/">Artists</a>
+        <a href={`/week/${cw}/`}>New this week</a>
       </nav>
     </div>
   </header>
@@ -54,9 +56,9 @@ const cw = currentWeek();
   </main>
   <footer class="foot">
     <div class="wrap">
-      {AMAZON_TAG
-        ? <p><strong>As an Amazon Associate I earn from qualifying purchases.</strong> Buy links to Amazon are affiliate links. <a href="/disclosure/">Disclosure</a></p>
-        : <p>Buy links go to Amazon search results. <a href="/disclosure/">Disclosure</a></p>}
+      {affiliates.length
+        ? <p><strong>{affiliates.map((r) => r.disclosure).join(' ')}</strong> Some buy links are affiliate links. <a href="/disclosure/">Disclosure</a></p>
+        : <p>Buy links go to retailer search results. <a href="/disclosure/">Disclosure</a></p>}
       <p>Release data provided by <a href="https://www.discogs.com/">Discogs</a>. New On Vinyl is not affiliated with, sponsored or endorsed by Discogs. Cover art from the <a href="https://coverartarchive.org/">Cover Art Archive</a>.</p>
       <p><a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/disclosure/">Affiliate disclosure</a> · <a href="/rss.xml">RSS</a></p>
     </div>

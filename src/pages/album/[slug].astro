@@ -1,0 +1,144 @@
+---
+import Base from '../../layouts/Base.astro';
+import Cover from '../../components/Cover.astro';
+import StatusBadge from '../../components/StatusBadge.astro';
+import { db, longDate, weekStart, variantLabel, artistSlug, labelSlug, slugify, answer, kindName, type Album } from '../../lib/data';
+import { albumLd, faqLd } from '../../lib/ld';
+import { buyLinks } from '../../lib/retailers';
+export function getStaticPaths() { return db().albums.map((album) => ({ params: { slug: album.slug }, props: { album } })); }
+const { album } = Astro.props as { album: Album };
+const { byArtistId } = db();
+const a = album;
+const by = a.artistLine === 'Various' ? '' : ` by ${a.artistLine}`;
+const ans = answer(a);
+const verdict = a.status === 'yes' ? 'Yes' : a.status === 'no' ? 'No' : 'Coming soon';
+const masterId = a.key.startsWith('m') ? a.key.slice(1) : null;
+const discogsAll = masterId ? `https://www.discogs.com/master/${masterId}` : a.pressings[0]?.uri || `https://www.discogs.com/release/${a.key.slice(1)}`;
+const shown = a.pressings;
+const links = buyLinks(a);
+const discogsMarket = masterId ? `https://www.discogs.com/sell/list?master_id=${masterId}&format=Vinyl` : discogsAll;
+const first = [...a.pressings].filter((p) => p.date).sort((x, y) => x.date.localeCompare(y.date))[0];
+const qa: [string, string][] = [
+  [`Is ${a.title}${by} on vinyl?`, ans],
+  ...(a.status !== 'no' && first ? [[`When was ${a.title} first released on vinyl?`,
+    `${a.title} was first pressed on vinyl ${first.date.length === 10 ? `on ${longDate(first.date)}` : `in ${first.date}`}${first.label ? ` by ${first.label}` : ''}${a.year && a.firstVinylYear && a.firstVinylYear > a.year ? `, ${a.firstVinylYear - a.year} years after the album came out in ${a.year}` : ''}.`] as [string, string]] : []),
+  ...(a.status === 'yes' ? [[`Is ${a.title} still in print on vinyl?`, a.comingDate
+    ? `A new vinyl pressing is due ${a.comingDate.length === 10 ? `on ${longDate(a.comingDate)}` : `in ${a.comingDate}`}, so new copies should be easy to find.`
+    : a.recent ? `Probably. The latest vinyl pressing is from ${a.latestVinylYear}, so new copies are likely still sold. This is an estimate based on the pressing date.`
+    : `Probably not. The last vinyl pressing was in ${a.latestVinylYear}, so new copies are scarce and used copies are the usual route. This is an estimate based on the pressing date.`] as [string, string]] : []),
+  ...(a.vinylCount > 1 ? [[`How many vinyl versions of ${a.title} are there?`, `Discogs lists ${a.vinylCount} official vinyl pressings of ${a.title}, counting reissues, regional editions and colour variants.`] as [string, string]] : []),
+];
+const artistEnt = a.artists.map((x) => byArtistId.get(x.id)).find(Boolean);
+const more = (artistEnt?.discography || artistEnt?.albums || []).filter((x) => x !== a).sort((x, y) => y.pop - x.pop || (y.year || 0) - (x.year || 0)).slice(0, 12);
+const w = a.firstDate ? weekStart(a.firstDate) : null;
+const title = `Is ${a.title}${by} on vinyl? ${verdict}`;
+const crumbs = [
+  ...(artistEnt ? [{ name: artistEnt.name, href: `/artist/${artistEnt.slug}/` }] : []),
+  { name: a.title, href: `/album/${a.slug}/` },
+];
+---
+<Base title={title} description={ans.slice(0, 300)} crumbs={crumbs} jsonld={[albumLd(a), faqLd(qa)]}>
+  <article class="album">
+    <div class="album-top">
+      <Cover src={a.cover} alt={`${a.artistLine} – ${a.title} album cover`} size={500} eager />
+      <div>
+        <p class="eyebrow">Is it on vinyl?</p>
+        <h1>Is {a.title} on vinyl?</h1>
+        <p class="by">{kindName(a.kind) === 'album' ? 'Album' : kindName(a.kind)[0].toUpperCase() + kindName(a.kind).slice(1)} by {a.artists.map((x, i) => <>{x.name === 'Various' ? 'Various Artists' : <a href={`/artist/${artistSlug(x)}/`}>{x.name}</a>}{i < a.artists.length - 1 ? (x.join && x.join !== ',' ? ` ${x.join} ` : ', ') : ''}</>)}{a.year && <>, {a.year}</>}</p>
+        <div class={`answer ${a.status}`}>
+          <StatusBadge album={a} big />
+          <p>{ans}</p>
+        </div>
+        <dl class="facts">
+          {a.year && <><dt>Originally released</dt><dd>{a.year}</dd></>}
+          <dt>Vinyl pressings</dt><dd>{a.vinylCount ? a.vinylCount : 'None'}</dd>
+          {a.firstVinylYear && <><dt>First on vinyl</dt><dd>{a.firstVinylYear}{a.firstTime && <> · <strong>first time on vinyl</strong></>}</dd></>}
+          {a.latestVinylYear && a.vinylCount > 1 && <><dt>Latest pressing</dt><dd>{a.latestVinylYear}</dd></>}
+          {a.comingDate && <><dt>Coming</dt><dd><time datetime={a.comingDate}>{a.comingDate.length === 10 ? longDate(a.comingDate) : a.comingDate}</time>{w && <> · <a href={`/week/${w}/`}>see that week</a></>}</dd></>}
+          {a.status === 'yes' && <><dt>In print?</dt><dd>{a.comingDate || a.recent ? 'Likely (pressed recently)' : `Probably not (last pressed ${a.latestVinylYear})`} <span class="fine">estimate</span></dd></>}
+          {a.otherFormats.length > 0 && <><dt>Other formats</dt><dd>{a.otherFormats.map((f) => (f === 'File' ? 'Digital' : f)).join(', ')}</dd></>}
+          {a.labels.length > 0 && <><dt>Label</dt><dd>{a.labels.map((l, i) => <>{i > 0 && ', '}<a href={`/label/${labelSlug(l)}/`}>{l.name}</a></>)}</dd></>}
+          {a.genres.length > 0 && <><dt>Genre</dt><dd>{a.genres.map((g, i) => <>{i > 0 && ', '}<a href={`/genre/${slugify(g)}/`}>{g}</a></>)}</dd></>}
+          {a.checkedAt && <><dt>Last checked</dt><dd><time datetime={a.checkedAt}>{longDate(a.checkedAt)}</time></dd></>}
+        </dl>
+        {a.status !== 'no' && <>
+          <div class="buys">
+            {links.map((l, i) => <a class={`buy${i === 0 ? ' big' : ''}`} href={l.url} rel={l.rel} target="_blank">{i === 0 ? `Find ${a.title} on vinyl at ${l.label}` : `Find on ${l.label}`}</a>)}
+            <a class="buy" href={discogsMarket}>Discogs marketplace</a>
+          </div>
+          <p class="fine">{links.filter((l) => l.retailer.affiliateId).map((l) => l.retailer.disclosure).join(' ')} Links open search results; availability varies by pressing.</p>
+        </>}
+      </div>
+    </div>
+
+    {a.pressings.length > 0 && (
+      <section>
+        <h2>Vinyl pressings{a.vinylCount > shown.length ? ` (${shown.length} of ${a.vinylCount})` : ` (${a.vinylCount})`}</h2>
+        {a.vinylCount > shown.length && <p class="fine">The newest pressings and the first one. <a href={discogsAll}>See all {a.vinylCount} on Discogs</a>.</p>}
+        <table class="variants">
+          <thead><tr><th>Released</th><th>Label / Cat. no.</th><th>Country</th><th>Format</th><th></th></tr></thead>
+          <tbody>
+            {shown.map((p) => (
+              <tr class={p.upcoming ? 'upcoming' : ''}>
+                <td>{p.date ? (p.date.length === 10 ? <time datetime={p.date}>{longDate(p.date)}</time> : p.date) : '–'}{p.upcoming && <> <span class="tag">upcoming</span></>}{p === first && a.vinylCount > 1 && <> <span class="tag">first pressing</span></>}</td>
+                <td>{[p.label, p.catno && p.catno !== 'none' ? p.catno : ''].filter(Boolean).join(' – ') || '–'}</td>
+                <td>{p.country || '–'}</td>
+                <td>{p.format || 'Vinyl'}</td>
+                <td><a href={p.uri}>Data provided by Discogs</a></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+    )}
+
+    {a.variants.length > 0 && (
+      <section>
+        <h2>New vinyl editions</h2>
+        <table class="variants">
+          <thead><tr><th>Format</th><th>Label / Cat. no.</th><th>Released</th><th>Barcode</th></tr></thead>
+          <tbody>
+            {a.variants.map((v) => (
+              <tr>
+                <td>{variantLabel(v)}</td>
+                <td>{v.labels.map((l) => `${l.name}${l.catno && l.catno !== 'none' ? ` – ${l.catno}` : ''}`).join('; ')}</td>
+                <td><time datetime={v.released}>{longDate(v.released)}</time></td>
+                <td>{v.barcodes[0] || '–'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+    )}
+
+    {a.status === 'no' && (
+      <section>
+        <h2>Will {a.title} come out on vinyl?</h2>
+        <p>No vinyl edition has been announced. We check {a.artistLine}'s discography every month and add new pressings from Discogs every day, so this page changes to "yes" as soon as a pressing is listed.</p>
+        <p class="fine"><a href={discogsAll}>Data provided by Discogs</a></p>
+      </section>
+    )}
+
+    {a.tracklist.length > 0 && (
+      <section>
+        <h2>Tracklist</h2>
+        <ol class="tracks">{a.tracklist.map((t) => <li><span class="pos">{t.p}</span> {t.t} {t.d && <span class="dur">{t.d}</span>}</li>)}</ol>
+      </section>
+    )}
+
+    <section class="faq">
+      <h2>Quick answers</h2>
+      {qa.map(([q, ans]) => <><h3>{q}</h3><p>{ans}</p></>)}
+    </section>
+
+    {more.length > 0 && (
+      <section>
+        <h2>More {a.artistLine} albums</h2>
+        <ul class="status-list">
+          {more.map((m) => <li><a href={`/album/${m.slug}/`}>{m.title}</a>{m.year && <span class="count"> ({m.year})</span>} <StatusBadge album={m} /></li>)}
+        </ul>
+        {artistEnt && <p><a href={`/artist/${artistEnt.slug}/`}>Every {artistEnt.name} album on vinyl →</a></p>}
+      </section>
+    )}
+  </article>
+</Base>

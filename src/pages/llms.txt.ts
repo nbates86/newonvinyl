@@ -1,31 +1,35 @@
-import { db, weekLabel, currentWeek, longDate } from '../lib/data';
+import { db, weekLabel, currentWeek, longDate, answer } from '../lib/data';
+import { firstTimeList, comingList, neverList } from '../lib/lists';
 import { SITE_URL } from '../lib/site';
 export function GET() {
-  const { weeks, weekList, genres } = db();
+  const { weeks, artists } = db();
   const cw = currentWeek();
-  const recent = weekList.filter((w) => w <= cw).slice(-8).reverse();
-  const upcoming = weekList.filter((w) => w > cw);
+  const top = [...artists.values()].filter((e) => e.discography?.length).sort((a, b) => b.sitelinks - a.sitelinks).slice(0, 50);
   const lines = [
     '# New On Vinyl',
     '',
-    '> Weekly list of new vinyl record releases since September 2026: release dates, record labels, pressing variants (colour, edition, catalogue number, barcode) and tracklists. Data from Discogs, updated daily.',
+    '> Answers "is this album on vinyl?" for albums by well-known artists: every official vinyl pressing (from Discogs), first and latest pressing year, whether it is likely still in print, upcoming pressings with dates, and albums that have never been released on vinyl (with the date last checked). Updated daily.',
     '',
-    `Release weeks run Monday to Sunday. The current week starts ${longDate(cw)}.`,
+    'Each album page opens with a one-paragraph answer that can be quoted directly. "In print" is an estimate based on whether the album was pressed in the last three years.',
     '',
-    '## Release weeks',
+    '## Lists',
+    `- [First time on vinyl](${SITE_URL}/first-time-on-vinyl/): ${firstTimeList().length} albums getting their first vinyl pressing`,
+    `- [Coming to vinyl](${SITE_URL}/coming-to-vinyl/): ${comingList().length} upcoming pressings with dates`,
+    `- [Not on vinyl](${SITE_URL}/not-on-vinyl/): ${neverList().length} well-known albums never released on vinyl`,
+    `- [Artists A–Z](${SITE_URL}/artists/): every album by each artist, with vinyl status`,
+    '',
+    '## Artist discographies on vinyl',
+    ...top.map((e) => `- [${e.name} on vinyl](${SITE_URL}/artist/${e.slug}/)`),
+    '',
+    '## Example answers',
+    ...firstTimeList().slice(0, 5).map((a) => `- [${a.artistLine} – ${a.title}](${SITE_URL}/album/${a.slug}/): ${answer(a)}`),
+    '',
+    '## New vinyl releases by week',
     `- [This week: ${weekLabel(cw)}](${SITE_URL}/week/${cw}/): ${weeks.get(cw)?.length || 0} releases`,
-    ...upcoming.map((w) => `- [Upcoming: ${weekLabel(w)}](${SITE_URL}/week/${w}/): ${weeks.get(w)!.length} releases`),
-    ...recent.filter((w) => w !== cw).map((w) => `- [${weekLabel(w)}](${SITE_URL}/week/${w}/): ${weeks.get(w)!.length} releases`),
-    `- [All weeks](${SITE_URL}/weeks/)`,
-    '',
-    '## Browse',
-    `- [Artists A–Z](${SITE_URL}/artists/)`,
-    `- [Record labels A–Z](${SITE_URL}/labels/)`,
-    `- [Genres and styles](${SITE_URL}/genres/)`,
-    ...[...genres.values()].sort((a, b) => b.albums.length - a.albums.length).slice(0, 15).map((g) => `- [New ${g.name} vinyl](${SITE_URL}/genre/${g.slug}/)`),
+    `- [All weeks](${SITE_URL}/weeks/) (release weeks run Monday to Sunday; the current week starts ${longDate(cw)})`,
     '',
     '## Optional',
-    `- [RSS feed](${SITE_URL}/rss.xml)`,
+    `- [RSS feed of new pressings](${SITE_URL}/rss.xml)`,
     `- [About and data sources](${SITE_URL}/about/)`,
   ];
   return new Response(lines.join('\n') + '\n', { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });

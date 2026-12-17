@@ -1,19 +1,22 @@
 ---
 import type { Album } from '../lib/data';
-import { shortDate, amazonUrl } from '../lib/data';
+import { shortDate } from '../lib/data';
+import { buyLinks } from '../lib/retailers';
 import Cover from './Cover.astro';
-interface Props { album: Album; showDate?: boolean }
-const { album, showDate = true } = Astro.props;
+import StatusBadge from './StatusBadge.astro';
+interface Props { album: Album; showDate?: boolean; buy?: boolean }
+const { album, showDate = true, buy = true } = Astro.props;
 ---
 <article class="card">
-  <a href={`/release/${album.slug}/`} class="card-link">
-    <Cover src={album.cover} alt={`${album.artistLine} – ${album.title} vinyl cover`} />
+  <a href={`/album/${album.slug}/`} class="card-link">
+    <Cover src={album.cover} alt={`${album.artistLine} – ${album.title} album cover`} />
     <h3>{album.title}</h3>
   </a>
-  <p class="artist">{album.artistLine}</p>
+  <p class="artist">{album.artistLine}{album.year && <span class="count"> · {album.year}</span>}</p>
   <p class="meta">
-    {showDate && <time datetime={album.firstDate}>{shortDate(album.firstDate)}</time>}
-    {[showDate ? '' : null, album.labels[0]?.name, album.variants.length > 1 ? `${album.variants.length} variants` : null].filter((x) => x != null).join(' · ')}
+    {showDate && album.firstDate && <time datetime={album.firstDate}>{shortDate(album.firstDate)}</time>}
+    {[showDate && album.firstDate ? '' : null, album.labels[0]?.name, album.variants.length > 1 ? `${album.variants.length} variants` : null].filter((x) => x != null).join(' · ')}
   </p>
-  <a class="buy" href={amazonUrl(album)} rel="sponsored nofollow noopener" target="_blank">Find on Amazon</a>
+  <p class="meta"><StatusBadge album={album} /></p>
+  {buy && buyLinks(album).slice(0, 1).map((l) => <a class="buy" href={l.url} rel={l.rel} target="_blank">Find on {l.label}</a>)}
 </article>

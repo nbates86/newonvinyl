@@ -1,7 +1,7 @@
 ---
 import type { Album } from '../lib/data';
 import AlbumCard from './AlbumCard.astro';
-interface Props { albums: Album[]; showDate?: boolean }
-const { albums, showDate } = Astro.props;
+interface Props { albums: Album[]; showDate?: boolean; buy?: boolean }
+const { albums, showDate, buy } = Astro.props;
 ---
-<div class="grid">{albums.map((a) => <AlbumCard album={a} showDate={showDate} />)}</div>
+<div class="grid">{albums.map((a) => <AlbumCard album={a} showDate={showDate} buy={buy} />)}</div>

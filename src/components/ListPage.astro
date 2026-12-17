@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro';
+import AlbumGrid from './AlbumGrid.astro';
+import StatusBadge from './StatusBadge.astro';
+import { itemList } from '../lib/ld';
+import type { Album } from '../lib/data';
+interface Props { title: string; h1: string; description: string; href: string; albums: Album[]; mode: 'grid' | 'table'; limit?: number }
+const { title, h1, description, href, albums, mode, limit = 600 } = Astro.props;
+const shown = albums.slice(0, limit);
+---
+<Base title={title} description={description} crumbs={[{ name: h1, href }]} jsonld={[itemList(h1, shown)]}>
+  <p class="eyebrow">Is it on vinyl?</p>
+  <h1>{h1}</h1>
+  <p class="lede">{description}</p>
+  <slot />
+  {shown.length === 0 && <p>Nothing here yet. We check more artists every day.</p>}
+  {mode === 'grid'
+    ? <AlbumGrid albums={shown} />
+    : <table class="variants disco">
+        <thead><tr><th>Album</th><th>Artist</th><th>Year</th><th>Status</th></tr></thead>
+        <tbody>{shown.map((a) => <tr><td><a href={`/album/${a.slug}/`}>{a.title}</a></td><td>{a.artistLine}</td><td>{a.year || '–'}</td><td><StatusBadge album={a} /></td></tr>)}</tbody>
+      </table>}
+</Base>

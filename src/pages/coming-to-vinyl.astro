@@ -1,0 +1,9 @@
+---
+import ListPage from '../components/ListPage.astro';
+import { comingList } from '../lib/lists';
+const albums = comingList();
+---
+<ListPage title="Coming to vinyl: upcoming pressings of well-known albums" h1="Coming to vinyl" href="/coming-to-vinyl/" mode="grid" albums={albums}
+  description={`${albums.length} new vinyl pressings of albums by well-known artists with a confirmed release date, soonest first.`}>
+  <p><a href="/weeks/">Browse new vinyl week by week →</a></p>
+</ListPage>

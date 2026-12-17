@@ -1,13 +1,69 @@
 ---
 import Base from '../layouts/Base.astro';
-import WeekView from '../components/WeekView.astro';
-import { db, currentWeek, weekLabel } from '../lib/data';
+import Search from '../components/Search.astro';
+import AlbumGrid from '../components/AlbumGrid.astro';
+import StatusBadge from '../components/StatusBadge.astro';
+import { db, currentWeek, today } from '../lib/data';
 import { itemList, websiteLd } from '../lib/ld';
-import { SITE_NAME } from '../lib/site';
-const w = currentWeek();
-const albums = db().weeks.get(w) || [];
+import { SITE_NAME, SITE_URL } from '../lib/site';
+import { firstTimeList, comingList, neverList } from '../lib/lists';
+const { albums, artists, weeks } = db();
+const cw = currentWeek();
+const firstTime = firstTimeList().slice(0, 12);
+const coming = comingList().slice(0, 12);
+const thisWeek = [...(weeks.get(cw) || [])].sort((a, b) => b.sitelinks - a.sitelinks).slice(0, 12);
+const never = neverList().slice(0, 30);
+const checked = albums.filter((a) => a.checkedAt).length;
+const topArtists = [...artists.values()].filter((e) => e.discography?.length).sort((a, b) => b.sitelinks - a.sitelinks).slice(0, 40);
+const description = 'Is it on vinyl? Check any album by a well-known artist: every vinyl pressing, whether it is likely in print, what is coming to vinyl next, and the famous albums still not on vinyl.';
+const searchLd = { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE_NAME, url: SITE_URL + '/' };
 ---
-<Base title={SITE_NAME} description={`New vinyl releases this week (${weekLabel(w)}): ${albums.length} new records with release dates, labels, variants and where to buy.`}
-  jsonld={[websiteLd(), itemList(`New vinyl releases, week of ${weekLabel(w)}`, albums)]}>
-  <WeekView week={w} heading={`New vinyl releases this week`} />
+<Base title={SITE_NAME} description={description} jsonld={[searchLd, itemList('First time on vinyl', firstTime)]}>
+  <section class="hero">
+    <h1>Is it on vinyl?</h1>
+    <p class="lede">Find out what's on vinyl, what's coming next, and which albums have never been pressed. {checked > 0 && <>We've checked {checked.toLocaleString('en-US')} albums so far.</>}</p>
+    <Search />
+  </section>
+
+  {firstTime.length > 0 && (
+    <section>
+      <h2>First time on vinyl</h2>
+      <p class="lede">Albums getting their first ever vinyl pressing. <a href="/first-time-on-vinyl/">See them all →</a></p>
+      <AlbumGrid albums={firstTime} />
+    </section>
+  )}
+
+  {coming.length > 0 && (
+    <section>
+      <h2>Coming to vinyl</h2>
+      <p class="lede">New pressings of well-known albums with a confirmed date. <a href="/coming-to-vinyl/">See them all →</a></p>
+      <AlbumGrid albums={coming} />
+    </section>
+  )}
+
+  {never.length > 0 && (
+    <section>
+      <h2>Famous albums still not on vinyl</h2>
+      <p class="lede">No official vinyl pressing has ever been listed for these. <a href="/not-on-vinyl/">See the full list →</a></p>
+      <ul class="status-list cols">
+        {never.map((a) => <li><a href={`/album/${a.slug}/`}>{a.title}</a> <span class="count">{a.artistLine}{a.year && `, ${a.year}`}</span></li>)}
+      </ul>
+    </section>
+  )}
+
+  {thisWeek.length > 0 && (
+    <section>
+      <h2>New on vinyl this week</h2>
+      <p class="lede"><a href={`/week/${cw}/`}>All new vinyl this week →</a> · <a href="/weeks/">Every week</a></p>
+      <AlbumGrid albums={thisWeek} />
+    </section>
+  )}
+
+  {topArtists.length > 0 && (
+    <section>
+      <h2>Every album on vinyl, by artist</h2>
+      <ul class="chips">{topArtists.map((e) => <li><a href={`/artist/${e.slug}/`}>{e.name}</a></li>)}</ul>
+      <p><a href="/artists/">All artists A–Z →</a></p>
+    </section>
+  )}
 </Base>
