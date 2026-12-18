@@ -1,0 +1,8 @@
+---
+import ListPage from '../components/ListPage.astro';
+import { neverList } from '../lib/lists';
+import { longDate, today } from '../lib/data';
+const albums = neverList();
+---
+<ListPage title="Famous albums that have never been released on vinyl" h1="Not on vinyl (yet)" href="/not-on-vinyl/" mode="table" albums={albums} limit={1000}
+  description={`${albums.length} albums by well-known artists with no official vinyl pressing listed on Discogs, most collected first. Updated ${longDate(today())}.`} />

@@ -1,11 +1,13 @@
 ---
 import Base from '../layouts/Base.astro';
 ---
-<Base title="About" description="New On Vinyl lists every new vinyl record release, week by week, with release dates, labels and variants." crumbs={[{ name: 'About', href: '/about/' }]}>
+<Base title="About" description="New On Vinyl answers one question for albums by well-known artists: is it on vinyl? Every pressing, what's coming, and what has never been pressed." crumbs={[{ name: 'About', href: '/about/' }]}>
   <h1>About New On Vinyl</h1>
-  <p>New On Vinyl tracks new vinyl record releases week by week, starting September 2026. Each release page lists the vinyl release date, the record label, every pressing variant we know about (colour, edition, catalogue number, barcode) and the tracklist.</p>
+  <p>New On Vinyl answers one question: <strong>is this album on vinyl?</strong> For albums by well-known artists we list every official vinyl pressing, when it was first pressed, how recently it was pressed again, and whether a new pressing is on the way. When an album has never been released on vinyl, we say so, with the date we last checked.</p>
+  <h2>How we check</h2>
+  <p>We read each artist's discography from <a href="https://www.discogs.com/">Discogs</a> and recheck it every month. New pressings are added every day, so an album flips from "not on vinyl" to "coming soon" as soon as a pressing is listed. We only count official releases; bootlegs and unofficial pressings are left out.</p>
+  <p>"In print" is our estimate: if an album was pressed in the last three years, new copies are probably still in stores. Older pressings are usually only available used.</p>
+  <p>We cover artists whose Wikipedia article exists in many languages, starting with the best known and adding more every day.</p>
   <h2>Where the data comes from</h2>
-  <p>Release information is provided by <a href="https://www.discogs.com/">Discogs</a> and updated daily. New On Vinyl is not affiliated with, sponsored or endorsed by Discogs. Cover art comes from the <a href="https://coverartarchive.org/">Cover Art Archive</a> (MusicBrainz). Release dates are community-submitted and can change; check with the label or retailer before ordering.</p>
-  <h2>Weeks</h2>
-  <p>Release weeks run Monday to Sunday. Most vinyl comes out on Fridays.</p>
+  <p>Release information is provided by <a href="https://www.discogs.com/">Discogs</a>. New On Vinyl is not affiliated with, sponsored or endorsed by Discogs. Cover art comes from the <a href="https://coverartarchive.org/">Cover Art Archive</a> (MusicBrainz), matched through MusicBrainz's links to Discogs, or otherwise from Apple Music. We only use a cover when the artist and album title match. Release dates are community-submitted and can change; check with the label or retailer before ordering.</p>
 </Base>

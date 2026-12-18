@@ -1,0 +1,7 @@
+---
+import ListPage from '../components/ListPage.astro';
+import { firstTimeList } from '../lib/lists';
+const albums = firstTimeList();
+---
+<ListPage title="First time on vinyl: albums getting their first vinyl pressing" h1="First time on vinyl" href="/first-time-on-vinyl/" mode="grid" albums={albums}
+  description={`${albums.length} well-known albums that have only just come out on vinyl, or are about to, years after their original release. Upcoming pressings first.`} />

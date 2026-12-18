@@ -1,11 +1,10 @@
-// Daily ingest: Discogs (catalog data, CC0) + MusicBrainz / Cover Art Archive (covers).
+// Daily ingest: new vinyl releases from Discogs (catalog data, CC0). Covers: scripts/covers.mjs.
 // Discogs images are NOT used: the Discogs API terms class them as Restricted Data.
 // Env: DISCOGS_TOKEN (required), MAX_DETAILS, MAX_SEARCH_PAGES, MAX_COVER_LOOKUPS, START_DATE.
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
-const DATA = path.join(ROOT, 'data');
+import { DATA, UA, sleep, readJson, discogs, clean } from './lib.mjs';
 const REL_DIR = path.join(DATA, 'releases');
 const SEEN_FILE = path.join(DATA, 'seen.json');
 const META_FILE = path.join(DATA, 'meta.json');
@@ -19,13 +18,10 @@ const MAX_DETAILS = +(process.env.MAX_DETAILS || 7000);
 const MAX_SEARCH_PAGES = +(process.env.MAX_SEARCH_PAGES || 40);
 const MIN_SITELINKS = +(process.env.NOTABLE_MIN_SITELINKS || 10);
 const MIN_WANTS = +(process.env.NOTABLE_MIN_WANTS || 150);
-const MAX_COVER_LOOKUPS = +(process.env.MAX_COVER_LOOKUPS || 1500);
 const TIME_BUDGET_MS = +(process.env.TIME_BUDGET_MIN || 300) * 60_000;
-const UA = 'NewOnVinyl/1.0 (+https://newonvinyl.com/about/)';
 const started = Date.now();
 const outOfTime = () => Date.now() - started > TIME_BUDGET_MS;
 
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const today = new Date();
 const startYear = +START_DATE.slice(0, 4);
 const years = [];
@@ -52,51 +48,7 @@ const BIG_GENRE_STYLES = {
   'Folk, World, & Country': ['Folk', 'Country', 'Folk Rock', 'Americana', 'Bluegrass', 'Celtic', 'African', 'Country Rock', 'Neofolk'],
 };
 
-// ---------- Discogs client with rate limiting ----------
-let remaining = 60;
-async function discogs(url, attempt = 0) {
-  if (remaining <= 3) await sleep(15_000);
-  else await sleep(1050); // ~57 req/min
-  let res;
-  try {
-    res = await fetch(url, { headers: { Authorization: `Discogs token=${TOKEN}`, 'User-Agent': UA } });
-  } catch (e) { // network hiccup: back off and retry
-    if (attempt >= 5) { console.log(`Discogs network error, giving up on ${url}: ${e.message}`); return null; }
-    await sleep(10_000 * (attempt + 1));
-    return discogs(url, attempt + 1);
-  }
-  remaining = +(res.headers.get('x-discogs-ratelimit-remaining') ?? remaining);
-  if (res.status === 429 || res.status >= 500) {
-    if (attempt >= 5) throw new Error(`Discogs ${res.status} for ${url}`);
-    await sleep(30_000 * (attempt + 1));
-    return discogs(url, attempt + 1);
-  }
-  if (res.status === 404) return null;
-  if (!res.ok) throw new Error(`Discogs ${res.status} for ${url}: ${await res.text()}`);
-  return res.json();
-}
-
-// ---------- MusicBrainz (1 req/s) ----------
-async function mb(url) {
-  await sleep(1100);
-  try {
-    const res = await fetch(url, { headers: { 'User-Agent': UA, Accept: 'application/json' } });
-    if (res.status === 503) { await sleep(5000); return null; }
-    if (!res.ok) return null;
-    return await res.json();
-  } catch (e) { console.log(`MusicBrainz error: ${e.message}`); await sleep(5000); return null; }
-}
-async function caaHas(url) {
-  try {
-    const res = await fetch(url, { method: 'HEAD', redirect: 'manual', headers: { 'User-Agent': UA } });
-    return res.status >= 200 && res.status < 400;
-  } catch { return false; }
-}
-
 // ---------- storage ----------
-async function readJson(file, fallback) {
-  try { return JSON.parse(await fs.readFile(file, 'utf8')); } catch { return fallback; }
-}
 async function loadReleases() {
   const map = new Map();
   for (const f of await fs.readdir(REL_DIR).catch(() => [])) {
@@ -116,7 +68,6 @@ async function saveReleases(map) {
 }
 
 // ---------- normalisation ----------
-const clean = (s = '') => s.replace(/\s\(\d+\)$/, '').trim(); // "Artist (2)" -> "Artist"
 function normalize(d) {
   const barcodes = (d.identifiers || []).filter((i) => i.type === 'Barcode')
     .map((i) => i.value.replace(/[^0-9]/g, '')).filter((v) => v.length >= 8);
@@ -137,8 +88,6 @@ function normalize(d) {
     uri: d.uri || `https://www.discogs.com/release/${d.id}`,
     want: d.community?.want || 0,
     have: d.community?.have || 0,
-    cover: null,
-    coverChecked: false,
   };
 }
 function dedupe(arr, key) { const s = new Set(); return arr.filter((x) => !s.has(key(x)) && s.add(key(x))); }
@@ -265,47 +214,7 @@ console.log(`Artist scores: ${scored} looked up, ${notable} of ${Object.keys(art
 await fs.writeFile(ARTISTS_FILE, JSON.stringify(artistScores) + '\n');
 await checkpoint();
 
-// 5) Covers from Cover Art Archive (MusicBrainz). Try the exact barcode first (with and without
-//    leading zeros), then fall back to the album's release group by artist + title, which finds the
-//    original album artwork for reissues and new pressings.
-const luceneEsc = (t) => t.replace(/([+\-!(){}\[\]^"~*?:\\/]|&&|\|\|)/g, '\\$1');
-const baseTitle = (t) => t.replace(/\s*[\(\[][^\)\]]*(vinyl|edition|remaster|anniversary|deluxe|reissue|lp|color|colour)[^\)\]]*[\)\]]/gi, '').trim();
-async function findCover(r) {
-  for (const bc of [...new Set(r.barcodes.flatMap((b) => [b, b.replace(/^0+/, ''), b.length === 12 ? '0' + b : b]))].slice(0, 3)) {
-    coverLookups++;
-    const res = await mb(`https://musicbrainz.org/ws/2/release/?query=barcode:${bc}&fmt=json&limit=3`);
-    const hit = res?.releases?.find((x) => x.score >= 90);
-    if (!hit) continue;
-    r.mbid = hit.id;
-    if (await caaHas(`https://coverartarchive.org/release/${hit.id}/front-250`)) return `https://coverartarchive.org/release/${hit.id}/front-500`;
-    const rg = hit['release-group']?.id;
-    if (rg && await caaHas(`https://coverartarchive.org/release-group/${rg}/front-250`)) return `https://coverartarchive.org/release-group/${rg}/front-500`;
-    break;
-  }
-  const artist = r.artists[0]?.name;
-  if (!artist || artist === 'Various') return null;
-  coverLookups++;
-  const q = `releasegroup:"${luceneEsc(baseTitle(r.title))}" AND artist:"${luceneEsc(artist)}"`;
-  const res = await mb(`https://musicbrainz.org/ws/2/release-group/?query=${encodeURIComponent(q)}&fmt=json&limit=3`);
-  for (const rg of (res?.['release-groups'] || []).filter((x) => x.score >= 95).slice(0, 2)) {
-    if (await caaHas(`https://coverartarchive.org/release-group/${rg.id}/front-250`)) { r.mbRg = rg.id; return `https://coverartarchive.org/release-group/${rg.id}/front-500`; }
-  }
-  return null;
-}
-const isNotable = (r) => (r.want || 0) >= MIN_WANTS
-  || r.artists.some((a) => (artistScores[a.id]?.s || 0) >= MIN_SITELINKS);
-let coverLookups = 0, coversFound = 0;
-const recheckBefore = new Date(Date.now() - 7 * 864e5).toISOString();
-for (const r of [...releases.values()].sort((a, b) => b.released.localeCompare(a.released))) {
-  if (r.cover || coverLookups >= MAX_COVER_LOOKUPS || outOfTime()) continue;
-  if (!isNotable(r)) continue; // only spend lookups on releases the site will show
-  // retry releases without a cover once a week (MusicBrainz fills in over time)
-  if (r.coverChecked && r.coverCheckedAt && r.coverCheckedAt > recheckBefore) continue;
-  r.coverChecked = true; r.coverCheckedAt = new Date().toISOString();
-  r.cover = await findCover(r);
-  if (r.cover) coversFound++;
-}
-console.log(`Cover lookups: ${coverLookups}, found ${coversFound}`);
+// 5) Covers: see scripts/covers.mjs (runs alongside, one cover per album in data/covers.json).
 
 // 6) Save.
 await saveReleases(releases);
@@ -313,5 +222,5 @@ await fs.writeFile(PENDING_FILE, JSON.stringify(allPending.filter((id) => !(id i
 await fs.writeFile(ARTISTS_FILE, JSON.stringify(artistScores) + '\n');
 await fs.writeFile(SEEN_FILE, JSON.stringify(seen) + '\n');
 await fs.writeFile(META_FILE, JSON.stringify({ ...meta, backfillPage, lastRun: new Date().toISOString(),
-  releaseCount: releases.size, lastRunStats: { searchCalls, fetched, added, coverLookups, coversFound } }, null, 2) + '\n');
+  releaseCount: releases.size, lastRunStats: { searchCalls, fetched, added} }, null, 2) + '\n');
 console.log(`Done. ${releases.size} releases stored.`);

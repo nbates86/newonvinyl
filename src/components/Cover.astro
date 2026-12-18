@@ -1,8 +1,13 @@
 ---
-interface Props { src: string | null; alt: string; size?: number; eager?: boolean }
-const { src, alt, size = 250, eager = false } = Astro.props;
+interface Props { src: string | null; alt: string; size?: number; eager?: boolean; link?: string | null }
+const { src, alt, size = 250, eager = false, link = null } = Astro.props;
 const initials = alt.split(/\s+/).slice(0, 2).map((w) => w[0] || '').join('').toUpperCase();
+// Cover Art Archive serves front-250 / front-500; Apple artwork URLs carry their size as NNNxNNNbb
+const px = size <= 250 ? 250 : 500;
+const url = src && (src.includes('coverartarchive.org') ? src.replace(/front-\d+/, `front-${px}`) : src.replace(/\/\d+x\d+bb\./, `/${px === 250 ? 300 : 600}x${px === 250 ? 300 : 600}bb.`));
 ---
-{src
-  ? <img class="cover" src={src.replace('front-500', `front-${size <= 250 ? 250 : 500}`)} alt={alt} width={size} height={size} loading={eager ? 'eager' : 'lazy'} decoding="async" />
+{url
+  ? (link
+      ? <a href={link} class="cover-link" rel="noopener" target="_blank"><img class="cover" src={url} alt={alt} width={size} height={size} loading={eager ? 'eager' : 'lazy'} decoding="async" /></a>
+      : <img class="cover" src={url} alt={alt} width={size} height={size} loading={eager ? 'eager' : 'lazy'} decoding="async" />)
   : <div class="cover ph" role="img" aria-label={alt} style={`width:${size}px;height:${size}px`}><span>{initials}</span></div>}

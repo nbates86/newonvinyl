@@ -1,17 +1,20 @@
 ---
 import Base from '../layouts/Base.astro';
-import { AMAZON_TAG } from '../lib/site';
+import { RETAILERS, activeAffiliates } from '../lib/retailers';
+const active = activeAffiliates();
+const amazon = active.find((r) => r.id === 'amazon');
 ---
 <Base title="Affiliate disclosure" description="How New On Vinyl links to retailers." crumbs={[{ name: 'Affiliate disclosure', href: '/disclosure/' }]}>
   <h1>Affiliate disclosure</h1>
-  {AMAZON_TAG ? (
+  {amazon && <p><strong>New On Vinyl is a participant in the Amazon Services LLC Associates Program, an affiliate advertising program designed to provide a means for sites to earn advertising fees by advertising and linking to Amazon.com.</strong></p>}
+  {active.length > 0 ? (
     <>
-      <p><strong>New On Vinyl is a participant in the Amazon Services LLC Associates Program, an affiliate advertising program designed to provide a means for sites to earn advertising fees by advertising and linking to Amazon.com.</strong></p>
-      <p>As an Amazon Associate I earn from qualifying purchases. When you click a “Find on Amazon” link and buy something, we may earn a commission at no extra cost to you. This never affects which releases we list.</p>
+      {active.map((r) => <p><strong>{r.name}:</strong> {r.disclosure}</p>)}
+      <p>When you click one of these links and buy something, we may earn a commission at no extra cost to you. It never affects whether we say an album is on vinyl or which pressings we list.</p>
     </>
   ) : (
-    <p>“Find on Amazon” links open Amazon search results for the release. We do not currently earn a commission from these links. If that changes, this page and every page’s footer will say so.</p>
+    <p>Buy links ({RETAILERS.map((r) => r.name).join(', ')}) open the retailer's search results for the album. We don't currently earn a commission from them. If that changes, this page and every page's footer will say so.</p>
   )}
-  <p>We don't show Amazon prices, because they change constantly. Check the current price and which vinyl variant is in stock on Amazon before you buy.</p>
-  <p>Amazon and the Amazon logo are trademarks of Amazon.com, Inc. or its affiliates.</p>
+  <p>We don't show retailer prices, because they change constantly. Check the current price and which pressing is in stock before you buy.</p>
+  {amazon && <p>Amazon and the Amazon logo are trademarks of Amazon.com, Inc. or its affiliates.</p>}
 </Base>

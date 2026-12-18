@@ -1,0 +1,71 @@
+---
+import Base from '../layouts/Base.astro';
+import AlbumGrid from './AlbumGrid.astro';
+import StatusBadge from './StatusBadge.astro';
+import { longDate, kindName, type ArtistEntity, type Album } from '../lib/data';
+import { faqLd, itemList } from '../lib/ld';
+import { SITE_URL } from '../lib/site';
+interface Props { entity: ArtistEntity }
+const { entity } = Astro.props;
+const all = [...entity.discography!].sort((a, b) => (a.year || 9999) - (b.year || 9999) || a.title.localeCompare(b.title));
+const groups: [string, Album[]][] = [
+  ['Albums', all.filter((a) => a.kind === 'album')],
+  ['EPs', all.filter((a) => a.kind === 'ep')],
+  ['Compilations', all.filter((a) => a.kind === 'compilation')],
+].filter(([, l]) => (l as Album[]).length) as [string, Album[]][];
+const albumsOnly = all.filter((a) => a.kind === 'album');
+const base = albumsOnly.length ? albumsOnly : all;
+const onVinyl = base.filter((a) => a.status === 'yes');
+const never = base.filter((a) => a.status === 'no');
+const coming = all.filter((a) => a.status === 'coming' || a.comingDate);
+const recent = onVinyl.filter((a) => a.recent);
+const noun = albumsOnly.length ? 'albums' : 'releases';
+const list = (xs: Album[]) => xs.map((a) => `${a.title}${a.year ? ` (${a.year})` : ''}`).join(', ');
+const summary = `${onVinyl.length} of ${entity.name}'s ${base.length} ${noun} are on vinyl`
+  + (recent.length ? `, and ${recent.length} ${recent.length === 1 ? 'has' : 'have'} been pressed in the last three years` : '')
+  + `. ${never.length ? `${never.length} ${never.length === 1 ? 'has' : 'have'} never been released on vinyl.` : `Every ${noun.replace(/s$/, '')} has been released on vinyl.`}`
+  + (coming.length ? ` ${coming.length} ${coming.length === 1 ? 'pressing is' : 'pressings are'} coming soon.` : '');
+const qa: [string, string][] = [
+  [`Which ${entity.name} ${noun} are on vinyl?`, onVinyl.length ? `${list(onVinyl)}.` : `None of ${entity.name}'s ${noun} have an official vinyl pressing yet.`],
+  ...(never.length ? [[`Which ${entity.name} ${noun} have never been released on vinyl?`, `${list(never)}.`] as [string, string]] : []),
+  ...(recent.length ? [[`Which ${entity.name} records have been pressed recently?`, `${list(recent)} have vinyl pressings from the last three years, so new copies are likely still in stores.`] as [string, string]] : []),
+];
+const title = `${entity.name} on vinyl: every album, in print or not`;
+const ld = { '@context': 'https://schema.org', '@type': 'MusicGroup', name: entity.name, url: `${SITE_URL}/artist/${entity.slug}/`, sameAs: `https://www.discogs.com/artist/${entity.id}` };
+const feed = [...entity.albums].sort((a, b) => b.firstDate.localeCompare(a.firstDate));
+---
+<Base title={title} description={summary} crumbs={[{ name: 'Artists', href: '/artists/' }, { name: entity.name, href: `/artist/${entity.slug}/` }]}
+  jsonld={[ld, itemList(`${entity.name} albums on vinyl`, all), faqLd(qa)]}>
+  <p class="eyebrow">Is it on vinyl?</p>
+  <h1>{entity.name} on vinyl</h1>
+  <p class="lede">{summary}{entity.checkedAt && <> Checked <time datetime={entity.checkedAt}>{longDate(entity.checkedAt)}</time>.</>}</p>
+  <p class="fine"><a href={`https://www.discogs.com/artist/${entity.id}`}>Data provided by Discogs</a>. "In print" is an estimate from the date of the latest pressing.</p>
+
+  {coming.length > 0 && <section><h2>Coming to vinyl</h2><AlbumGrid albums={coming} /></section>}
+
+  {groups.map(([name, xs]) => (
+    <section>
+      <h2>{name}</h2>
+      <table class="variants disco">
+        <thead><tr><th>Year</th><th>Title</th><th>On vinyl?</th><th>Pressings</th></tr></thead>
+        <tbody>
+          {xs.map((a) => (
+            <tr class={a.status}>
+              <td>{a.year || '–'}</td>
+              <td><a href={`/album/${a.slug}/`}>{a.title}</a>{a.firstTime && <> <span class="tag">first time on vinyl</span></>}</td>
+              <td><StatusBadge album={a} /></td>
+              <td>{a.vinylCount || '–'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  ))}
+
+  {feed.length > 0 && <section><h2>New {entity.name} vinyl since September 2026</h2><AlbumGrid albums={feed.slice(0, 24)} /></section>}
+
+  <section class="faq">
+    <h2>Quick answers</h2>
+    {qa.map(([q, a]) => <><h3>{q}</h3><p>{a}</p></>)}
+  </section>
+</Base>
