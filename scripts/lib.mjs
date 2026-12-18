@@ -42,18 +42,22 @@ export async function discogs(url, attempt = 0) {
 /** Spaces calls at least `gap` ms apart, also when several run at once. */
 export function limiter(gap) {
   let next = 0;
-  return async () => { const now = Date.now(); const t = Math.max(now, next); next = t + gap; if (t > now) await sleep(t - now); };
+  const wait = async () => { const now = Date.now(); const t = Math.max(now, next); next = t + gap; if (t > now) await sleep(t - now); };
+  /** pause every caller for `ms` (e.g. after the service says it's busy) */
+  wait.pause = (ms) => { next = Math.max(next, Date.now() + ms); };
+  return wait;
 }
 const mbSlot = limiter(1100);
+export const mbStats = { busy: 0, errors: 0 };
 /** MusicBrainz JSON. Returns null when not found, undefined on a temporary failure (busy, network). */
 export async function mb(url) {
   await mbSlot();
   try {
     const res = await fetch(url, { headers: { 'User-Agent': UA, Accept: 'application/json' } });
-    if (res.status === 503 || res.status === 429) { await sleep(5000); return undefined; }
+    if (res.status === 503 || res.status === 429) { mbStats.busy++; mbSlot.pause(10_000); return undefined; }
     if (!res.ok) return null;
     return await res.json();
-  } catch (e) { console.log(`MusicBrainz error: ${e.message}`); await sleep(5000); return undefined; }
+  } catch (e) { mbStats.errors++; console.log(`MusicBrainz error: ${e.message}`); mbSlot.pause(10_000); return undefined; }
 }
 export async function caaHas(url) {
   try {

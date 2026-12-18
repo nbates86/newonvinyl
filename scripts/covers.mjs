@@ -11,7 +11,7 @@
 // Env: TIME_BUDGET_MIN, MAX_COVER_LOOKUPS, COVER_RECHECK_DAYS.
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { DATA, UA, sleep, readJson, mb, caaHas, luceneEsc, limiter } from './lib.mjs';
+import { DATA, UA, sleep, readJson, mb, mbStats, caaHas, luceneEsc, limiter } from './lib.mjs';
 
 const COVERS_FILE = path.join(DATA, 'covers.json');
 const TIME_BUDGET_MS = +(process.env.TIME_BUDGET_MIN || 290) * 60_000;
@@ -26,7 +26,7 @@ const todayIso = () => new Date().toISOString().slice(0, 10);
 /** Thrown when a service is busy or unreachable: the album is retried later instead of saved as "no cover". */
 class Busy extends Error {}
 const ok = (res) => { if (res === undefined) throw new Busy(); return res; };
-const WORKERS = 3; // albums looked up at once; each service keeps its own rate limit
+const WORKERS = 2; // albums looked up at once; each service keeps its own rate limit
 
 // ---------- matching ----------
 const EDITION = /\s*[\(\[][^\)\]]*(edition|remaster|anniversary|deluxe|expanded|reissue|vinyl|mono|stereo|bonus|version|lp|color|colour|explicit|clean)[^\)\]]*[\)\]]|\s*[-–:]?\s*(\d+(st|nd|rd|th)\s+anniversary|deluxe|remastered|super deluxe)(\s+(edition|version))?\s*$/gi;
@@ -74,17 +74,19 @@ async function viaSearch(artist, title) {
 }
 
 // ---------- 3) iTunes Search API, verified (about 20 requests a minute) ----------
-const itunesSlot = limiter(3200);
+// Apple allows roughly 20 searches a minute and blocks for a while when that's exceeded
+const itunesSlot = limiter(4000);
+const itunesStats = { busy: 0, errors: 0 };
 async function viaItunes(artist, title, kind) {
   await itunesSlot();
   const q = new URLSearchParams({ term: `${artist} ${title.replace(EDITION, '')}`, media: 'music', entity: 'album', limit: '25', country: 'US' });
   let json;
   try {
     const res = await fetch(`https://itunes.apple.com/search?${q}`, { headers: { 'User-Agent': UA } });
-    if (res.status === 403 || res.status === 429 || res.status >= 500) { await sleep(60_000); throw new Busy(); }
+    if (res.status === 403 || res.status === 429 || res.status >= 500) { itunesStats.busy++; itunesSlot.pause(180_000); throw new Busy(); }
     if (!res.ok) return null;
     json = await res.json();
-  } catch (e) { if (e instanceof Busy) throw e; console.log(`iTunes error: ${e.message}`); await sleep(5000); throw new Busy(); }
+  } catch (e) { if (e instanceof Busy) throw e; itunesStats.errors++; console.log(`iTunes error: ${e.message}`); itunesSlot.pause(10_000); throw new Busy(); }
   const hits = (json.results || []).filter((r) => r.artworkUrl100 && sameArtist(r.artistName, artist) && sameTitle(r.collectionName, title));
   // prefer albums over singles/EPs with the same name (unless we're looking for an EP), then the plain
   // album over deluxe/remastered variants, then the earliest
@@ -163,7 +165,7 @@ while (!outOfTime() && lookups < MAX_LOOKUPS) {
       const [key, a] = queue.shift();
       lookups++;
       await lookUp(key, a);
-      if (lookups % 100 === 0) { await save(); console.log(`covers: ${lookups} looked up, ${found} found (${itunes} from Apple), ${busy} retried later`); }
+      if (lookups % 100 === 0) { await save(); console.log(`covers: ${lookups} looked up, ${found} found (${itunes} from Apple), ${busy} retried later (MusicBrainz busy ${mbStats.busy}, Apple busy ${itunesStats.busy})`); }
     }
   }));
   await save();
