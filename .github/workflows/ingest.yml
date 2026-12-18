@@ -8,12 +8,20 @@ on:
       max_details:
         description: Max Discogs release lookups this run
         default: '7000'
+      mode:
+        description: "full = daily import; quick = covers and discographies only (e.g. to give a PR preview real data)"
+        type: choice
+        options: [full, quick]
+        default: full
+      minutes:
+        description: Minutes to run (quick mode)
+        default: '90'
 
 permissions:
   contents: write
 
 concurrency:
-  group: ingest
+  group: ingest-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -25,18 +33,26 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Import from Discogs
+      # Covers (MusicBrainz / Cover Art Archive / Apple) run alongside the Discogs import and the
+      # discography crawl: each service has its own rate limit.
+      - name: Import from Discogs, crawl discographies, find covers
         env:
           DISCOGS_TOKEN: ${{ secrets.DISCOGS_TOKEN }}
           MAX_DETAILS: ${{ inputs.max_details || '7000' }}
-          TIME_BUDGET_MIN: '140'
-        run: node scripts/ingest.mjs
-      - name: Crawl artist discographies (is it on vinyl?)
-        if: always()
-        env:
-          DISCOGS_TOKEN: ${{ secrets.DISCOGS_TOKEN }}
-          TIME_BUDGET_MIN: '160'
-        run: node scripts/discography.mjs
+          MODE: ${{ inputs.mode || 'full' }}
+          MINUTES: ${{ inputs.minutes || '90' }}
+        run: |
+          if [ "$MODE" = "quick" ]; then TOTAL=$MINUTES; else TOTAL=290; fi
+          TIME_BUDGET_MIN=$TOTAL node scripts/covers.mjs > covers.log 2>&1 &
+          COVERS=$!
+          if [ "$MODE" = "quick" ]; then
+            TIME_BUDGET_MIN=$((TOTAL - 5)) node scripts/discography.mjs || echo "::warning::discography crawl failed"
+          else
+            TIME_BUDGET_MIN=140 node scripts/ingest.mjs || echo "::warning::import failed"
+            TIME_BUDGET_MIN=150 node scripts/discography.mjs || echo "::warning::discography crawl failed"
+          fi
+          wait $COVERS || echo "::warning::cover lookup failed"
+          cat covers.log
       - name: Commit data
         if: always()
         run: |
@@ -44,6 +60,8 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data
           git diff --cached --quiet && exit 0
-          git commit -m "Data: daily Discogs import $(date -u +%F)"
-          git pull --rebase origin main
-          git push
+          git commit -m "Data: Discogs import ($MODE) $(date -u +%F)"
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"
+        env:
+          MODE: ${{ inputs.mode || 'full' }}

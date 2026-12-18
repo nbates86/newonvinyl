@@ -55,17 +55,4 @@ export async function caaHas(url) {
   } catch { return false; }
 }
 export const luceneEsc = (t) => t.replace(/([+\-!(){}\[\]^"~*?:\\/]|&&|\|\|)/g, '\\$1');
-export const baseTitle = (t) => t.replace(/\s*[\(\[][^\)\]]*(vinyl|edition|remaster|anniversary|deluxe|reissue|lp|color|colour)[^\)\]]*[\)\]]/gi, '').trim();
-
-/** Album artwork from the Cover Art Archive, found by artist + album title (release group). */
-export async function coverByTitle(artist, title) {
-  if (!artist || artist === 'Various') return null;
-  const q = `releasegroup:"${luceneEsc(baseTitle(title))}" AND artist:"${luceneEsc(artist)}"`;
-  const res = await mb(`https://musicbrainz.org/ws/2/release-group/?query=${encodeURIComponent(q)}&fmt=json&limit=3`);
-  for (const rg of (res?.['release-groups'] || []).filter((x) => x.score >= 95).slice(0, 2)) {
-    if (await caaHas(`https://coverartarchive.org/release-group/${rg.id}/front-250`)) return `https://coverartarchive.org/release-group/${rg.id}/front-500`;
-  }
-  return null;
-}
-
 export const clean = (s = '') => s.replace(/\s\(\d+\)$/, '').trim(); // "Artist (2)" -> "Artist"

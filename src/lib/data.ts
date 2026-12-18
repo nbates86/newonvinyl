@@ -26,6 +26,8 @@ export interface Album {
   /** feed releases (new pressings since START_DATE) with full details */
   variants: Release[]; firstDate: string; labels: Label[]; genres: string[]; styles: string[];
   cover: string | null; tracklist: Release['tracklist'];
+  /** where the cover came from ('caa' Cover Art Archive, 'itunes' Apple) and the Apple Music page for Apple art */
+  coverSource: string | null; appleUrl: string | null;
   /** original release year of the album */
   year: number | null; kind: string;
   status: Status; vinylCount: number; pressings: Pressing[];
@@ -93,7 +95,7 @@ function notableFilter(scores: Record<string, { s: number }>): (r: Release) => b
 /** Compact discography file written by scripts/discography.mjs */
 interface DiscogFile {
   id: number; name?: string; missing?: boolean; checkedAt: string;
-  albums: { k: string; t: string; y: number | null; kind: string; n: number; p: [number, string, string, string, string, string][]; of?: string[]; pop: number; cv?: string | null }[];
+  albums: { k: string; t: string; y: number | null; kind: string; n: number; p: [number, string, string, string, string, string][]; of?: string[]; pop: number }[];
 }
 function loadDiscographies(): DiscogFile[] {
   const dir = process.env.DISCOG_DIR || path.join(dataRoot(), 'discography');
@@ -101,6 +103,11 @@ function loadDiscographies(): DiscogFile[] {
   return fs.readdirSync(dir).filter((f) => f.endsWith('.json'))
     .map((f) => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')) as DiscogFile)
     .filter((d) => d.name && !d.missing);
+}
+
+function loadCovers(): Record<string, { u: string | null; s?: string; l?: string }> {
+  const file = path.join(dataRoot(), 'covers.json');
+  return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
 }
 
 const yearOf = (s: string) => (/^\d{4}/.test(s || '') ? +s.slice(0, 4) : null);
@@ -143,7 +150,7 @@ function build() {
     const line = artistLine(artists);
     return {
       key, slug: `${slugify(`${line} ${title}`)}-${key}`, title, artists, artistLine: line,
-      variants: [], firstDate: '', labels: [], genres: [], styles: [], cover: null, tracklist: [],
+      variants: [], firstDate: '', labels: [], genres: [], styles: [], cover: null, coverSource: null, appleUrl: null, tracklist: [],
       year: null, kind: 'album', status: 'no', vinylCount: 0, pressings: [], firstVinylYear: null, latestVinylYear: null,
       comingDate: null, recent: false, firstTime: false, otherFormats: [], checkedAt: null, pop: 0,
       sitelinks: Math.max(0, ...artists.map((x) => scores[x.id]?.s || 0)),
@@ -161,7 +168,7 @@ function build() {
     for (const x of d.albums) {
       if (byKey.has(x.k)) { list.push(byKey.get(x.k)!); continue; } // shared album (e.g. collaboration)
       const a = blank(x.k, x.t, [artist]);
-      Object.assign(a, { year: x.y, kind: x.kind, vinylCount: x.n, otherFormats: x.of || [], checkedAt: d.checkedAt, pop: x.pop, cover: x.cv || null });
+      Object.assign(a, { year: x.y, kind: x.kind, vinylCount: x.n, otherFormats: x.of || [], checkedAt: d.checkedAt, pop: x.pop });
       a.pressings = x.p.map(([id, date, country, label, catno, format]) => ({
         id, date, country, label, catno, format, upcoming: false, uri: `https://www.discogs.com/release/${id}`,
       }));
@@ -186,7 +193,6 @@ function build() {
     a.firstDate = lead.released;
     a.labels = [...new Map(variants.flatMap((v) => v.labels).map((l) => [l.id, l])).values()];
     a.genres = uniq(variants.flatMap((v) => v.genres)); a.styles = uniq(variants.flatMap((v) => v.styles));
-    a.cover ||= variants.find((v) => v.cover)?.cover || null;
     a.tracklist = variants.reduce((best, v) => (v.tracklist.length > best.length ? v.tracklist : best), [] as Release['tracklist']);
     const have = new Map(a.pressings.map((p) => [p.id, p]));
     for (const v of variants) {
@@ -196,7 +202,13 @@ function build() {
     }
   }
   const albums = [...byKey.values()];
-  for (const a of albums) settle(a);
+  // covers: one verified cover per album from scripts/covers.mjs
+  const covers = loadCovers();
+  for (const a of albums) {
+    const c = covers[a.key];
+    if (c?.u) Object.assign(a, { cover: c.u, coverSource: c.s || null, appleUrl: c.l || null });
+    settle(a);
+  }
   albums.sort((a, b) => a.firstDate.localeCompare(b.firstDate) || a.artistLine.localeCompare(b.artistLine));
   const bySlug = new Map(albums.map((a) => [a.slug, a]));
   const feedAlbums = albums.filter((a) => a.variants.length);

@@ -6,13 +6,13 @@
 // 2) Crawl: artists with new releases in the weekly feed first, then the most famous artists that have
 //    no discography yet, then discographies older than RECHECK_DAYS. One file per artist in
 //    data/discography/<discogs artist id>.json.
-// 3) Covers from the Cover Art Archive (MusicBrainz), run alongside the crawl (separate rate limits).
+// Covers: scripts/covers.mjs.
 //
 // Env: DISCOGS_TOKEN (required), TIME_BUDGET_MIN, DISCOG_MIN_SITELINKS, DISCOG_SEED_LIMIT,
-//      DISCOG_MAX_MASTERS, RECHECK_DAYS, MAX_DISCOG_COVER_LOOKUPS.
+//      DISCOG_MAX_MASTERS, RECHECK_DAYS.
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { DATA, UA, sleep, readJson, discogs, coverByTitle, clean } from './lib.mjs';
+import { DATA, UA, readJson, discogs, clean } from './lib.mjs';
 
 if (!process.env.DISCOGS_TOKEN) { console.error('DISCOGS_TOKEN is not set'); process.exit(1); }
 const DIR = path.join(DATA, 'discography');
@@ -23,7 +23,6 @@ const SEED_LIMIT = +(process.env.DISCOG_SEED_LIMIT || 6000);
 const MAX_MASTERS = +(process.env.DISCOG_MAX_MASTERS || 60);
 const MAX_LIST_PAGES = 6;
 const RECHECK_DAYS = +(process.env.RECHECK_DAYS || 30);
-const MAX_COVER_LOOKUPS = +(process.env.MAX_DISCOG_COVER_LOOKUPS || 2500);
 const KEEP_PRESSINGS = 6; // first pressing + the 5 newest; the full count is kept in `n`
 const TIME_BUDGET_MS = +(process.env.TIME_BUDGET_MIN || 120) * 60_000;
 const started = Date.now();
@@ -78,8 +77,6 @@ function pickPressings(list) {
 async function crawlArtist(id) {
   const a = await discogs(`https://api.discogs.com/artists/${id}`);
   if (!a) return { id: +id, missing: true, checkedAt: todayIso, albums: [] };
-  const old = await readJson(fileOf(id), null);
-  const oldByKey = new Map((old?.albums || []).map((x) => [x.k, x]));
 
   // all releases where this artist is the main credit
   const items = [];
@@ -109,26 +106,22 @@ async function crawlArtist(id) {
       otherFormats = [...new Set(official.flatMap((v) => v.major_formats || []))].filter((f) => f !== 'Vinyl');
     }
     if (!kind) continue;
-    const prev = oldByKey.get(`m${m.id}`);
     albums.push({
       k: `m${m.id}`, t: m.title, y: m.year || null, kind,
       n: vinyl.length < 100 ? vinyl.length : (vres?.pagination?.items || vinyl.length),
       p: pickPressings(vinyl),
       ...(otherFormats.length ? { of: otherFormats } : {}),
       pop: m.stats?.community?.in_collection || 0,
-      ...(prev?.cv !== undefined ? { cv: prev.cv, cvAt: prev.cvAt } : {}),
     });
   }
   for (const r of loose) {
     const isVinyl = VINYL_RE.test(r.format || '');
-    const prev = oldByKey.get(`r${r.id}`);
     albums.push({
       k: `r${r.id}`, t: r.title, y: r.year || null, kind: kindOf([r.format || '']),
       n: isVinyl ? 1 : 0,
       p: isVinyl ? [[r.id, String(r.year || ''), '', clean(r.label || ''), '', r.format || '']] : [],
       ...(!isVinyl ? { of: [r.format?.split(',')[0]?.trim() || 'CD'] } : {}),
       pop: r.stats?.community?.in_collection || 0,
-      ...(prev?.cv !== undefined ? { cv: prev.cv, cvAt: prev.cvAt } : {}),
     });
   }
   return { id: +id, name: clean(a.name), checkedAt: todayIso, albums };
@@ -156,7 +149,6 @@ const queue = [
 console.log(`Discography queue: ${queue.length} artists (${existing.size} crawled so far)`);
 
 let crawled = 0, albumsSeen = 0;
-let crawlDone = false;
 async function crawl() {
   for (const id of queue) {
     if (outOfTime()) break;
@@ -169,32 +161,7 @@ async function crawl() {
       if (crawled % 10 === 0) console.log(`crawled ${crawled} artists, ${albumsSeen} albums`);
     } catch (e) { console.log(`artist ${id} failed: ${e.message}`); }
   }
-  crawlDone = true;
 }
 
-// ---------- 3) covers (Cover Art Archive), alongside the crawl ----------
-let coverLookups = 0, coversFound = 0;
-const recheckCoversBefore = new Date(Date.now() - 60 * 864e5).toISOString().slice(0, 10);
-async function covers() {
-  const done = new Set();
-  while (coverLookups < MAX_COVER_LOOKUPS && !outOfTime()) {
-    // most famous artists and most collected albums first
-    const todo = [...existing.values()].filter((d) => d.name).sort((x, y) => bySitelinks(String(x.id), String(y.id)))
-      .flatMap((d) => d.albums.filter((al) => !done.has(`${d.id}/${al.k}`) && (al.cv === undefined || (al.cv === null && al.cvAt < recheckCoversBefore)))
-        .sort((x, y) => y.pop - x.pop).map((al) => [d, al]));
-    if (!todo.length) { if (crawlDone) break; await sleep(20_000); continue; }
-    for (const [d, al] of todo.slice(0, 50)) {
-      done.add(`${d.id}/${al.k}`);
-      coverLookups++;
-      al.cv = await coverByTitle(d.name, al.t);
-      al.cvAt = todayIso;
-      if (al.cv) coversFound++;
-      if (coverLookups >= MAX_COVER_LOOKUPS || outOfTime()) break;
-    }
-    // save the artists touched by this batch
-    for (const d of new Set(todo.slice(0, 50).map(([d]) => d))) await fs.writeFile(fileOf(d.id), JSON.stringify(d) + '\n');
-  }
-}
-
-await Promise.all([crawl(), covers()]);
-console.log(`Done. Crawled ${crawled} artists (${albumsSeen} albums). Cover lookups ${coverLookups}, found ${coversFound}.`);
+await crawl();
+console.log(`Done. Crawled ${crawled} artists (${albumsSeen} albums).`);

@@ -4,7 +4,7 @@ import Cover from '../../components/Cover.astro';
 import StatusBadge from '../../components/StatusBadge.astro';
 import { db, longDate, weekStart, variantLabel, artistSlug, labelSlug, slugify, answer, kindName, type Album } from '../../lib/data';
 import { albumLd, faqLd } from '../../lib/ld';
-import { buyLinks } from '../../lib/retailers';
+import { buyLinks, appleMusicUrl } from '../../lib/retailers';
 export function getStaticPaths() { return db().albums.map((album) => ({ params: { slug: album.slug }, props: { album } })); }
 const { album } = Astro.props as { album: Album };
 const { byArtistId } = db();
@@ -16,6 +16,7 @@ const masterId = a.key.startsWith('m') ? a.key.slice(1) : null;
 const discogsAll = masterId ? `https://www.discogs.com/master/${masterId}` : a.pressings[0]?.uri || `https://www.discogs.com/release/${a.key.slice(1)}`;
 const shown = a.pressings;
 const links = buyLinks(a);
+const appleLink = appleMusicUrl(a);
 const discogsMarket = masterId ? `https://www.discogs.com/sell/list?master_id=${masterId}&format=Vinyl` : discogsAll;
 const first = [...a.pressings].filter((p) => p.date).sort((x, y) => x.date.localeCompare(y.date))[0];
 const qa: [string, string][] = [
@@ -40,7 +41,10 @@ const crumbs = [
 <Base title={title} description={ans.slice(0, 300)} crumbs={crumbs} jsonld={[albumLd(a), faqLd(qa)]}>
   <article class="album">
     <div class="album-top">
-      <Cover src={a.cover} alt={`${a.artistLine} – ${a.title} album cover`} size={500} eager />
+      <div>
+        <Cover src={a.cover} alt={`${a.artistLine} – ${a.title} album cover`} size={500} eager link={a.coverSource === 'itunes' ? appleLink : null} />
+        {a.coverSource === 'itunes' && appleLink && <p class="fine">Artwork: <a href={appleLink} rel="noopener" target="_blank">{a.title} on Apple Music</a></p>}
+      </div>
       <div>
         <p class="eyebrow">Is it on vinyl?</p>
         <h1>Is {a.title} on vinyl?</h1>

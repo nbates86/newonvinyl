@@ -45,4 +45,9 @@ for (let a = 0; a < 10; a++) {
   fs.writeFileSync(`${root}/discography/${500 + a}.json`, JSON.stringify({ id: 500 + a, name: `Artist ${a}`, checkedAt: '2026-12-15', albums }));
 }
 fs.writeFileSync(`${root}/artists.json`, JSON.stringify(scores));
+// a couple of covers, one from each source (external test images; only for local layout checks)
+fs.writeFileSync(`${root}/covers.json`, JSON.stringify({
+  m9000: { u: 'https://is1-ssl.mzstatic.com/image/thumb/Music/v4/00/00/00/test/600x600bb.jpg', s: 'itunes', l: 'https://music.apple.com/us/album/test/1', at: '2026-12-18' },
+  m8000: { u: 'https://coverartarchive.org/release-group/00000000-0000-0000-0000-000000000000/front-500', s: 'caa', at: '2026-12-18' },
+}));
 console.log(`wrote ${out.length} feed releases and 10 discographies to ${root}`);

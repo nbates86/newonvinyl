@@ -38,6 +38,16 @@ export const RETAILERS: Retailer[] = [
   },
 ];
 
+/**
+ * Apple Music page for albums whose artwork comes from Apple (Apple's artwork guidelines ask for a link
+ * back). APPLE_AFFILIATE_TOKEN (Apple Services Performance Partners) turns it into an affiliate link.
+ */
+export function appleMusicUrl(a: Album): string | null {
+  if (!a.appleUrl) return null;
+  const token = env('APPLE_AFFILIATE_TOKEN');
+  return token ? `${a.appleUrl}?at=${encodeURIComponent(token)}` : a.appleUrl;
+}
+
 export interface BuyLink { retailer: Retailer; label: string; url: string; rel: string }
 export function buyLinks(a: Album): BuyLink[] {
   return RETAILERS.filter((r) => r.when(a)).map((r) => ({
@@ -45,4 +55,7 @@ export function buyLinks(a: Album): BuyLink[] {
     rel: r.affiliateId ? 'sponsored nofollow noopener' : 'nofollow noopener',
   }));
 }
-export const activeAffiliates = () => RETAILERS.filter((r) => r.affiliateId);
+export const activeAffiliates = (): { id: string; name: string; disclosure: string }[] => [
+  ...RETAILERS.filter((r) => r.affiliateId),
+  ...(env('APPLE_AFFILIATE_TOKEN') ? [{ id: 'apple', name: 'Apple Music', disclosure: 'Apple Music links are affiliate links; we may earn a commission.' }] : []),
+];
