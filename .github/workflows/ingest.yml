@@ -61,7 +61,10 @@ jobs:
           git add data
           git diff --cached --quiet && exit 0
           git commit -m "Data: Discogs import ($MODE) $(date -u +%F)"
-          git pull --rebase origin "$GITHUB_REF_NAME"
-          git push origin "HEAD:$GITHUB_REF_NAME"
+          for i in 1 2 3 4 5; do
+            git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME" && exit 0
+            echo "push failed, retrying in $((i * 20))s"; sleep $((i * 20))
+          done
+          exit 1
         env:
           MODE: ${{ inputs.mode || 'full' }}

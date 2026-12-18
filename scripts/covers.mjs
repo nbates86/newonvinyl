@@ -1,10 +1,11 @@
 // Album covers, one per album (Discogs master, or release when there is no master), saved to data/covers.json.
 //
 // Sources, in order, and each match is verified before it is used:
-// 1) Cover Art Archive via MusicBrainz's own link to the Discogs master/release (exact match, no guessing).
-// 2) Cover Art Archive via a MusicBrainz release-group search, kept only when the artist and title match.
-// 3) Apple iTunes Search API artwork, kept only when the artist and title match. Pages that show it link
-//    to the album on Apple Music, as Apple's artwork guidelines ask.
+// 1) Apple iTunes Search API artwork, kept only when the artist and title match. Pages that show it link
+//    to the album on Apple Music, as Apple's artwork guidelines ask. Apple first because MusicBrainz turns
+//    away most requests from GitHub's shared servers (503), while Apple answers reliably at ~15/min.
+// 2) Cover Art Archive via MusicBrainz's own link to the Discogs master/release (exact match, no guessing).
+// 3) Cover Art Archive via a MusicBrainz release-group search, kept only when the artist and title match.
 // Discogs images are NOT used: the Discogs API terms class them as Restricted Data (no commercial use).
 //
 // Runs alongside the import and discography crawl (separate rate limits).
@@ -25,7 +26,13 @@ const todayIso = () => new Date().toISOString().slice(0, 10);
 
 /** Thrown when a service is busy or unreachable: the album is retried later instead of saved as "no cover". */
 class Busy extends Error {}
-const ok = (res) => { if (res === undefined) throw new Busy(); return res; };
+// MusicBrainz circuit breaker: after 5 busy answers in a row, stop asking for 15 minutes
+let mbBusyRun = 0, mbDownUntil = 0;
+const mbUp = () => { if (Date.now() < mbDownUntil) throw new Busy(); };
+const ok = (res) => {
+  if (res === undefined) { if (++mbBusyRun >= 5) { mbDownUntil = Date.now() + 15 * 60_000; mbBusyRun = 0; } throw new Busy(); }
+  mbBusyRun = 0; return res;
+};
 const WORKERS = 2; // albums looked up at once; each service keeps its own rate limit
 
 // ---------- matching ----------
@@ -40,6 +47,7 @@ const sameTitle = (a, b) => !!norm(a) && norm(a) === norm(b);
 
 // ---------- 1) MusicBrainz link to the Discogs page ----------
 async function viaDiscogsLink(key) {
+  mbUp();
   const isMaster = key[0] === 'm';
   const resource = `https://www.discogs.com/${isMaster ? 'master' : 'release'}/${key.slice(1)}`;
   const res = ok(await mb(`https://musicbrainz.org/ws/2/url?resource=${encodeURIComponent(resource)}&inc=${isMaster ? 'release-group-rels' : 'release-rels'}&fmt=json`));
@@ -61,6 +69,7 @@ async function viaDiscogsLink(key) {
 
 // ---------- 2) MusicBrainz release-group search, verified ----------
 async function viaSearch(artist, title) {
+  mbUp();
   const q = `releasegroup:"${luceneEsc(title.replace(EDITION, ''))}" AND artist:"${luceneEsc(artist)}"`;
   const res = ok(await mb(`https://musicbrainz.org/ws/2/release-group/?query=${encodeURIComponent(q)}&fmt=json&limit=5`));
   const hits = (res?.['release-groups'] || []).filter((rg) => sameTitle(rg.title, title)
@@ -139,9 +148,11 @@ let busy = 0;
 const busyTries = new Map(); // key -> temporary failures this run; give up on a key for this run after 3
 async function lookUp(key, a) {
   try {
-    let u = await viaDiscogsLink(key), s = 'caa', l = null;
+    let u = null, s = 'itunes', l = null;
+    const it = await viaItunes(a.artist, a.title, a.kind);
+    if (it) { u = it.u; l = it.l; itunes++; }
+    if (!u) { s = 'caa'; u = await viaDiscogsLink(key); }
     if (!u) u = await viaSearch(a.artist, a.title);
-    if (!u) { const it = await viaItunes(a.artist, a.title, a.kind); if (it) { u = it.u; l = it.l; s = 'itunes'; itunes++; } }
     covers[key] = u ? { u, s, ...(l ? { l } : {}), at: todayIso() } : { u: null, at: todayIso() };
     if (u) found++;
   } catch (e) {
