@@ -22,6 +22,9 @@ const MIN_SITELINKS = +(process.env.DISCOG_MIN_SITELINKS || 30);
 const SEED_LIMIT = +(process.env.DISCOG_SEED_LIMIT || 6000);
 const MAX_MASTERS = +(process.env.DISCOG_MAX_MASTERS || 60);
 const MAX_LIST_PAGES = 6;
+// skip obscure entries (promos, bootleg-ish compilations, regional one-offs): fewer than this many Discogs collectors
+const MIN_MASTER_COLLECTORS = +(process.env.DISCOG_MIN_MASTER_COLLECTORS || 100);
+const MIN_LOOSE_COLLECTORS = +(process.env.DISCOG_MIN_LOOSE_COLLECTORS || 300);
 const RECHECK_DAYS = +(process.env.RECHECK_DAYS || 30);
 const KEEP_PRESSINGS = 6; // first pressing + the 5 newest; the full count is kept in `n`
 const TIME_BUDGET_MS = +(process.env.TIME_BUDGET_MIN || 120) * 60_000;
@@ -34,9 +37,19 @@ await fs.mkdir(DIR, { recursive: true });
 const artistScores = await readJson(ARTISTS_FILE, {});
 const seedMeta = await readJson(SEED_META, {});
 const weekAgo = new Date(Date.now() - 7 * 864e5).toISOString();
-if (!seedMeta.at || seedMeta.at < weekAgo) {
-  const query = `SELECT ?d (MAX(?l) AS ?links) WHERE { ?item wdt:P1953 ?d ; wikibase:sitelinks ?l . FILTER(?l >= ${MIN_SITELINKS}) }
-    GROUP BY ?d ORDER BY DESC(?links) LIMIT ${SEED_LIMIT}`;
+if (!seedMeta.ids?.length || seedMeta.at < weekAgo) {
+  // musicians only: bands/groups, or people whose occupation is a music one and who were born after 1890
+  // (leaves out classical composers, whose "albums" are other people's recordings, and actors/authors)
+  const occupations = ['Q177220', 'Q639669', 'Q488205', 'Q2252262', 'Q855091', 'Q486748', 'Q386854', 'Q36834', 'Q183945',
+    'Q130857', 'Q15981151', 'Q584301', 'Q753110', 'Q1259917', 'Q1415090', 'Q1075651', 'Q12800682', 'Q12377274', 'Q806349']
+    .map((q) => `wd:${q}`).join(' ');
+  const query = `SELECT ?d (MAX(?l) AS ?links) WHERE {
+    ?item wdt:P1953 ?d ; wikibase:sitelinks ?l . FILTER(?l >= ${MIN_SITELINKS})
+    { ?item wdt:P31/wdt:P279* wd:Q215380 . }
+    UNION
+    { ?item wdt:P31 wd:Q5 ; wdt:P106 ?occ . VALUES ?occ { ${occupations} }
+      OPTIONAL { ?item wdt:P569 ?born } FILTER(!BOUND(?born) || YEAR(?born) >= 1890) }
+  } GROUP BY ?d ORDER BY DESC(?links) LIMIT ${SEED_LIMIT}`;
   try {
     const res = await fetch('https://query.wikidata.org/sparql', { method: 'POST',
       headers: { 'User-Agent': UA, Accept: 'application/sparql-results+json', 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -45,10 +58,11 @@ if (!seedMeta.at || seedMeta.at < weekAgo) {
     const rows = (await res.json()).results.bindings;
     for (const b of rows) if (/^\d+$/.test(b.d.value)) artistScores[b.d.value] = { s: +b.links.value, at: todayIso };
     seedMeta.at = new Date().toISOString(); seedMeta.count = rows.length;
+    seedMeta.ids = rows.map((b) => b.d.value).filter((v) => /^\d+$/.test(v));
     console.log(`Wikidata seed: ${rows.length} artists with ${MIN_SITELINKS}+ Wikipedia editions`);
     await fs.writeFile(ARTISTS_FILE, JSON.stringify(artistScores) + '\n');
-    await fs.writeFile(SEED_META, JSON.stringify(seedMeta, null, 2) + '\n');
-  } catch (e) { console.log(`Wikidata seed failed (${e.message}); using existing artist scores`); }
+    await fs.writeFile(SEED_META, JSON.stringify(seedMeta) + '\n');
+  } catch (e) { console.log(`Wikidata seed failed (${e.message}); using last week's list`); }
 }
 
 // ---------- helpers ----------
@@ -85,11 +99,13 @@ async function crawlArtist(id) {
     items.push(...(res?.releases || []).filter((r) => r.role === 'Main'));
     if (!res || page >= (res.pagination?.pages || 0)) break;
   }
-  const masters = items.filter((r) => r.type === 'master')
+  const collectors = (r) => r.stats?.community?.in_collection || 0;
+  const masters = items.filter((r) => r.type === 'master' && collectors(r) >= MIN_MASTER_COLLECTORS)
     .sort((x, y) => (y.stats?.community?.in_collection || 0) - (x.stats?.community?.in_collection || 0))
     .slice(0, MAX_MASTERS);
   // single releases with no master: their format tells us everything (only one version exists)
-  const loose = items.filter((r) => r.type === 'release' && !isUnofficial(r.format) && kindOf([r.format || '']));
+  const loose = items.filter((r) => r.type === 'release' && collectors(r) >= MIN_LOOSE_COLLECTORS
+    && !isUnofficial(r.format) && !/Promo|Comp/.test(r.format || '') && kindOf([r.format || '']));
 
   const albums = [];
   for (const m of masters) {
@@ -138,13 +154,15 @@ const feedArtists = new Map();
 for (const f of await fs.readdir(path.join(DATA, 'releases')).catch(() => [])) {
   for (const r of await readJson(path.join(DATA, 'releases', f), [])) for (const a of r.artists) if (a.id && a.id !== 194) feedArtists.set(String(a.id), r.released);
 }
-const notable = (id) => (artistScores[id]?.s || 0) >= MIN_SITELINKS;
+// fall back to everyone with enough Wikipedia languages if Wikidata has never answered
+const seedIds = new Set(seedMeta.ids?.length ? seedMeta.ids : Object.keys(artistScores).filter((id) => artistScores[id].s >= MIN_SITELINKS));
+const notable = (id) => seedIds.has(id);
 const staleBefore = new Date(Date.now() - RECHECK_DAYS * 864e5).toISOString().slice(0, 10);
 const bySitelinks = (x, y) => (artistScores[y]?.s || 0) - (artistScores[x]?.s || 0);
 const queue = [
   ...[...feedArtists.keys()].filter((id) => notable(id) && !existing.has(id)).sort(bySitelinks),
-  ...Object.keys(artistScores).filter((id) => notable(id) && !existing.has(id) && !feedArtists.has(id)).sort(bySitelinks),
-  ...[...existing.values()].filter((d) => d.checkedAt < staleBefore).sort((x, y) => x.checkedAt.localeCompare(y.checkedAt)).map((d) => String(d.id)),
+  ...[...seedIds].filter((id) => !existing.has(id) && !feedArtists.has(id)).sort(bySitelinks),
+  ...[...existing.values()].filter((d) => d.checkedAt < staleBefore && notable(String(d.id))).sort((x, y) => x.checkedAt.localeCompare(y.checkedAt)).map((d) => String(d.id)),
 ];
 console.log(`Discography queue: ${queue.length} artists (${existing.size} crawled so far)`);
 

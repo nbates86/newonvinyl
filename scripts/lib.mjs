@@ -39,14 +39,21 @@ export async function discogs(url, attempt = 0) {
 }
 
 // ---------- MusicBrainz (1 req/s) and Cover Art Archive ----------
+/** Spaces calls at least `gap` ms apart, also when several run at once. */
+export function limiter(gap) {
+  let next = 0;
+  return async () => { const now = Date.now(); const t = Math.max(now, next); next = t + gap; if (t > now) await sleep(t - now); };
+}
+const mbSlot = limiter(1100);
+/** MusicBrainz JSON. Returns null when not found, undefined on a temporary failure (busy, network). */
 export async function mb(url) {
-  await sleep(1100);
+  await mbSlot();
   try {
     const res = await fetch(url, { headers: { 'User-Agent': UA, Accept: 'application/json' } });
-    if (res.status === 503) { await sleep(5000); return null; }
+    if (res.status === 503 || res.status === 429) { await sleep(5000); return undefined; }
     if (!res.ok) return null;
     return await res.json();
-  } catch (e) { console.log(`MusicBrainz error: ${e.message}`); await sleep(5000); return null; }
+  } catch (e) { console.log(`MusicBrainz error: ${e.message}`); await sleep(5000); return undefined; }
 }
 export async function caaHas(url) {
   try {

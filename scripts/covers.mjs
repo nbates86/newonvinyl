@@ -11,7 +11,7 @@
 // Env: TIME_BUDGET_MIN, MAX_COVER_LOOKUPS, COVER_RECHECK_DAYS.
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { DATA, UA, sleep, readJson, mb, caaHas, luceneEsc } from './lib.mjs';
+import { DATA, UA, sleep, readJson, mb, caaHas, luceneEsc, limiter } from './lib.mjs';
 
 const COVERS_FILE = path.join(DATA, 'covers.json');
 const TIME_BUDGET_MS = +(process.env.TIME_BUDGET_MIN || 290) * 60_000;
@@ -23,8 +23,13 @@ const started = Date.now();
 const outOfTime = () => Date.now() - started > TIME_BUDGET_MS;
 const todayIso = () => new Date().toISOString().slice(0, 10);
 
+/** Thrown when a service is busy or unreachable: the album is retried later instead of saved as "no cover". */
+class Busy extends Error {}
+const ok = (res) => { if (res === undefined) throw new Busy(); return res; };
+const WORKERS = 3; // albums looked up at once; each service keeps its own rate limit
+
 // ---------- matching ----------
-const EDITION = /\s*[\(\[][^\)\]]*(edition|remaster|anniversary|deluxe|expanded|reissue|vinyl|mono|stereo|bonus|version|lp|color|colour|explicit|clean)[^\)\]]*[\)\]]/gi;
+const EDITION = /\s*[\(\[][^\)\]]*(edition|remaster|anniversary|deluxe|expanded|reissue|vinyl|mono|stereo|bonus|version|lp|color|colour|explicit|clean)[^\)\]]*[\)\]]|\s*[-–:]?\s*(\d+(st|nd|rd|th)\s+anniversary|deluxe|remastered|super deluxe)(\s+(edition|version))?\s*$/gi;
 /** Normalises a title or artist name for comparison: "The Beatles" ~ "beatles", "Live! (Deluxe Edition)" ~ "live". */
 export function norm(s = '') {
   return s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(EDITION, '').replace(/\s+-\s+(single|ep)$/i, '')
@@ -37,7 +42,7 @@ const sameTitle = (a, b) => !!norm(a) && norm(a) === norm(b);
 async function viaDiscogsLink(key) {
   const isMaster = key[0] === 'm';
   const resource = `https://www.discogs.com/${isMaster ? 'master' : 'release'}/${key.slice(1)}`;
-  const res = await mb(`https://musicbrainz.org/ws/2/url?resource=${encodeURIComponent(resource)}&inc=${isMaster ? 'release-group-rels' : 'release-rels'}&fmt=json`);
+  const res = ok(await mb(`https://musicbrainz.org/ws/2/url?resource=${encodeURIComponent(resource)}&inc=${isMaster ? 'release-group-rels' : 'release-rels'}&fmt=json`));
   for (const rel of res?.relations || []) {
     if (isMaster && rel['release-group']?.id) {
       const u = `https://coverartarchive.org/release-group/${rel['release-group'].id}/front-500`;
@@ -46,7 +51,7 @@ async function viaDiscogsLink(key) {
     if (!isMaster && rel.release?.id) {
       const u = `https://coverartarchive.org/release/${rel.release.id}/front-500`;
       if (await caaHas(u.replace('front-500', 'front-250'))) return u;
-      const r = await mb(`https://musicbrainz.org/ws/2/release/${rel.release.id}?inc=release-groups&fmt=json`);
+      const r = ok(await mb(`https://musicbrainz.org/ws/2/release/${rel.release.id}?inc=release-groups&fmt=json`));
       const rg = r?.['release-group']?.id;
       if (rg && await caaHas(`https://coverartarchive.org/release-group/${rg}/front-250`)) return `https://coverartarchive.org/release-group/${rg}/front-500`;
     }
@@ -57,7 +62,7 @@ async function viaDiscogsLink(key) {
 // ---------- 2) MusicBrainz release-group search, verified ----------
 async function viaSearch(artist, title) {
   const q = `releasegroup:"${luceneEsc(title.replace(EDITION, ''))}" AND artist:"${luceneEsc(artist)}"`;
-  const res = await mb(`https://musicbrainz.org/ws/2/release-group/?query=${encodeURIComponent(q)}&fmt=json&limit=5`);
+  const res = ok(await mb(`https://musicbrainz.org/ws/2/release-group/?query=${encodeURIComponent(q)}&fmt=json&limit=5`));
   const hits = (res?.['release-groups'] || []).filter((rg) => sameTitle(rg.title, title)
     && (rg['artist-credit'] || []).some((c) => sameArtist(c.name, artist) || sameArtist(c.artist?.name, artist)));
   // prefer albums over singles/EPs with the same name
@@ -69,24 +74,23 @@ async function viaSearch(artist, title) {
 }
 
 // ---------- 3) iTunes Search API, verified (about 20 requests a minute) ----------
-let lastItunes = 0;
+const itunesSlot = limiter(3200);
 async function viaItunes(artist, title, kind) {
-  const wait = 3200 - (Date.now() - lastItunes);
-  if (wait > 0) await sleep(wait);
-  lastItunes = Date.now();
+  await itunesSlot();
   const q = new URLSearchParams({ term: `${artist} ${title.replace(EDITION, '')}`, media: 'music', entity: 'album', limit: '25', country: 'US' });
   let json;
   try {
     const res = await fetch(`https://itunes.apple.com/search?${q}`, { headers: { 'User-Agent': UA } });
-    if (res.status === 403 || res.status === 429) { await sleep(60_000); return null; }
+    if (res.status === 403 || res.status === 429 || res.status >= 500) { await sleep(60_000); throw new Busy(); }
     if (!res.ok) return null;
     json = await res.json();
-  } catch (e) { console.log(`iTunes error: ${e.message}`); await sleep(5000); return null; }
-  const hits = (json.results || []).filter((r) => r.artworkUrl100 && sameArtist(r.artistName, artist) && sameTitle(r.collectionName, title)
-    && (kind === 'ep' || !/\s-\s(single|ep)$/i.test(r.collectionName)));
-  // prefer the plain album over deluxe/remastered variants (same art usually, but the original is safest)
+  } catch (e) { if (e instanceof Busy) throw e; console.log(`iTunes error: ${e.message}`); await sleep(5000); throw new Busy(); }
+  const hits = (json.results || []).filter((r) => r.artworkUrl100 && sameArtist(r.artistName, artist) && sameTitle(r.collectionName, title));
+  // prefer albums over singles/EPs with the same name (unless we're looking for an EP), then the plain
+  // album over deluxe/remastered variants, then the earliest
+  const single = (r) => (/\s-\s(single|ep)$/i.test(r.collectionName) && kind !== 'ep' ? 1 : 0);
   const plain = (r) => (/[\(\[]/.test(r.collectionName) ? 1 : 0);
-  hits.sort((x, y) => plain(x) - plain(y) || (x.releaseDate || '').localeCompare(y.releaseDate || ''));
+  hits.sort((x, y) => single(x) - single(y) || plain(x) - plain(y) || (x.releaseDate || '').localeCompare(y.releaseDate || ''));
   const h = hits[0];
   if (!h) return null;
   return { u: h.artworkUrl100.replace(/\/\d+x\d+bb\./, '/600x600bb.'), l: h.collectionViewUrl?.split('?')[0] || null };
@@ -129,25 +133,41 @@ const save = async () => { // keys sorted, one per line, for small diffs
   const sorted = Object.fromEntries(Object.keys(covers).sort().map((k) => [k, covers[k]]));
   await fs.writeFile(COVERS_FILE, JSON.stringify(sorted).replace(/\},"/g, '},\n"') + '\n');
 };
-while (!outOfTime() && lookups < MAX_LOOKUPS) {
-  const list = await albumsToCover(); // re-read: the import and crawl add albums while this runs
-  const todo = [...list.entries()].filter(([k]) => !covers[k] || (!covers[k].u && covers[k].at < staleBefore))
-    .sort((a, b) => b[1].prio - a[1].prio).slice(0, 300);
-  if (!todo.length) {
-    if (Date.now() - started > 20 * 60_000) break; // nothing left; give the crawl a chance to add albums first
-    await sleep(60_000); continue;
-  }
-  for (const [key, a] of todo) {
-    if (outOfTime() || lookups >= MAX_LOOKUPS) break;
-    lookups++;
+let busy = 0;
+const busyTries = new Map(); // key -> temporary failures this run; give up on a key for this run after 3
+async function lookUp(key, a) {
+  try {
     let u = await viaDiscogsLink(key), s = 'caa', l = null;
     if (!u) u = await viaSearch(a.artist, a.title);
     if (!u) { const it = await viaItunes(a.artist, a.title, a.kind); if (it) { u = it.u; l = it.l; s = 'itunes'; itunes++; } }
     covers[key] = u ? { u, s, ...(l ? { l } : {}), at: todayIso() } : { u: null, at: todayIso() };
     if (u) found++;
-    if (lookups % 100 === 0) { await save(); console.log(`covers: ${lookups} looked up, ${found} found (${itunes} from Apple)`); }
+  } catch (e) {
+    if (!(e instanceof Busy)) throw e;
+    busy++; // leave it for the next pass
+    busyTries.set(key, (busyTries.get(key) || 0) + 1);
   }
+}
+while (!outOfTime() && lookups < MAX_LOOKUPS) {
+  const list = await albumsToCover(); // re-read: the import and crawl add albums while this runs
+  const todo = [...list.entries()].filter(([k]) => (busyTries.get(k) || 0) < 3 && (!covers[k] || (!covers[k].u && covers[k].at < staleBefore)))
+    .sort((a, b) => b[1].prio - a[1].prio).slice(0, 300);
+  if (!todo.length) {
+    if (Date.now() - started > 20 * 60_000) break; // nothing left; give the crawl a chance to add albums first
+    await sleep(60_000); continue;
+  }
+  const busyBefore = busy;
+  const queue = [...todo];
+  await Promise.all(Array.from({ length: WORKERS }, async () => {
+    while (queue.length && !outOfTime() && lookups < MAX_LOOKUPS) {
+      const [key, a] = queue.shift();
+      lookups++;
+      await lookUp(key, a);
+      if (lookups % 100 === 0) { await save(); console.log(`covers: ${lookups} looked up, ${found} found (${itunes} from Apple), ${busy} retried later`); }
+    }
+  }));
   await save();
+  if (busy - busyBefore > todo.length / 2) await sleep(5 * 60_000); // services are struggling: slow down
 }
 await save();
-console.log(`Done. Cover lookups ${lookups}, found ${found} (${itunes} from Apple). ${Object.values(covers).filter((c) => c.u).length} albums have covers.`);
+console.log(`Done. Cover lookups ${lookups}, found ${found} (${itunes} from Apple), ${busy} to retry. ${Object.values(covers).filter((c) => c.u).length} albums have covers.`);
