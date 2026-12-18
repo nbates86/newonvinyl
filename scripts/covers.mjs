@@ -43,7 +43,9 @@ export function norm(s = '') {
     .toLowerCase().replace(/&/g, ' and ').replace(/^the\s+/, '').replace(/[^a-z0-9]+/g, '');
 }
 const sameArtist = (a, b) => !!norm(a) && norm(a) === norm(b);
-const sameTitle = (a, b) => !!norm(a) && norm(a) === norm(b);
+// Discogs writes bilingual titles as "Original = Translation"; either side may match
+const sides = (t) => [t, ...t.split(/\s+=\s+/).filter((x, i, all) => all.length > 1)];
+const sameTitle = (theirs, ours) => sides(ours).some((o) => !!norm(o) && norm(o) === norm(theirs));
 
 // ---------- 1) MusicBrainz link to the Discogs page ----------
 async function viaDiscogsLink(key) {
@@ -84,11 +86,11 @@ async function viaSearch(artist, title) {
 
 // ---------- 3) iTunes Search API, verified (about 20 requests a minute) ----------
 // Apple allows roughly 20 searches a minute and blocks for a while when that's exceeded
-const itunesSlot = limiter(4000);
+const itunesSlot = limiter(3500);
 const itunesStats = { busy: 0, errors: 0 };
 async function viaItunes(artist, title, kind) {
   await itunesSlot();
-  const q = new URLSearchParams({ term: `${artist} ${title.replace(EDITION, '')}`, media: 'music', entity: 'album', limit: '25', country: 'US' });
+  const q = new URLSearchParams({ term: `${artist} ${title.split(/\s+=\s+/)[0].replace(EDITION, '')}`, media: 'music', entity: 'album', limit: '25', country: 'US' });
   let json;
   try {
     const res = await fetch(`https://itunes.apple.com/search?${q}`, { headers: { 'User-Agent': UA } });
@@ -121,7 +123,8 @@ async function albumsToCover() {
       if (!artist || artist === 'Various') continue;
       // feed albums near today first (this week's and upcoming releases are on the homepage)
       const days = Math.abs((Date.parse(r.released) - Date.parse(today)) / 864e5);
-      const prio = 1e6 - days + (scores[r.artists[0].id]?.s || 0);
+      // this fortnight's releases (homepage) first, then the rest of the feed below famous artists' albums
+      const prio = (days <= 14 ? 1e6 : 0) + (scores[r.artists[0].id]?.s || 0) * 100 - days;
       const cur = list.get(key);
       if (!cur || cur.prio < prio) list.set(key, { artist, title: r.title, kind: 'album', prio });
     }
@@ -131,7 +134,12 @@ async function albumsToCover() {
     const d = await readJson(path.join(dir, f), null);
     if (!d?.name) continue;
     const s = scores[d.id]?.s || 0;
-    for (const al of d.albums) if (!list.has(al.k)) list.set(al.k, { artist: d.name, title: al.t, kind: al.kind, prio: s * 1000 + Math.min(al.pop, 999) });
+    for (const al of d.albums) {
+      const prio = s * 1000 + Math.min(al.pop, 999);
+      const cur = list.get(al.k);
+      if (!cur) list.set(al.k, { artist: d.name, title: al.t, kind: al.kind, prio });
+      else if (cur.prio < prio) cur.prio = prio;
+    }
   }
   return list;
 }
@@ -139,6 +147,7 @@ async function albumsToCover() {
 // ---------- main ----------
 const covers = await readJson(COVERS_FILE, {}); // key -> { u: url|null, s: 'caa'|'itunes', l?: apple url, at: date }
 const staleBefore = new Date(Date.now() - RECHECK_DAYS * 864e5).toISOString().slice(0, 10);
+const soonBefore = new Date(Date.now() - 3 * 864e5).toISOString().slice(0, 10);
 let lookups = 0, found = 0, itunes = 0;
 const save = async () => { // keys sorted, one per line, for small diffs
   const sorted = Object.fromEntries(Object.keys(covers).sort().map((k) => [k, covers[k]]));
@@ -151,9 +160,13 @@ async function lookUp(key, a) {
     let u = null, s = 'itunes', l = null;
     const it = await viaItunes(a.artist, a.title, a.kind);
     if (it) { u = it.u; l = it.l; itunes++; }
-    if (!u) { s = 'caa'; u = await viaDiscogsLink(key); }
-    if (!u) u = await viaSearch(a.artist, a.title);
-    covers[key] = u ? { u, s, ...(l ? { l } : {}), at: todayIso() } : { u: null, at: todayIso() };
+    let mbTried = true;
+    try {
+      if (!u) { s = 'caa'; u = await viaDiscogsLink(key); }
+      if (!u) u = await viaSearch(a.artist, a.title);
+    } catch (e) { if (!(e instanceof Busy)) throw e; mbTried = false; busy++; }
+    // when MusicBrainz was unavailable, save the miss anyway (so the queue moves on) and retry in 3 days
+    covers[key] = u ? { u, s, ...(l ? { l } : {}), at: todayIso() } : { u: null, at: todayIso(), ...(mbTried ? {} : { mb: 0 }) };
     if (u) found++;
   } catch (e) {
     if (!(e instanceof Busy)) throw e;
@@ -163,7 +176,8 @@ async function lookUp(key, a) {
 }
 while (!outOfTime() && lookups < MAX_LOOKUPS) {
   const list = await albumsToCover(); // re-read: the import and crawl add albums while this runs
-  const todo = [...list.entries()].filter(([k]) => (busyTries.get(k) || 0) < 3 && (!covers[k] || (!covers[k].u && covers[k].at < staleBefore)))
+  const due = (c) => !c || (!c.u && c.at < (c.mb === 0 ? soonBefore : staleBefore));
+  const todo = [...list.entries()].filter(([k]) => (busyTries.get(k) || 0) < 3 && due(covers[k]))
     .sort((a, b) => b[1].prio - a[1].prio).slice(0, 300);
   if (!todo.length) {
     if (Date.now() - started > 20 * 60_000) break; // nothing left; give the crawl a chance to add albums first
