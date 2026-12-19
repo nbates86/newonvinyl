@@ -28,8 +28,12 @@ export interface Pressing {
   price: string;
   verdict: Verdict;
   verdictText: string;
-  /** How to spot it: runout etchings, stickers, label details. */
+  /** How to spot it: stickers, label and cover details. */
   identify: string[];
+  /** Text etched or stamped in the dead wax, shown in monospace. */
+  runout?: string[];
+  /** Which mastering this pressing comes from (Guide.families id). */
+  family: string;
   notes?: string;
   sources: string[];
   discogs?: string;
@@ -46,20 +50,30 @@ export interface Pick {
   sources: string[];
 }
 
+export interface Family {
+  id: string;
+  year: string;
+  name: string;
+  who: string;
+  text: string;
+}
+
 export interface Guide {
   slug: string;
   artist: string;
   artistSlug: string;
   album: string;
   year: number;
+  label: string;
+  cover: { url: string; credit: string; link: string };
+  author: { name: string; bio: string };
+  families: Family[];
   checked: string; // YYYY-MM-DD
   published: string;
   answer: string;
   intro: string[];
   picks: Pick[];
   pressings: Pressing[];
-  story: string[];
-  storySources: string[];
   faq: { q: string; a: string; sources?: string[] }[];
   sources: Source[];
   changelog: { date: string; text: string }[];

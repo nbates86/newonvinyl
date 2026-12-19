@@ -12,6 +12,22 @@ export const rumours: Guide = {
   artistSlug: 'fleetwood-mac',
   album: 'Rumours',
   year: 1977,
+  label: 'Warner Bros.',
+  cover: {
+    url: 'https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/4d/13/ba/4d13bac3-d3d5-7581-2c74-034219eadf2b/081227970949.jpg/1000x1000bb.jpg',
+    credit: 'Apple Music',
+    link: 'https://music.apple.com/us/album/rumours/594061854',
+  },
+  author: {
+    name: 'Neil Bates',
+    bio: 'Neil Bates is the founder and editor of New On Vinyl.',
+  },
+  families: [
+    { id: 'capitol-1977', year: '1977', name: 'The original Capitol cut', who: 'Ken Perry, Capitol Mastering', text: 'Every 1977 US copy comes from these lacquers, and so do the UK and Japanese copies marked "KP". This is the sound most people know, but quality swings from stamper to stamper.' },
+    { id: 'nautilus-1980', year: 'c. 1980', name: 'The Nautilus half-speed', who: 'Nautilus Recordings', text: 'An early audiophile edition cut at half speed. Its source is unclear and its sound is disputed.' },
+    { id: 'grayhoffman-2011', year: '2011', name: 'The Gray and Hoffman remaster', who: 'Kevin Gray and Steve Hoffman, AcousTech', text: 'A new cut from the original analog master tapes, issued at 45 and 33⅓ RPM. Reviewers rate it above the original.' },
+    { id: 'bellman-2025', year: '2025', name: 'The 2025 reissue', who: 'Reported as Chris Bellman', text: 'The copy most shops sell today. Too new for published reviews.' },
+  ],
   checked: '2026-12-19',
   published: '2026-12-19',
   answer:
@@ -76,6 +92,7 @@ export const rumours: Guide = {
   pressings: [
     {
       id: 'gray-hoffman-45',
+      family: 'grayhoffman-2011',
       name: 'Gray and Hoffman 45 RPM remaster',
       year: '2011, repressed since',
       label: 'Warner Bros. / Reprise',
@@ -104,6 +121,7 @@ export const rumours: Guide = {
     },
     {
       id: 'gray-hoffman-33',
+      family: 'grayhoffman-2011',
       name: 'Gray and Hoffman 33⅓ RPM remaster',
       year: '2011',
       label: 'Warner Bros. / Reprise',
@@ -125,6 +143,7 @@ export const rumours: Guide = {
     },
     {
       id: 'us-original',
+      family: 'capitol-1977',
       name: '1977 US original',
       year: '1977',
       label: 'Warner Bros.',
@@ -137,9 +156,10 @@ export const rumours: Guide = {
       price: 'Common; usually cheap used',
       verdict: 'good',
       verdictText: 'Good to great, varies by copy',
+      runout: ['BSK-1-3010 LW2 F12 KP  MASTERED BY CAPITOL'],
       identify: [
-        'Runout etched "KP" and stamped "MASTERED BY CAPITOL"',
-        'Plant marks: ✲ (Los Angeles), "Jacksonville" in script, ◈-P-◈ (Pinckneyville)',
+        '"KP" (Ken Perry) etched and "MASTERED BY CAPITOL" stamped in the runout',
+        'Plant marks: ✲ for Los Angeles, "Jacksonville" in script, ◈-P-◈ for Pinckneyville',
         'Burbank "tree-lined street" labels; Winchester copies have palm-tree labels',
         'Price code 0798 on the spine; complete copies include the photo and lyric insert',
       ],
@@ -153,6 +173,7 @@ export const rumours: Guide = {
     },
     {
       id: 'uk-original',
+      family: 'capitol-1977',
       name: '1977 UK original',
       year: '1977',
       label: 'Warner Bros.',
@@ -162,10 +183,11 @@ export const rumours: Guide = {
       source: 'Master tapes or a copy, depending on the cut',
       plant: 'CBS Aston Clinton (Capitol-cut) or Island (UK-cut)',
       format: '1 LP; early copies with a large four-page booklet',
-      price: 'Usually cheap used',
+      price: 'Varies; check recent sales',
       verdict: 'good',
       verdictText: 'Good; look for "KP"',
-      identify: ['Runout "INT\'L KP" means a Capitol-cut lacquer', 'Runouts such as "ALLEN EG" are UK cuts'],
+      runout: ['INT\'L KP', 'ALLEN EG'],
+      identify: ['"INT\'L KP" in the runout means a Capitol-cut lacquer', 'Runouts such as "ALLEN EG" are UK cuts'],
       sources: ['vinylai', 'otr-2026'],
       buy: [
         { shop: 'ebay', query: 'Fleetwood Mac Rumours K56344' },
@@ -174,6 +196,7 @@ export const rumours: Guide = {
     },
     {
       id: 'japan-original',
+      family: 'capitol-1977',
       name: '1977 Japanese original',
       year: '1977',
       label: 'Warner-Pioneer',
@@ -182,10 +205,11 @@ export const rumours: Guide = {
       mastering: 'Ken Perry ("KP" in the runout)',
       source: 'Capitol lacquers',
       format: '1 LP with English and Japanese lyric inserts',
-      price: 'Moderate used; more with the obi strip',
+      price: 'Varies; check recent sales',
       verdict: 'good',
       verdictText: 'Very good',
-      identify: ['Catalog P-10233W', '"KP" in the dead wax'],
+      runout: ['KP'],
+      identify: ['Catalog P-10233W on the label', '"KP" in the dead wax'],
       notes: 'The one dealer comparison we found called the Japanese KP copies "very good", but not the best.',
       sources: ['vinylai', 'otr-2026'],
       buy: [
@@ -195,6 +219,7 @@ export const rumours: Guide = {
     },
     {
       id: 'nautilus',
+      family: 'nautilus-1980',
       name: 'Nautilus half-speed master',
       year: 'Around 1980',
       label: 'Nautilus',
@@ -213,6 +238,7 @@ export const rumours: Guide = {
     },
     {
       id: 'reissue-2025',
+      family: 'bellman-2025',
       name: '2025 standard reissue',
       year: '2025',
       label: 'Reprise / Rhino',
@@ -237,6 +263,7 @@ export const rumours: Guide = {
     },
     {
       id: 'eu-45',
+      family: 'lookalike',
       name: 'European 45 RPM look-alike',
       year: 'After 2011',
       label: 'Unofficial look-alike',
@@ -253,12 +280,6 @@ export const rumours: Guide = {
       sources: ['ap-suspect', 'hp-2026'],
       buy: [],
     },
-  ],
-  storySources: ['pf-2011', 'vinylai', 'otr-2026'],
-  story: [
-    'Rumours was recorded in 1976 on 24-track tape, engineered and co-produced by Ken Caillat and Richard Dashut. Positive Feedback describes the original LP as having good bass but a congested sound, with a dip in the midrange.',
-    'Ken Perry at Capitol cut the original 1977 lacquers. Those lacquers were used for US pressings at many plants, and for some UK and Japanese pressings too, which is why "KP" in the runout matters.',
-    'In 2011 Steve Hoffman and Kevin Gray went back to the original analog masters for Warner. Reviewers say this version restored dynamics that earlier remasters had lost.',
   ],
   faq: [
     {
