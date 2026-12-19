@@ -1,0 +1,16 @@
+---
+import Base from '../../layouts/Base.astro';
+import { guides } from '../../guides';
+const fmt = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' });
+---
+<Base title="Best Vinyl Pressings of Classic Albums" description="Which pressing of a classic album should you buy on vinyl? Our guides compare originals, reissues and audiophile editions, with sources and runout codes."
+  crumbs={[{ name: 'Best pressings', href: '/best-pressing/' }]}>
+  <p class="eyebrow">Best pressing guides</p>
+  <h1>Best vinyl pressings of classic albums</h1>
+  <p class="lede">Each guide compares every major pressing of one album, from the original to the latest reissue, and tells you which one to buy, which to hunt used, and which to avoid. Every claim links to its source. <a href="/best-pressing/how-we-pick/">How we pick</a>.</p>
+  <ul class="weeks">
+    {guides.map((g) => (
+      <li><a href={`/best-pressing/${g.slug}/`}><strong>{g.artist}: {g.album}</strong></a> <span class="count">({g.year}) · {g.pressings.length} pressings · checked {fmt(g.checked)}</span></li>
+    ))}
+  </ul>
+</Base>

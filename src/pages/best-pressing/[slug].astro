@@ -1,0 +1,242 @@
+---
+import Base from '../../layouts/Base.astro';
+import { guides } from '../../guides';
+import type { Guide, Pressing, Confidence, Verdict } from '../../guides/types';
+import { buyUrl, SHOP_NAMES, isAffiliate } from '../../lib/buy';
+import { SITE_URL, SITE_NAME } from '../../lib/site';
+import { faqLd } from '../../lib/ld';
+
+export function getStaticPaths() {
+  return guides.map((g) => ({ params: { slug: g.slug }, props: { g } }));
+}
+
+interface Props { g: Guide }
+const { g } = Astro.props;
+
+const num = new Map(g.sources.map((s, i) => [s.id, i + 1]));
+const cites = (ids: string[] = []) => ids.filter((id) => num.has(id)).map((id) => ({ id, n: num.get(id)! })).sort((a, b) => a.n - b.n);
+const byId = new Map(g.pressings.map((p) => [p.id, p]));
+const fmtDate = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+const confText: Record<Confidence, string> = { high: 'High confidence', medium: 'Medium confidence', low: 'Low confidence' };
+const verdictClass: Record<Verdict, string> = { best: 'v-best', great: 'v-great', good: 'v-good', mixed: 'v-mixed', unknown: 'v-unknown', avoid: 'v-avoid' };
+const hasAffiliate = g.pressings.some((p) => p.buy.some((b) => isAffiliate(b.shop)));
+const linkRel = (shop: Parameters<typeof isAffiliate>[0]) => (isAffiliate(shop) ? 'sponsored nofollow noopener' : 'nofollow noopener');
+
+const title = `Best Pressing of ${g.album} on Vinyl: Every Version Compared`;
+const url = `${SITE_URL}/best-pressing/${g.slug}/`;
+const description = `Which ${g.artist} ${g.album} vinyl should you buy? We compare ${g.pressings.length} pressings, from the ${g.year} original to the latest reissue, with sources, runout codes and prices.`;
+
+const jsonld = [
+  {
+    '@context': 'https://schema.org', '@type': 'Article',
+    headline: title, description, url,
+    datePublished: g.published, dateModified: g.checked,
+    author: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL + '/' },
+    publisher: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL + '/' },
+    about: {
+      '@type': 'MusicAlbum', name: g.album, datePublished: String(g.year),
+      byArtist: { '@type': 'MusicGroup', name: g.artist },
+      albumRelease: g.pressings.filter((p) => p.verdict !== 'avoid').map((p: Pressing) => ({
+        '@type': 'MusicRelease', name: `${g.album} (${p.name})`,
+        musicReleaseFormat: 'https://schema.org/VinylFormat',
+        catalogNumber: p.catno,
+        recordLabel: { '@type': 'Organization', name: p.label },
+        ...(p.discogs ? { sameAs: p.discogs } : {}),
+      })),
+    },
+    citation: g.sources.map((s) => s.url),
+  },
+  faqLd(g.faq.map((f) => [f.q, f.a])),
+];
+---
+<Base title={title} description={description} jsonld={jsonld}
+  crumbs={[{ name: 'Best pressings', href: '/best-pressing/' }, { name: `${g.artist}: ${g.album}`, href: `/best-pressing/${g.slug}/` }]}>
+  <article class="guide">
+    <header class="g-head">
+      <p class="eyebrow">Best pressing guide</p>
+      <h1>The best pressing of <em>{g.album}</em> on vinyl</h1>
+      <p class="g-meta">
+        <span>{g.artist}, {g.year}</span>
+        <span>{g.pressings.length} versions compared</span>
+        <span>{g.sources.length} sources</span>
+        <span>Last checked <time datetime={g.checked}>{fmtDate(g.checked)}</time></span>
+      </p>
+    </header>
+
+    <section class="answer" aria-labelledby="answer-h">
+      <h2 id="answer-h">Short answer</h2>
+      <p>{g.answer}</p>
+    </section>
+
+    <section aria-labelledby="picks-h">
+      <h2 id="picks-h">Our picks</h2>
+      <div class="picks">
+        {g.picks.map((pk) => {
+          const p = byId.get(pk.pressing)!;
+          return (
+            <div class={`pick pick-${pk.kind}`} id={`pick-${pk.kind}`}>
+              <p class="pick-kind">{pk.title}</p>
+              <h3>{pk.oneLine}</h3>
+              <p class="pick-cat">{p.label} {p.catno} · {p.price}</p>
+              <p class={`conf conf-${pk.confidence}`}>{confText[pk.confidence]} · {pk.sources.length} sources</p>
+              <ul>
+                {pk.why.map((w) => <li>{w}</li>)}
+              </ul>
+              <p class="cites">Sources: {cites(pk.sources).map((c, i) => <>{i > 0 && ', '}<a href={`#src-${c.id}`}>[{c.n}]</a></>)}</p>
+              {p.buy.length > 0 && (
+                <div class="buys">
+                  {p.buy.map((b) => <a class="buy" href={buyUrl(b)} rel={linkRel(b.shop)} target="_blank">{SHOP_NAMES[b.shop]}</a>)}
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+      <p class="fine">{hasAffiliate
+        ? 'Some buy links are affiliate links: we may earn a commission if you buy, at no extra cost to you. It never changes our picks.'
+        : 'Buy links go to the shop or a search for that exact pressing. If we add affiliate links later, they will never change our picks.'} <a href="/disclosure/">Disclosure</a></p>
+    </section>
+
+    <section aria-labelledby="compare-h">
+      <h2 id="compare-h">Every version compared</h2>
+      <div class="tbl">
+        <table class="compare">
+          <thead>
+            <tr><th scope="col">Pressing</th><th scope="col">Catalog no.</th><th scope="col">Mastering and source</th><th scope="col">Price</th><th scope="col">Verdict</th></tr>
+          </thead>
+          <tbody>
+            {g.pressings.map((p) => (
+              <tr>
+                <th scope="row"><a href={`#p-${p.id}`}>{p.name}</a><span class="sub">{p.year} · {p.country}</span></th>
+                <td>{p.catno}</td>
+                <td>{p.mastering}<span class="sub">{p.source}</span></td>
+                <td>{p.price}</td>
+                <td><span class={`badge ${verdictClass[p.verdict]}`}>{p.verdictText}</span></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section aria-labelledby="detail-h">
+      <h2 id="detail-h">Each pressing, and how to identify it</h2>
+      <div class="pressings">
+        {g.pressings.map((p) => (
+          <div class="pressing" id={`p-${p.id}`}>
+            <div class="p-top">
+              <h3>{p.name}</h3>
+              <span class={`badge ${verdictClass[p.verdict]}`}>{p.verdictText}</span>
+            </div>
+            <dl class="p-facts">
+              <dt>Released</dt><dd>{p.year}, {p.country}</dd>
+              <dt>Label</dt><dd>{p.label} {p.catno}</dd>
+              <dt>Mastering</dt><dd>{p.mastering}</dd>
+              <dt>Source</dt><dd>{p.source}</dd>
+              {p.plant && <><dt>Pressed at</dt><dd>{p.plant}</dd></>}
+              <dt>Format</dt><dd>{p.format}</dd>
+            </dl>
+            <p class="p-id-h">How to spot it</p>
+            <ul class="p-id">{p.identify.map((x) => <li>{x}</li>)}</ul>
+            {p.notes && <p class="p-notes">{p.notes}</p>}
+            <p class="cites">Sources: {cites(p.sources).map((c, i) => <>{i > 0 && ', '}<a href={`#src-${c.id}`}>[{c.n}]</a></>)}{p.discogs && <> · <a href={p.discogs}>Data provided by Discogs</a></>}</p>
+            {p.buy.length > 0 && (
+              <div class="buys">
+                {p.buy.map((b) => <a class="buy" href={buyUrl(b)} rel={linkRel(b.shop)} target="_blank">{b.shop === 'ebay' || b.shop === 'discogs' ? `Find on ${SHOP_NAMES[b.shop]}` : SHOP_NAMES[b.shop]}</a>)}
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section aria-labelledby="story-h">
+      <h2 id="story-h">Why the pressings sound different</h2>
+      {g.story.map((s) => <p class="prose">{s}</p>)}
+      <p class="cites">Sources: {cites(g.storySources).map((c, i) => <>{i > 0 && ', '}<a href={`#src-${c.id}`}>[{c.n}]</a></>)}</p>
+    </section>
+
+    <section class="faq" aria-labelledby="faq-h">
+      <h2 id="faq-h">Questions people ask</h2>
+      {g.faq.map((f) => (
+        <div class="qa">
+          <h3>{f.q}</h3>
+          <p>{f.a} {cites(f.sources).map((c) => <a class="ref" href={`#src-${c.id}`}>[{c.n}]</a>)}</p>
+        </div>
+      ))}
+    </section>
+
+    <section class="method" aria-labelledby="method-h">
+      <h2 id="method-h">How we picked</h2>
+      <p>We read expert reviews, collector discussion and catalog data, then weigh them: expert reviews 35%, collector consensus 30%, how the pressing was made 25%, and reports of pressing faults 10%. A pick gets high confidence only when at least three independent reviewers or collector discussions agree and none disagree. A dealer who sells the record counts as one voice, never the deciding one. <a href="/best-pressing/how-we-pick/">Read the full method</a>.</p>
+    </section>
+
+    <section aria-labelledby="src-h">
+      <h2 id="src-h">Sources</h2>
+      <ol class="sources">
+        {g.sources.map((s) => (
+          <li id={`src-${s.id}`}><a href={s.url}>{s.title}</a>, {s.publisher}{s.date && <>, {s.date}</>} <span class={`kind k-${s.kind}`}>{s.kind}</span></li>
+        ))}
+      </ol>
+      <h3 class="small-h">Changes to this page</h3>
+      <ul class="changelog">{g.changelog.map((c) => <li><time datetime={c.date}>{fmtDate(c.date)}</time>: {c.text}</li>)}</ul>
+      <p class="fine">Spotted a mistake or know a pressing we missed? Tell us and we'll check it.</p>
+    </section>
+  </article>
+</Base>
+
+<style>
+  .guide{max-width:900px}
+  .g-head h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(2rem,4.5vw,3rem);letter-spacing:-.01em;margin-top:8px}
+  .g-head h1 em{font-style:italic}
+  .g-meta{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--muted);font-size:.9rem;margin:0}
+  .answer{margin:28px 0 8px;padding:20px 24px;border-left:4px solid var(--accent);background:var(--card);border-radius:0 10px 10px 0;box-shadow:0 1px 0 var(--line)}
+  .answer h2{margin:0 0 6px;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:var(--accent)}
+  .answer p{margin:0;font-size:1.12rem;line-height:1.6}
+  .picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+  @media (max-width:720px){.picks{grid-template-columns:1fr}}
+  .pick{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:10px;padding:18px 20px;display:flex;flex-direction:column}
+  .pick-value{border-top-color:#2a9d8f}.pick-original{border-top-color:#c9a227}.pick-avoid{border-top-color:#8d8d8d}
+  .pick-kind{margin:0;font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+  .pick h3{margin:6px 0 4px;font-size:1.08rem;line-height:1.3}
+  .pick-cat{margin:0;color:var(--muted);font-size:.85rem}
+  .pick ul{margin:12px 0 8px;padding-left:18px;font-size:.93rem}
+  .pick li{margin:4px 0}
+  .conf{display:inline-block;align-self:flex-start;margin:10px 0 0;font-size:.75rem;font-weight:700;padding:3px 9px;border-radius:999px}
+  .conf-high{background:#e3f4ea;color:#1d6b3c}.conf-medium{background:#fbf1d6;color:#7a5a00}.conf-low{background:#f3e3e3;color:#8a2a2a}
+  .cites{font-size:.8rem;color:var(--muted);margin:4px 0 0}
+  .cites a,.ref{color:var(--muted);text-decoration:none}.cites a:hover,.ref:hover{color:var(--accent)}
+  .ref{font-size:.8rem;margin-left:2px}
+  .buys{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .buys .buy{margin-top:0}
+  .tbl{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+  .compare{width:100%;border-collapse:collapse;font-size:.9rem;min-width:680px}
+  .compare th,.compare td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  .compare thead th{color:var(--muted);font-weight:600;font-size:.8rem;text-transform:uppercase;letter-spacing:.04em}
+  .compare tbody tr:last-child th,.compare tbody tr:last-child td{border-bottom:0}
+  .compare tbody th a{text-decoration:none;font-weight:700}.compare tbody th a:hover{color:var(--accent)}
+  .sub{display:block;color:var(--muted);font-size:.8rem;font-weight:400}
+  .badge{display:inline-block;font-size:.75rem;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+  .v-best{background:var(--accent);color:#fff}.v-great{background:#2a9d8f;color:#fff}.v-good{background:#efe6cf;color:#5c4a12}
+  .v-mixed{background:#ece6f5;color:#4b3878}.v-unknown{background:var(--line);color:var(--muted)}.v-avoid{background:#3a3a3a;color:#fff}
+  .pressings{display:grid;gap:16px}
+  .pressing{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px;scroll-margin-top:80px}
+  .p-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .p-top h3{margin:0;font-size:1.1rem}
+  .p-facts{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;margin:12px 0;font-size:.92rem}
+  .p-facts dt{color:var(--muted)}.p-facts dd{margin:0}
+  .p-id-h{margin:10px 0 2px;font-weight:700;font-size:.9rem}
+  .p-id{margin:0;padding-left:18px;font-size:.92rem}
+  .p-notes{font-size:.92rem;margin:10px 0 0;color:var(--fg)}
+  .prose{max-width:720px}
+  .faq .qa h3{font-size:1.02rem;margin:18px 0 4px}
+  .faq .qa p{margin:0;max-width:720px;color:var(--fg)}
+  .method{margin-top:36px;padding:4px 22px 14px;border:1px dashed var(--line);border-radius:10px}
+  .method h2{margin-top:16px}
+  .sources{padding-left:22px;font-size:.9rem}
+  .sources li{margin:5px 0;scroll-margin-top:80px}
+  .sources li:target{background:#fff3c4;color:#1a1a1a}
+  .kind{font-size:.7rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 5px;margin-left:4px}
+  .small-h{font-size:.95rem;margin:22px 0 6px}
+  .changelog{padding-left:18px;font-size:.9rem;color:var(--muted)}
+</style>
