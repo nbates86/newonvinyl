@@ -1,5 +1,0 @@
----
-import AZIndex from '../components/AZIndex.astro';
-import { db } from '../lib/data';
----
-<AZIndex title="Record labels" description="Every record label with a new vinyl release since September 2026, A to Z." items={[...db().labels.values()]} base="/label/" href="/labels/" />

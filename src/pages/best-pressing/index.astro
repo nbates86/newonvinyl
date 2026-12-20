@@ -1,0 +1,24 @@
+---
+import Base from '../../layouts/Base.astro';
+import GuideCard from '../../components/GuideCard.astro';
+import { latestFirst } from '../../guides';
+import { SITE_URL } from '../../lib/site';
+const jsonld = [{
+  '@context': 'https://schema.org', '@type': 'ItemList', name: 'Best vinyl pressings of classic albums',
+  itemListElement: latestFirst.map((g, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE_URL}/best-pressing/${g.slug}/`, name: `Best pressing of ${g.album} by ${g.artist}` })),
+}];
+---
+<Base title="Best Vinyl Pressings of Classic Albums" description="Which pressing of a classic album should you buy on vinyl? Our guides compare originals, reissues and audiophile editions, with sources and runout codes."
+  crumbs={[{ name: 'Guides', href: '/best-pressing/' }]} jsonld={jsonld}>
+  <header class="doc">
+    <p class="kicker">The pressing guides</p>
+    <h1>The best vinyl pressing of every album we've covered</h1>
+    <p class="deck">Each guide compares every major pressing of one album, from the original to the latest reissue, and tells you which to buy new, which to hunt used and which to skip. <a href="/best-pressing/how-we-pick/">How we pick</a>.</p>
+  </header>
+  <div class="cards">{latestFirst.map((g) => <GuideCard g={g} />)}</div>
+</Base>
+<style>
+  .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:48px 40px;margin-top:16px;padding-top:28px;border-top:2px solid var(--fg)}
+  @media (max-width:860px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media (max-width:520px){.cards{grid-template-columns:minmax(0,1fr)}}
+</style>

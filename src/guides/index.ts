@@ -1,0 +1,35 @@
+import type { Guide } from './types';
+import { rumours } from './rumours';
+import { darkSide } from './dark-side-of-the-moon';
+import { fallen } from './fallen';
+import { thriller } from './thriller';
+import { whiteAlbum } from './white-album';
+import { taylorSwift1989 } from './taylor-swift-1989';
+import { taylorSwiftSpeakNow } from './taylor-swift-speak-now';
+import { taylorSwiftFolklore } from './taylor-swift-folklore';
+import { taylorSwiftReputation } from './taylor-swift-reputation';
+import { taylorSwiftMidnights } from './taylor-swift-midnights';
+
+import { blonde } from './frank-ocean-blonde';
+import { callMeIfYouGetLost } from './tyler-the-creator-call-me-if-you-get-lost';
+import { kindOfBlue } from './miles-davis-kind-of-blue';
+import { abbeyRoad } from './the-beatles-abbey-road';
+import { ledZeppelinIV } from './led-zeppelin-iv';
+import { hotelCalifornia } from './eagles-hotel-california';
+import { nevermind } from './nirvana-nevermind';
+import { okComputer } from './radiohead-ok-computer';
+import { purpleRain } from './prince-purple-rain';
+import { backInBlack } from './ac-dc-back-in-black';
+import { whatsGoingOn } from './marvin-gaye-whats-going-on';
+import { songsInTheKeyOfLife } from './stevie-wonder-songs-in-the-key-of-life';
+import { joniBlue } from './joni-mitchell-blue';
+import { tapestry } from './carole-king-tapestry';
+import { petSounds } from './the-beach-boys-pet-sounds';
+export const guides: Guide[] = [rumours, darkSide, fallen, thriller, whiteAlbum, taylorSwift1989, taylorSwiftSpeakNow, taylorSwiftFolklore, taylorSwiftReputation, taylorSwiftMidnights, blonde, callMeIfYouGetLost, kindOfBlue, abbeyRoad, ledZeppelinIV, hotelCalifornia, nevermind, okComputer, purpleRain, backInBlack, whatsGoingOn, songsInTheKeyOfLife, joniBlue, tapestry, petSounds];
+export const guideBySlug = (slug: string) => guides.find((g) => g.slug === slug);
+
+/** Newest first. Guides published the same day keep the order they were added in, newest first. */
+export const latestFirst: Guide[] = guides
+  .map((g, i) => ({ g, i }))
+  .sort((a, b) => b.g.published.localeCompare(a.g.published) || b.i - a.i)
+  .map((x) => x.g);

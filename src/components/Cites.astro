@@ -1,0 +1,10 @@
+---
+interface Props { list: { id: string; n: number }[] }
+const { list } = Astro.props;
+---
+{list.length > 0 && <sup class="fns">{list.map((c, i) => <>{i > 0 && ', '}<a href={`#src-${c.id}`} aria-label={`Source ${c.n}`}>{c.n}</a></>)}</sup>}
+<style>
+  .fns{font-size:.68rem;line-height:0;margin-left:2px;color:var(--accent);font-weight:600;white-space:nowrap}
+  .fns a{color:var(--accent);text-decoration:none}
+  .fns a:hover{text-decoration:underline}
+</style>

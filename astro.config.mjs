@@ -1,5 +1,9 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
+import { guides } from './src/guides/index.ts';
+
+const checked = new Map(guides.map((g) => [`/best-pressing/${g.slug}/`, g.checked]));
+const newest = guides.map((g) => g.checked).sort().at(-1);
 
 export default defineConfig({
   site: process.env.SITE_URL || 'https://newonvinyl.com',
@@ -8,5 +12,12 @@ export default defineConfig({
   integrations: [sitemap({
     filter: (page) => !page.includes('/404'),
     entryLimit: 10000,
+    // Tell search engines when each guide was last checked.
+    serialize(item) {
+      const path = new URL(item.url).pathname;
+      const date = checked.get(path) || (path === '/' || path === '/best-pressing/' ? newest : undefined);
+      if (date) item.lastmod = new Date(date + 'T12:00:00Z').toISOString();
+      return item;
+    },
   })],
 });
