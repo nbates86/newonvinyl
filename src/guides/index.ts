@@ -4,8 +4,9 @@ import { darkSide } from './dark-side-of-the-moon';
 import { fallen } from './fallen';
 import { thriller } from './thriller';
 import { whiteAlbum } from './white-album';
+import { taylorSwift1989 } from './taylor-swift-1989';
 
-export const guides: Guide[] = [rumours, darkSide, fallen, thriller, whiteAlbum];
+export const guides: Guide[] = [rumours, darkSide, fallen, thriller, whiteAlbum, taylorSwift1989];
 export const guideBySlug = (slug: string) => guides.find((g) => g.slug === slug);
 
 /** Newest first. Guides published the same day keep the order they were added in, newest first. */
