@@ -15,7 +15,7 @@ const jsonld = [{
     <h1>The best vinyl pressing of every album we've covered</h1>
     <p class="deck">Each guide compares every major pressing of one album, from the original to the latest reissue, and tells you which to buy new, which to hunt used and which to skip. <a href="/best-pressing/how-we-pick/">How we pick</a>.</p>
   </header>
-  <div class="cards">{latestFirst.map((g, i) => <GuideCard g={g} n={i + 1} />)}</div>
+  <div class="cards">{latestFirst.map((g) => <GuideCard g={g} />)}</div>
 </Base>
 <style>
   .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:48px 40px;margin-top:16px;padding-top:28px;border-top:2px solid var(--fg)}
