@@ -1,11 +1,10 @@
 ---
 import Base from '../layouts/Base.astro';
-import { guides } from '../guides';
+import { AUTHOR as author } from '../lib/author';
 import { SITE_URL, SITE_NAME } from '../lib/site';
-const author = guides[0].author;
 const jsonld = [{
   '@context': 'https://schema.org', '@type': 'AboutPage', url: `${SITE_URL}/about/`, name: `About ${SITE_NAME}`,
-  mainEntity: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL + '/', founder: { '@type': 'Person', name: author.name } },
+  mainEntity: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL + '/', founder: { '@type': 'Person', name: author.name, jobTitle: author.role, image: SITE_URL + author.photo, description: author.about.join(' ') } },
 }];
 ---
 <Base title="About" description="New On Vinyl is a guide for record collectors: which pressing of a classic album to buy, with every claim sourced. Written by Neil Bates." crumbs={[{ name: 'About', href: '/about/' }]} jsonld={jsonld}>
@@ -28,8 +27,11 @@ const jsonld = [{
 
     <h2>Who writes it</h2>
     <div class="person">
-      <span class="initials" aria-hidden="true">{author.name.split(' ').map((w) => w[0]).join('')}</span>
-      <p><strong>{author.name}</strong> {author.bio.replace(new RegExp(`^${author.name} `), '')}</p>
+      <img class="headshot" src={author.photo} alt={author.photoAlt} width="480" height="480" loading="lazy" />
+      <div>
+        <p class="p-name"><strong>{author.name}</strong><span>{author.role}</span></p>
+        {author.about.map((para) => <p>{para}</p>)}
+      </div>
     </div>
 
     <h2>How we stay honest</h2>
@@ -47,7 +49,10 @@ const jsonld = [{
   </article>
 </Base>
 <style>
-  .person{display:flex;gap:18px;align-items:flex-start}
-  .person p{margin:0}
-  .initials{flex:none;width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-weight:600;font-size:1.3rem;color:var(--bg);background:var(--fg)}
+  .person{display:flex;gap:24px;align-items:flex-start}
+  .person p{margin:0 0 12px}
+  .headshot{flex:none;width:132px;height:132px;border-radius:50%;object-fit:cover}
+  .p-name strong{display:block;font-family:var(--serif);font-size:1.3rem}
+  .p-name span{font-size:.9rem;opacity:.75}
+  @media (max-width:560px){.person{flex-direction:column;gap:14px}.headshot{width:112px;height:112px}}
 </style>

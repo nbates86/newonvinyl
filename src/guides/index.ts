@@ -1,4 +1,5 @@
 import type { Guide } from './types';
+import { AUTHOR } from '../lib/author';
 import { rumours } from './rumours';
 import { darkSide } from './dark-side-of-the-moon';
 import { fallen } from './fallen';
@@ -26,6 +27,8 @@ import { joniBlue } from './joni-mitchell-blue';
 import { tapestry } from './carole-king-tapestry';
 import { petSounds } from './the-beach-boys-pet-sounds';
 export const guides: Guide[] = [rumours, darkSide, fallen, thriller, whiteAlbum, taylorSwift1989, taylorSwiftSpeakNow, taylorSwiftFolklore, taylorSwiftReputation, taylorSwiftMidnights, blonde, callMeIfYouGetLost, kindOfBlue, abbeyRoad, ledZeppelinIV, hotelCalifornia, nevermind, okComputer, purpleRain, backInBlack, whatsGoingOn, songsInTheKeyOfLife, joniBlue, tapestry, petSounds];
+// Every guide uses the shared author byline, bio and photo, so they change in one place.
+for (const g of guides) g.author = AUTHOR;
 export const guideBySlug = (slug: string) => guides.find((g) => g.slug === slug);
 
 /** Newest first. Guides published the same day keep the order they were added in, newest first. */
