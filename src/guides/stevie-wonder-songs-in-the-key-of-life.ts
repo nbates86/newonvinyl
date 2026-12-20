@@ -1,0 +1,182 @@
+import type { Guide } from './types';
+
+const OTR = 'https://ontherecord.co/2024/03/18/stevie-wonder-songs-in-the-key-of-life/';
+const AP_SC = 'https://analogplanet.com/node/90032';
+const AUD = 'https://www.audaud.com/?p=18313';
+const TVP = 'https://thevinylpress.com/songs-key-wonder/';
+const DISCOGS = 'https://www.discogs.com/release/2321605';
+const UDISC = 'https://www.udiscovermusic.com/news/stevie-wonder-songs-in-the-key-of-life-2lp/';
+
+export const songsInTheKeyOfLife: Guide = {
+  slug: 'stevie-wonder-songs-in-the-key-of-life',
+  artist: 'Stevie Wonder',
+  artistSlug: 'stevie-wonder',
+  album: 'Songs in the Key of Life',
+  year: 1976,
+  label: 'Tamla',
+  cover: {
+    url: 'https://is1-ssl.mzstatic.com/image/thumb/Music118/v4/eb/1f/12/eb1f12ec-474c-63aa-43af-09282f423b9d/00602537004737.rgb.jpg/1000x1000bb.jpg',
+    credit: 'Apple Music',
+    link: 'https://music.apple.com/album/1440788438',
+  },
+  author: { name: 'Neil Bates', bio: 'Neil Bates is the founder and editor of New On Vinyl.' },
+  families: [
+    { id: 'orig-1976', year: '1976', name: 'The original Tamla pressings', who: 'Tamla (T13-340C2)', text: 'The 1976 US 2LP with the bonus 7-inch EP, "A Something\'s Extra".' },
+    { id: 'sc-2009', year: '2009', name: 'The Speakers Corner reissue', who: 'Speakers Corner; Maarten de Boer, Emil Berliner Studios', text: 'A 180 g 2LP plus 7-inch pressed by Pallas, mastered from an analogue copy at 30 ips. Reviewers disagree about it.' },
+    { id: 'universal', year: '2009 onward', name: 'The Universal 2LP plus 7-inch', who: 'Motown / Universal', text: 'The in-print 2LP with the bonus EP, sold by retailers as a 180 g pressing. We found no review naming its mastering.' },
+  ],
+  checked: '2026-12-20',
+  published: '2026-12-20',
+  answer:
+    'This is the thinnest evidence of any guide here. The only recommendation we found is for a good early Tamla original, which one dealer calls rich, tubey and wide. The Speakers Corner reissue split reviewers: one called its mastering "just plain weird", another said "as good as it gets". For a first copy, the in-print Universal 2LP plus 7-inch is the practical buy, but we found no review of its sound. Every pick is low confidence.',
+  intro: [
+    'Songs in the Key of Life is a double LP with a bonus four-song 7-inch, and it is easy to buy a noisy or dull copy. We could not find a modern shootout, so this guide says plainly where it is working from one voice.',
+    'We compare the early Tamla originals, the Speakers Corner reissue and the in-print Universal set. We have not listened to them ourselves.',
+  ],
+  picks: [
+    {
+      kind: 'best',
+      title: 'Best overall',
+      pressing: 'tamla-early',
+      oneLine: 'A clean early Tamla original, 2LP with the bonus EP',
+      why: [
+        'The dealer On The Record strongly prefers the best early Tamla copies, with a big soundstage, solid bass and a rich, "tubey" midrange that modern repressings rarely match.',
+        'A good early Tamla pressing is a rare find, by that same reviewer\'s account.',
+        'Bill Hart of The Vinyl Press also heard "a good sounding" early pressing. That is not a shootout.',
+      ],
+      confidence: 'low',
+      sources: ['ontherecord', 'vinylpress'],
+    },
+    {
+      kind: 'value',
+      title: 'Best to buy new',
+      pressing: 'universal-2lp',
+      oneLine: 'The in-print Universal 2LP plus 7-inch',
+      why: [
+        'It is the version most shops sell, with the full 2LP and bonus EP. Music Direct lists it at $45.99.',
+        'We found no review of its mastering or pressing quality, so treat this as the default, not an endorsement.',
+        'Discogs members rate the 2009 Back To Black edition 4.8 out of 5 from 490 ratings, which covers the album as well as the pressing.',
+      ],
+      confidence: 'low',
+      sources: ['discogs', 'musicdirect'],
+    },
+    {
+      kind: 'original',
+      title: 'Best original to hunt',
+      pressing: 'tamla-early',
+      oneLine: 'Early US Tamla, T13-340C2, with the 7-inch EP and booklet intact',
+      why: [
+        'Hunt for quiet vinyl and a complete package: both discs, the booklet and the EP.',
+        'A dealer\'s only note is on sound. We found no matrix numbers we could confirm, so judge a copy by its condition and by seller photos.',
+      ],
+      confidence: 'low',
+      sources: ['ontherecord'],
+    },
+  ],
+  pressings: [
+    {
+      id: 'tamla-early',
+      family: 'orig-1976',
+      name: '1976 US Tamla first pressings',
+      year: '1976',
+      label: 'Tamla',
+      catno: 'T13-340C2',
+      country: 'US',
+      mastering: 'Not confirmed in our sources',
+      source: 'Original tape',
+      format: '2 × LP plus 7-inch EP, booklet',
+      price: 'Check recent Discogs sales',
+      verdict: 'best',
+      verdictText: 'Reference, if you find a quiet copy',
+      identify: ['Tamla label, 2 × LP in a gatefold', 'Bonus 7-inch "A Something\'s Extra"', 'Lyric booklet'],
+      notes: 'We could not read any source that gives a matrix number for the best-sounding copies, so condition and plant are the guide.',
+      sources: ['ontherecord', 'vinylpress'],
+      buy: [
+        { shop: 'discogs', query: 'Stevie Wonder Songs in the Key of Life Tamla T13-340C2 1976' },
+        { shop: 'ebay', query: 'Stevie Wonder Songs in the Key of Life 1976 Tamla 2LP 7 inch' },
+      ],
+    },
+    {
+      id: 'sc-2009',
+      family: 'sc-2009',
+      name: 'Speakers Corner 180 g reissue',
+      year: '2009',
+      label: 'Tamla / Motown / Speakers Corner',
+      catno: '06007 5303833',
+      country: 'Germany',
+      mastering: 'Maarten de Boer, Emil Berliner Studios',
+      source: 'An analogue copy tape at 30 ips on virgin tape, no Dolby (per the mastering engineer, as relayed by Analog Planet)',
+      plant: 'Pallas',
+      format: '2 × 180 g LP plus 7-inch EP, 24-page booklet',
+      price: 'Out of print; check recent sales',
+      verdict: 'mixed',
+      verdictText: 'Reviewers disagree',
+      identify: ['Speakers Corner credit on the sleeve', 'Catalogue 06007 5303833'],
+      notes: 'Michael Fremer (Analog Planet, February 2009) called the mastering "just plain weird" and "an unnecessary, unwarranted revision", brighter and icier around the vocals, though with quieter surfaces and better dynamics. Audaud\'s John Sunier (September 2011) said "as good as it gets!".',
+      sources: ['analogplanet', 'audaud'],
+      buy: [{ shop: 'discogs', query: 'Stevie Wonder Songs in the Key of Life Speakers Corner 180g' }],
+    },
+    {
+      id: 'universal-2lp',
+      family: 'universal',
+      name: 'Universal 2LP plus 7-inch',
+      year: '2009 onward',
+      label: 'Motown / Universal',
+      catno: '0600753164228 (barcode on the Discogs 2009 Back To Black listing)',
+      country: 'US and EU',
+      mastering: 'Not listed in our sources',
+      source: 'Not documented',
+      format: '2 × LP plus 7-inch EP',
+      price: 'About $45 median on Discogs for the 2009 edition; $45.99 at Music Direct',
+      verdict: 'unknown',
+      verdictText: 'The default buy, unreviewed',
+      identify: ['2LP plus 7-inch in a gatefold', 'Check the label for Motown and Universal credits'],
+      notes: 'Dealers sell the current set as 180 g. A coloured limited edition was announced in October 2026.',
+      sources: ['discogs', 'musicdirect', 'udiscover'],
+      discogs: DISCOGS,
+      buy: [
+        { shop: 'amazon', query: 'Stevie Wonder Songs in the Key of Life 2LP 7 inch vinyl' },
+        { shop: 'musicdirect', query: 'Stevie Wonder Songs in the Key of Life' },
+        { shop: 'discogs', query: 'Stevie Wonder Songs in the Key of Life 0600753164228' },
+      ],
+    },
+  ],
+  faq: [
+    {
+      q: 'What is the best pressing of Songs in the Key of Life?',
+      a: 'The only specific recommendation we found is a good early Tamla original, praised by one dealer for a big soundstage and rich mids. We found no modern shootout, so confidence is low.',
+      sources: ['ontherecord'],
+    },
+    {
+      q: 'Is the Speakers Corner Songs in the Key of Life worth it?',
+      a: 'Reviewers disagree. Michael Fremer criticised the mastering as brighter and icier than the original, while praising the quiet pressing. John Sunier of Audaud gave it five stars. Listen before you pay a collector price.',
+      sources: ['analogplanet', 'audaud'],
+    },
+    {
+      q: 'How do I identify a first pressing of Songs in the Key of Life?',
+      a: 'Look for the US Tamla 2LP, T13-340C2, with the 7-inch "A Something\'s Extra" EP and the booklet. We could not find a confirmed matrix number for it.',
+      sources: ['ontherecord'],
+    },
+    {
+      q: 'Does Songs in the Key of Life come with a bonus 7-inch?',
+      a: 'Yes. The 1976 original and the current reissues are a 2LP plus a four-song 7-inch EP, "A Something\'s Extra".',
+      sources: ['audaud', 'udiscover'],
+    },
+    {
+      q: 'Which Songs in the Key of Life vinyl should I buy?',
+      a: 'If you want the cheapest complete copy, the in-print Universal set. If you want the best sound and have time, hunt a clean early Tamla original, and ask for photos of the vinyl.',
+      sources: ['ontherecord', 'musicdirect'],
+    },
+  ],
+  sources: [
+    { id: 'ontherecord', title: 'Stevie Wonder, Songs In The Key Of Life', publisher: 'On The Record (The Skeptical Audiophile)', url: OTR, kind: 'dealer' },
+    { id: 'analogplanet', title: 'Speakers Corner produces cold, icy Songs in the Key of Life; the mastering engineer responds', publisher: 'Analog Planet (Michael Fremer)', url: AP_SC, kind: 'expert', date: '2009-02-21' },
+    { id: 'audaud', title: 'Stevie Wonder, Songs In The Key Of Life, Speakers Corner', publisher: 'Audaud (John Sunier)', url: AUD, kind: 'expert', date: '2011-09-13' },
+    { id: 'vinylpress', title: 'Songs in the Key of Wonder', publisher: 'The Vinyl Press (Bill Hart)', url: TVP, kind: 'expert', date: '2017-01-03' },
+    { id: 'discogs', title: 'Stevie Wonder, Songs In The Key Of Life (2009 Back To Black)', publisher: 'Discogs', url: DISCOGS, kind: 'data' },
+    { id: 'musicdirect', title: 'Stevie Wonder, Songs In The Key Of Life 2LP plus 7-inch', publisher: 'Music Direct', url: 'https://www.musicdirect.com/vinyl/stevie-wonder-songs-in-the-key-of-life-2lp-43-7', kind: 'dealer' },
+    { id: 'udiscover', title: "Stevie Wonder's Songs In The Key Of Life is getting repressed on colour vinyl", publisher: 'uDiscover Music', url: UDISC, kind: 'data', date: '2026-10-13' },
+  ],
+  changelog: [{ date: '2026-12-20', text: 'First published.' }],
+  related: ['Marvin Gaye, What\'s Going On', 'Stevie Wonder, Innervisions', 'Stevie Wonder, Talking Book'],
+};
