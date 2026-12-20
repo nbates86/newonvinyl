@@ -24,7 +24,8 @@ import { whatsGoingOn } from './marvin-gaye-whats-going-on';
 import { songsInTheKeyOfLife } from './stevie-wonder-songs-in-the-key-of-life';
 import { joniBlue } from './joni-mitchell-blue';
 import { tapestry } from './carole-king-tapestry';
-export const guides: Guide[] = [rumours, darkSide, fallen, thriller, whiteAlbum, taylorSwift1989, taylorSwiftSpeakNow, taylorSwiftFolklore, taylorSwiftReputation, taylorSwiftMidnights, blonde, callMeIfYouGetLost, kindOfBlue, abbeyRoad, ledZeppelinIV, hotelCalifornia, nevermind, okComputer, purpleRain, backInBlack, whatsGoingOn, songsInTheKeyOfLife, joniBlue, tapestry];
+import { petSounds } from './the-beach-boys-pet-sounds';
+export const guides: Guide[] = [rumours, darkSide, fallen, thriller, whiteAlbum, taylorSwift1989, taylorSwiftSpeakNow, taylorSwiftFolklore, taylorSwiftReputation, taylorSwiftMidnights, blonde, callMeIfYouGetLost, kindOfBlue, abbeyRoad, ledZeppelinIV, hotelCalifornia, nevermind, okComputer, purpleRain, backInBlack, whatsGoingOn, songsInTheKeyOfLife, joniBlue, tapestry, petSounds];
 export const guideBySlug = (slug: string) => guides.find((g) => g.slug === slug);
 
 /** Newest first. Guides published the same day keep the order they were added in, newest first. */
