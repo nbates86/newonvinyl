@@ -1,5 +1,0 @@
----
-import AZIndex from '../components/AZIndex.astro';
-import { db } from '../lib/data';
----
-<AZIndex title="Artists" description="Every artist with a new vinyl release since September 2026, A to Z." items={[...db().artists.values()]} base="/artist/" href="/artists/" />

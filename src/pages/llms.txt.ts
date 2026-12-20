@@ -1,32 +1,21 @@
-import { db, weekLabel, currentWeek, longDate } from '../lib/data';
+import { latestFirst } from '../guides';
 import { SITE_URL } from '../lib/site';
 export function GET() {
-  const { weeks, weekList, genres } = db();
-  const cw = currentWeek();
-  const recent = weekList.filter((w) => w <= cw).slice(-8).reverse();
-  const upcoming = weekList.filter((w) => w > cw);
   const lines = [
     '# New On Vinyl',
     '',
-    '> Weekly list of new vinyl record releases since September 2026: release dates, record labels, pressing variants (colour, edition, catalogue number, barcode) and tracklists. Data from Discogs, updated daily.',
+    '> Guides to the best vinyl pressing of classic albums. Each guide compares the original pressing, reissues and audiophile editions of one album, picks the best overall, the best budget copy and the best original to buy used, and cites a source for every claim. Written by Neil Bates.',
     '',
-    `Release weeks run Monday to Sunday. The current week starts ${longDate(cw)}.`,
+    '## Pressing guides',
+    ...latestFirst.map((g) => `- [Best pressing of ${g.album} by ${g.artist}](${SITE_URL}/best-pressing/${g.slug}/): ${g.answer}`),
     '',
-    '## Release weeks',
-    `- [This week: ${weekLabel(cw)}](${SITE_URL}/week/${cw}/): ${weeks.get(cw)?.length || 0} releases`,
-    ...upcoming.map((w) => `- [Upcoming: ${weekLabel(w)}](${SITE_URL}/week/${w}/): ${weeks.get(w)!.length} releases`),
-    ...recent.filter((w) => w !== cw).map((w) => `- [${weekLabel(w)}](${SITE_URL}/week/${w}/): ${weeks.get(w)!.length} releases`),
-    `- [All weeks](${SITE_URL}/weeks/)`,
-    '',
-    '## Browse',
-    `- [Artists A–Z](${SITE_URL}/artists/)`,
-    `- [Record labels A–Z](${SITE_URL}/labels/)`,
-    `- [Genres and styles](${SITE_URL}/genres/)`,
-    ...[...genres.values()].sort((a, b) => b.albums.length - a.albums.length).slice(0, 15).map((g) => `- [New ${g.name} vinyl](${SITE_URL}/genre/${g.slug}/)`),
+    '## Method',
+    `- [How we pick the best pressing](${SITE_URL}/best-pressing/how-we-pick/): sources, weights and confidence rules`,
+    `- [About New On Vinyl](${SITE_URL}/about/)`,
     '',
     '## Optional',
+    `- [All guides](${SITE_URL}/best-pressing/)`,
     `- [RSS feed](${SITE_URL}/rss.xml)`,
-    `- [About and data sources](${SITE_URL}/about/)`,
   ];
   return new Response(lines.join('\n') + '\n', { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
 }

@@ -1,0 +1,15 @@
+# The site used to list new releases week by week. Those pages are gone; send old links home.
+/week/* / 301
+/weeks/ / 301
+/release/* / 301
+/album/* / 301
+/artist/* / 301
+/artists/ / 301
+/label/* / 301
+/labels/ / 301
+/genre/* / 301
+/genres/ / 301
+/style/* / 301
+/first-time-on-vinyl/ / 301
+/coming-to-vinyl/ / 301
+/not-on-vinyl/ / 301

@@ -1,6 +1,7 @@
 ---
-import { SITE_NAME, SITE_URL, AMAZON_TAG } from '../lib/site';
-import { currentWeek } from '../lib/data';
+import { SITE_NAME, SITE_URL } from '../lib/site';
+import { latestFirst } from '../guides';
+import { isAffiliate } from '../lib/buy';
 interface Props { title: string; description: string; jsonld?: object[]; noindex?: boolean; crumbs?: { name: string; href: string }[] }
 const { title, description, jsonld = [], noindex = false, crumbs = [] } = Astro.props;
 const canonical = SITE_URL + Astro.url.pathname;
@@ -10,7 +11,10 @@ const crumbLd = crumbs.length ? [{
   itemListElement: [{ name: 'Home', href: '/' }, ...crumbs].map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: SITE_URL + c.href })),
 }] : [];
 const ld = [...crumbLd, ...jsonld];
-const cw = currentWeek();
+const path = Astro.url.pathname;
+const here = (p: string) => (path === p || (p !== '/' && path.startsWith(p)) ? 'page' : undefined);
+const earns = isAffiliate('amazon') || isAffiliate('ebay');
+const year = new Date().getUTCFullYear();
 ---
 <!doctype html>
 <html lang="en">
@@ -28,7 +32,7 @@ const cw = currentWeek();
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-  <link rel="alternate" type="application/rss+xml" title="New On Vinyl releases" href="/rss.xml" />
+  <link rel="alternate" type="application/rss+xml" title="New On Vinyl pressing guides" href="/rss.xml" />
   <link rel="sitemap" href="/sitemap-index.xml" />
   {ld.map((o) => <script type="application/ld+json" set:html={JSON.stringify(o)} />)}
   <link rel="stylesheet" href="/styles.css" />
@@ -38,12 +42,9 @@ const cw = currentWeek();
     <div class="wrap">
       <a class="brand" href="/"><span class="disc" aria-hidden="true"></span>New On Vinyl</a>
       <nav aria-label="Main">
-        <a href={`/week/${cw}/`}>This week</a>
-        <a href="/weeks/">All weeks</a>
-        <a href="/best-pressing/">Best pressings</a>
-        <a href="/genres/">Genres</a>
-        <a href="/labels/">Labels</a>
-        <a href="/artists/">Artists</a>
+        <a href="/best-pressing/" aria-current={here('/best-pressing/') && path !== '/best-pressing/how-we-pick/' ? 'page' : undefined}>Guides</a>
+        <a href="/best-pressing/how-we-pick/" aria-current={here('/best-pressing/how-we-pick/')}>How we pick</a>
+        <a href="/about/" aria-current={here('/about/')}>About</a>
       </nav>
     </div>
   </header>
@@ -55,11 +56,38 @@ const cw = currentWeek();
   </main>
   <footer class="foot">
     <div class="wrap">
-      {AMAZON_TAG
-        ? <p><strong>As an Amazon Associate I earn from qualifying purchases.</strong> Buy links to Amazon are affiliate links. <a href="/disclosure/">Disclosure</a></p>
-        : <p>Buy links go to Amazon search results. <a href="/disclosure/">Disclosure</a></p>}
-      <p>Release data provided by <a href="https://www.discogs.com/">Discogs</a>. New On Vinyl is not affiliated with, sponsored or endorsed by Discogs. Cover art from the <a href="https://coverartarchive.org/">Cover Art Archive</a>.</p>
-      <p><a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/disclosure/">Affiliate disclosure</a> · <a href="/rss.xml">RSS</a></p>
+      <div class="foot-top">
+        <div class="foot-brand">
+          <a class="brand" href="/"><span class="disc" aria-hidden="true"></span>New On Vinyl</a>
+          <p class="foot-line">Which pressing to buy, for people who care how their records sound.</p>
+        </div>
+        <div>
+          <h2>Pressing guides</h2>
+          <ul>
+            {latestFirst.slice(0, 6).map((g) => <li><a href={`/best-pressing/${g.slug}/`}>{g.album}<small>{g.artist}</small></a></li>)}
+            <li><a href="/best-pressing/">All guides →</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>New On Vinyl</h2>
+          <ul>
+            <li><a href="/about/">About</a></li>
+            <li><a href="/best-pressing/how-we-pick/">How we pick</a></li>
+            <li><a href="/disclosure/">Affiliate disclosure</a></li>
+            <li><a href="/privacy/">Privacy</a></li>
+            <li><a href="/rss.xml">RSS feed</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="foot-fine">
+        {isAffiliate('amazon')
+          ? <p><strong>As an Amazon Associate I earn from qualifying purchases.</strong> Some shop links on this site are affiliate links. They never change a pick. <a href="/disclosure/">Disclosure</a>.</p>
+          : earns
+            ? <p>Some shop links on this site are affiliate links. They never change a pick. <a href="/disclosure/">Disclosure</a>.</p>
+            : <p>Shop links are plain links: we don't earn from them today. <a href="/disclosure/">Disclosure</a>.</p>}
+        <p>Catalog data from <a href="https://www.discogs.com/">Discogs</a>. New On Vinyl is not affiliated with, sponsored or endorsed by Discogs. Album artwork from Apple Music.</p>
+        <p>© {year} New On Vinyl</p>
+      </div>
     </div>
   </footer>
 </body>

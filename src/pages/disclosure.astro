@@ -1,17 +1,19 @@
 ---
 import Base from '../layouts/Base.astro';
-import { AMAZON_TAG } from '../lib/site';
+import { isAffiliate } from '../lib/buy';
+const amazon = isAffiliate('amazon');
+const ebay = isAffiliate('ebay');
 ---
-<Base title="Affiliate disclosure" description="How New On Vinyl links to retailers." crumbs={[{ name: 'Affiliate disclosure', href: '/disclosure/' }]}>
-  <h1>Affiliate disclosure</h1>
-  {AMAZON_TAG ? (
-    <>
-      <p><strong>New On Vinyl is a participant in the Amazon Services LLC Associates Program, an affiliate advertising program designed to provide a means for sites to earn advertising fees by advertising and linking to Amazon.com.</strong></p>
-      <p>As an Amazon Associate I earn from qualifying purchases. When you click a “Find on Amazon” link and buy something, we may earn a commission at no extra cost to you. This never affects which releases we list.</p>
-    </>
-  ) : (
-    <p>“Find on Amazon” links open Amazon search results for the release. We do not currently earn a commission from these links. If that changes, this page and every page’s footer will say so.</p>
-  )}
-  <p>We don't show Amazon prices, because they change constantly. Check the current price and which vinyl variant is in stock on Amazon before you buy.</p>
-  <p>Amazon and the Amazon logo are trademarks of Amazon.com, Inc. or its affiliates.</p>
+<Base title="Affiliate disclosure" description="How New On Vinyl links to record shops, and why that never changes a pick." crumbs={[{ name: 'Affiliate disclosure', href: '/disclosure/' }]}>
+  <div class="doc">
+    <h1>Affiliate disclosure</h1>
+    <p class="deck">Each guide links to a few shops for every pressing, so you can choose where to buy. How we pick never depends on where a link goes.</p>
+    {amazon && (
+      <p><strong>New On Vinyl is a participant in the Amazon Services LLC Associates Program, an affiliate advertising program designed to provide a means for sites to earn advertising fees by advertising and linking to Amazon.com. As an Amazon Associate I earn from qualifying purchases.</strong></p>
+    )}
+    {ebay && <p>Links to eBay are part of the eBay Partner Network. If you buy after clicking one, we may earn a commission at no extra cost to you.</p>}
+    {!amazon && !ebay && <p>Today none of our shop links earn us anything. If that changes, this page and every page's footer will say so, and the links will be marked.</p>}
+    <p>We don't show live prices. The prices in our guides are rough guides from the date the guide was checked; check the shop before you buy.</p>
+    <p>Amazon and the Amazon logo are trademarks of Amazon.com, Inc. or its affiliates.</p>
+  </div>
 </Base>

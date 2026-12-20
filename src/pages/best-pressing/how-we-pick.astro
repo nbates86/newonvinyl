@@ -2,11 +2,13 @@
 import Base from '../../layouts/Base.astro';
 ---
 <Base title="How We Pick the Best Pressing" description="The method behind our best pressing guides: which sources we use, how we weigh them, and when we call a pick high, medium or low confidence."
-  crumbs={[{ name: 'Best pressings', href: '/best-pressing/' }, { name: 'How we pick', href: '/best-pressing/how-we-pick/' }]}>
+  crumbs={[{ name: 'Guides', href: '/best-pressing/' }, { name: 'How we pick', href: '/best-pressing/how-we-pick/' }]}>
+  <div class="doc">
+  <p class="kicker">Our method</p>
   <h1>How we pick the best pressing</h1>
-  <p class="lede">We don't claim our ears are the final word. Each guide sums up what trusted reviewers and collectors have found, adds hard facts about how each pressing was made, and shows its sources so you can check our work.</p>
+  <p class="deck">We don't claim our ears are the final word. Each guide sums up what trusted reviewers and collectors have found, adds hard facts about how each pressing was made, and shows its sources so you can check our work.</p>
   <h2>What we weigh</h2>
-  <table class="variants">
+  <table>
     <thead><tr><th>Signal</th><th>Weight</th><th>Where it comes from</th></tr></thead>
     <tbody>
       <tr><td>Expert reviews</td><td>35%</td><td>Hi-fi magazines and reviewers such as Analog Planet, Stereophile, The Absolute Sound, Tone Audio and Positive Feedback</td></tr>
@@ -26,4 +28,5 @@ import Base from '../../layouts/Base.astro';
   </ol>
   <h2>Buy links</h2>
   <p>We link to more than one shop for each pressing so you can choose. Some links may become affiliate links, which can earn us a commission at no extra cost to you. That never changes a pick. <a href="/disclosure/">Disclosure</a>.</p>
+  </div>
 </Base>

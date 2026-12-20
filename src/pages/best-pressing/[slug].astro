@@ -62,7 +62,7 @@ const jsonld = [
 ];
 ---
 <Base title={title} description={description} jsonld={jsonld}
-  crumbs={[{ name: 'Best pressings', href: '/best-pressing/' }, { name: `${g.artist}: ${g.album}`, href: `/best-pressing/${g.slug}/` }]}>
+  crumbs={[{ name: 'Guides', href: '/best-pressing/' }, { name: `${g.artist}: ${g.album}`, href: `/best-pressing/${g.slug}/` }]}>
   <article class="pg">
     <header class="hero">
       <figure class="sleeve">
@@ -240,8 +240,6 @@ const jsonld = [
 </Base>
 
 <style>
-  @font-face{font-family:"Newsreader";src:url(/fonts/newsreader-latin.woff2) format("woff2");font-weight:400 700;font-style:normal;font-display:swap}
-  @font-face{font-family:"Newsreader";src:url(/fonts/newsreader-latin-italic.woff2) format("woff2");font-weight:400 600;font-style:italic;font-display:swap}
   .pg{--serif:"Newsreader",Georgia,"Times New Roman",serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;--rule:var(--fg);--soft:var(--line)}
   .pg a{text-decoration-thickness:1px;text-underline-offset:2px}
 

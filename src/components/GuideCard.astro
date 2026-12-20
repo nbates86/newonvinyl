@@ -1,0 +1,38 @@
+---
+import type { Guide } from '../guides/types';
+interface Props { g: Guide; n?: number }
+const { g, n } = Astro.props;
+const best = g.picks.find((p) => p.kind === 'best');
+const bestP = best && g.pressings.find((p) => p.id === best.pressing);
+const masterings = g.families.length;
+---
+<article class="gc">
+  <a class="gc-link" href={`/best-pressing/${g.slug}/`}>
+    <div class="gc-art">
+      <span class="lp" aria-hidden="true"></span>
+      <img src={g.cover.url.replace('1000x1000bb', '600x600bb')} alt={`${g.album} by ${g.artist}, album cover`} width="600" height="600" loading="lazy" />
+    </div>
+    <p class="gc-meta">{n !== undefined && <span class="gc-n">{String(n).padStart(2, '0')}</span>}{g.artist} · {g.year}</p>
+    <h3>{g.album}</h3>
+  </a>
+  {bestP && <p class="gc-pick"><span>Best overall</span> <strong>{bestP.name}</strong> <em>{bestP.price}</em></p>}
+  <p class="gc-count">{g.pressings.length} pressings · {masterings} {masterings === 1 ? 'mastering' : 'masterings'} · {g.sources.length} sources</p>
+</article>
+
+<style>
+  .gc{display:flex;flex-direction:column}
+  .gc-link{text-decoration:none;display:block}
+  .gc-art{position:relative;margin:0 16% 18px 0}
+  .gc-art img{position:relative;z-index:1;display:block;width:100%;height:auto;aspect-ratio:1;background:#ddd;box-shadow:0 14px 30px -16px rgba(0,0,0,.5)}
+  .gc-art .lp{top:3%;right:-14%;width:94%;transition:right .35s ease}
+  .gc-link:hover .lp{right:-20%}
+  .gc-meta{margin:0 0 4px;font-size:.8rem;color:var(--muted);display:flex;gap:10px;align-items:baseline}
+  .gc-n{font-family:var(--serif);font-weight:600;color:var(--accent);font-size:.95rem}
+  h3{font-family:var(--serif);font-weight:600;font-size:1.7rem;line-height:1.05;letter-spacing:-.01em;margin:0 0 10px}
+  .gc-link:hover h3{color:var(--accent)}
+  .gc-pick{margin:0 0 6px;font-size:.9rem;padding-top:10px;border-top:1px solid var(--line)}
+  .gc-pick strong{display:block;font-weight:600}
+  .gc-pick em{display:block;font-style:normal;font-size:.82rem;color:var(--muted)}
+  .gc-pick span{display:block;font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+  .gc-count{margin:0;font-size:.8rem;color:var(--muted)}
+</style>

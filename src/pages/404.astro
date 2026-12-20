@@ -1,8 +1,16 @@
 ---
 import Base from '../layouts/Base.astro';
-import { currentWeek } from '../lib/data';
+import GuideCard from '../components/GuideCard.astro';
+import { latestFirst } from '../guides';
 ---
 <Base title="Page not found" description="Page not found." noindex>
-  <h1>Page not found</h1>
-  <p>Try <a href={`/week/${currentWeek()}/`}>this week's new vinyl releases</a> or <a href="/weeks/">browse all weeks</a>.</p>
+  <div class="doc">
+    <h1>That page isn't here.</h1>
+    <p class="deck">New On Vinyl used to list new releases week by week. It's now a guide to the best pressing of classic albums. Try one of these.</p>
+  </div>
+  <div class="cards">{latestFirst.slice(0, 3).map((g) => <GuideCard g={g} />)}</div>
 </Base>
+<style>
+  .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px;margin-top:24px}
+  @media (max-width:720px){.cards{grid-template-columns:minmax(0,1fr)}}
+</style>

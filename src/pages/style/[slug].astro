@@ -1,7 +1,0 @@
----
-import EntityPage from '../../components/EntityPage.astro';
-import { db, type Entity } from '../../lib/data';
-export function getStaticPaths() { return [...db().styles.values()].map((entity) => ({ params: { slug: entity.slug }, props: { entity } })); }
-const { entity } = Astro.props as { entity: Entity };
----
-<EntityPage entity={entity} kind="style" base="/style/" indexName="Genres" indexHref="/genres/" />

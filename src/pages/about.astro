@@ -1,11 +1,53 @@
 ---
 import Base from '../layouts/Base.astro';
+import { guides } from '../guides';
+import { SITE_URL, SITE_NAME } from '../lib/site';
+const author = guides[0].author;
+const jsonld = [{
+  '@context': 'https://schema.org', '@type': 'AboutPage', url: `${SITE_URL}/about/`, name: `About ${SITE_NAME}`,
+  mainEntity: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL + '/', founder: { '@type': 'Person', name: author.name } },
+}];
 ---
-<Base title="About" description="New On Vinyl lists every new vinyl record release, week by week, with release dates, labels and variants." crumbs={[{ name: 'About', href: '/about/' }]}>
-  <h1>About New On Vinyl</h1>
-  <p>New On Vinyl tracks new vinyl record releases week by week, starting September 2026. Each release page lists the vinyl release date, the record label, every pressing variant we know about (colour, edition, catalogue number, barcode) and the tracklist.</p>
-  <h2>Where the data comes from</h2>
-  <p>Release information is provided by <a href="https://www.discogs.com/">Discogs</a> and updated daily. New On Vinyl is not affiliated with, sponsored or endorsed by Discogs. Cover art comes from the <a href="https://coverartarchive.org/">Cover Art Archive</a> (MusicBrainz). Release dates are community-submitted and can change; check with the label or retailer before ordering.</p>
-  <h2>Weeks</h2>
-  <p>Release weeks run Monday to Sunday. Most vinyl comes out on Fridays.</p>
+<Base title="About" description="New On Vinyl is a guide for record collectors: which pressing of a classic album to buy, with every claim sourced. Written by Neil Bates." crumbs={[{ name: 'About', href: '/about/' }]} jsonld={jsonld}>
+  <article class="doc about">
+    <p class="kicker">About</p>
+    <h1>Buy the right copy once.</h1>
+    <p class="deck">New On Vinyl is a guide for record collectors. For each classic album we cover, we answer one question: which pressing should you add to your collection?</p>
+
+    <h2>Why it exists</h2>
+    <p>Most great albums have been pressed many times: the original, a string of reissues, a half-speed master, an anniversary box, a coloured variant for one shop. They don't all sound alike, and they don't all cost the same. The answer is usually out there, but it is scattered across hi-fi reviews, forum threads that run to hundreds of pages, and catalog listings. We gather it into one page per album and give a straight answer.</p>
+    <p>The site started as a weekly list of new vinyl releases. We kept the name and changed the question: not what is new on vinyl, but which copy is worth owning.</p>
+
+    <h2>What a guide gives you</h2>
+    <ul>
+      <li><strong>Picks by need:</strong> the best copy overall, the best on a budget, the original worth hunting used, and anything to skip.</li>
+      <li><strong>The mastering family tree:</strong> which pressings share a cut and which are truly different.</li>
+      <li><strong>A field guide:</strong> catalog numbers, sleeve details and runout codes, so you can identify a copy in a shop.</li>
+      <li><strong>Sources:</strong> every claim is footnoted, and each pick says how confident we are.</li>
+    </ul>
+
+    <h2>Who writes it</h2>
+    <div class="person">
+      <span class="initials" aria-hidden="true">{author.name.split(' ').map((w) => w[0]).join('')}</span>
+      <p><strong>{author.name}</strong> {author.bio.replace(new RegExp(`^${author.name} `), '')}</p>
+    </div>
+
+    <h2>How we stay honest</h2>
+    <ul>
+      <li>We are not a record shop, and no label or shop pays for a pick.</li>
+      <li>A dealer who sells a record counts as one voice in our research, never the deciding one.</li>
+      <li>When sources disagree, or there aren't many, the guide says so and marks the pick low confidence.</li>
+      <li>Some shop links may earn a commission in future. That never changes a pick. See the <a href="/disclosure/">affiliate disclosure</a>.</li>
+      <li>Every guide shows when it was last checked. We re-check when a new pressing comes out.</li>
+    </ul>
+    <p>The full method, with how much weight each kind of source gets, is on <a href="/best-pressing/how-we-pick/">How we pick</a>.</p>
+
+    <h2>Credits</h2>
+    <p>Catalog details come partly from <a href="https://www.discogs.com/">Discogs</a>. New On Vinyl is not affiliated with, sponsored or endorsed by Discogs. Album artwork is from Apple Music. Reviews and forum posts we draw on are credited and linked in each guide.</p>
+  </article>
 </Base>
+<style>
+  .person{display:flex;gap:18px;align-items:flex-start}
+  .person p{margin:0}
+  .initials{flex:none;width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-weight:600;font-size:1.3rem;color:#fff;background:radial-gradient(circle,var(--accent) 0 30%,#111 32% 100%)}
+</style>
