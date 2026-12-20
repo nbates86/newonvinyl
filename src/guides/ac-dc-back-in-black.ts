@@ -1,0 +1,167 @@
+import type { Guide } from './types';
+
+const OTR = 'https://ontherecord.co/tag/acdc_backi/';
+const SHUGA = 'https://www.shugarecords.com/products/acdc-back-in-black-vg-lp-record-1980-atlantic-usa-rl-ludwig-master-vinyl-embossed-cover-grey-print-hard-rock';
+const DG = 'https://www.discogs.com/release/29493487-ACDC-Back-In-Black';
+const MD = 'https://www.musicdirect.com/vinyl/acdc-back-in-black-180g-vinyl-lp';
+const SS = 'https://soundstagehifi.com/index.php/opinion/1280-seven-shades-of-acdcs-back-in-black-finding-the-best-version-to-test-your-system-with';
+
+export const backInBlack: Guide = {
+  slug: 'ac-dc-back-in-black',
+  artist: 'AC/DC',
+  artistSlug: 'ac-dc',
+  album: 'Back in Black',
+  year: 1980,
+  label: 'Atlantic',
+  cover: {
+    url: 'https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/1e/14/58/1e145814-281a-58e0-3ab1-145f5d1af421/886443673441.jpg/1000x1000bb.jpg',
+    credit: 'Apple Music',
+    link: 'https://music.apple.com/gb/album/back-in-black/574050396',
+  },
+  author: { name: 'Neil Bates', bio: 'Neil Bates is the founder and editor of New On Vinyl.' },
+  families: [
+    { id: 'rl-1980', year: '1980', name: 'The Robert Ludwig original cut', who: 'Robert Ludwig, Masterdisk', text: 'The 1980 US Atlantic SD 16018 carries "RL" in the runout, marking Ludwig\'s mastering and lacquer cut. On The Record says "RL is the king on this title".' },
+    { id: 'euro-1980', year: '1980', name: 'The European and German pressings', who: 'Atlantic / WEA', text: 'Pressed in Alsdorf, Germany by WEA Musik, with catalog K 50 735 on the label and SD 16018 on the cover. Discogs lists no mastering credit.' },
+    { id: 'marino', year: 'Reissue', name: 'The George Marino reissue', who: 'George Marino, Sterling Sound', text: 'Music Direct\'s 180 g LP, mastered by Marino from the original two-track mix-down tapes. Marino\'s 2003 CD remaster won a CD listening test.' },
+  ],
+  checked: '2026-12-20',
+  published: '2026-12-20',
+  answer:
+    'Hunt a US 1980 Atlantic pressing with "RL" in the runout: the Robert Ludwig cut. On The Record, a dealer who grades copies by ear, says "RL is the king on this title" and credits Ludwig\'s low-end compression for much of the sound. Evidence is mostly one dealer and credits, so confidence is low. If you want a new copy, Music Direct sells a George Marino 180 g, but we found no review of it.',
+  intro: [
+    'Back in Black is a record where the mastering engineer matters, and the information we could find is thin. It comes from a dealer who rates used copies, Discogs credits, and a CD listening test that does not cover vinyl.',
+    'We say what each source says and no more. We have not listened to these ourselves.',
+  ],
+  picks: [
+    {
+      kind: 'best',
+      title: 'Best overall',
+      pressing: 'us-rl-1980',
+      oneLine: '1980 US Atlantic SD 16018, with "RL" in the runout',
+      why: [
+        'On The Record\'s October 2024 post says "RL is the king on this title", and another credits Robert Ludwig\'s tube compression on the low end for much of the record\'s sound.',
+        'A Hot Stamper copy was graded A++++ on one side in a 2019 shootout, which shows what the best copies can do.',
+        'The dealer sells graded copies, so treat it as one voice that has an interest in the sale.',
+      ],
+      confidence: 'low',
+      sources: ['ontherecord', 'shuga'],
+    },
+    {
+      kind: 'value',
+      title: 'Best new copy',
+      pressing: 'mdirect-180',
+      oneLine: 'Music Direct 180 g LP, mastered by George Marino',
+      why: [
+        'Music Direct says it is mastered from the original mix-down two-track master tapes by George Marino, all-analog.',
+        'In a blind CD listening test, Marino\'s 2003 CD remaster was favoured over the 1994 one. That is CD, not vinyl.',
+        'We found no review of the vinyl, and one On The Record customer says a Hot Stamper copy beats a Marino remaster, so this is for convenience.',
+      ],
+      confidence: 'low',
+      sources: ['musicdirect', 'soundstage', 'ontherecord'],
+    },
+  ],
+  pressings: [
+    {
+      id: 'us-rl-1980',
+      family: 'rl-1980',
+      name: '1980 US Atlantic first pressing, RL',
+      year: '1980',
+      label: 'Atlantic',
+      catno: 'SD 16018',
+      country: 'US',
+      mastering: 'Robert Ludwig, Masterdisk',
+      source: 'Original tapes',
+      format: '1 × LP, embossed cover',
+      price: 'A VG+ copy was listed at $39.99 by one dealer',
+      verdict: 'best',
+      verdictText: 'The one collectors seek',
+      identify: ['"RL" in the runout', 'Embossed cover with grey print', 'Runout ST-A-804517-SP on side A and ST-A-804518-SP on side B on the Specialty (SP) pressing'],
+      runout: ['ST-A-804517-SP', 'ST-A-804518-SP'],
+      notes: 'The dealer says the "SP" at the end marks a Specialty Records Corporation pressing, with "E A S T" embossed around the center hole.',
+      sources: ['shuga', 'ontherecord'],
+      buy: [
+        { shop: 'discogs', query: 'AC/DC Back in Black Atlantic SD 16018 RL' },
+        { shop: 'ebay', query: 'AC/DC Back in Black SD 16018 1980 RL Ludwig' },
+      ],
+    },
+    {
+      id: 'de-alsdorf',
+      family: 'euro-1980',
+      name: '1980 German Alsdorf pressing',
+      year: '1980',
+      label: 'Atlantic',
+      catno: 'K 50 735 (cover: ATL 50 735, SD 16018)',
+      country: 'Germany',
+      mastering: 'Not credited on Discogs',
+      source: 'Original tapes',
+      plant: 'WEA Musik, Alsdorf',
+      format: '1 × LP, embossed cover',
+      price: 'About $31.52 median on Discogs',
+      verdict: 'unknown',
+      verdictText: 'Plentiful, not reviewed',
+      identify: ['Runout "R/S Alsdorf 50735 A4xx 49 H" on side A', 'Runout "R/S Alsdorf 50735 B7x 57" on side B', 'Fully embossed front cover'],
+      runout: ['R/S Alsdorf 50735 A4xx 49 H', 'R/S Alsdorf 50735 B7x 57'],
+      notes: 'Discogs members rate this release 4.67 out of 5 (30 ratings), which covers the album as well as the pressing.',
+      sources: ['discogs'],
+      discogs: DG,
+      buy: [{ shop: 'discogs', query: 'AC/DC Back in Black K 50735 Atlantic Germany' }],
+    },
+    {
+      id: 'mdirect-180',
+      family: 'marino',
+      name: '180 g reissue mastered by George Marino',
+      year: 'Reissue',
+      label: 'Atlantic',
+      catno: 'LDA80207 (Music Direct SKU)',
+      country: 'US',
+      mastering: 'George Marino',
+      source: 'Original mix-down two-track master tapes',
+      format: '1 × 180 g LP',
+      price: 'Check current prices',
+      verdict: 'good',
+      verdictText: 'In print, not reviewed',
+      identify: ['George Marino mastering credit', '180 g, with new liner notes by David Fricke'],
+      sources: ['musicdirect'],
+      buy: [
+        { shop: 'musicdirect', url: MD },
+        { shop: 'amazon', query: 'AC/DC Back in Black 180g vinyl LP' },
+      ],
+    },
+  ],
+  faq: [
+    {
+      q: 'What is the best pressing of Back in Black?',
+      a: 'The 1980 US Atlantic pressing with "RL" for Robert Ludwig in the runout. A dealer who grades copies says "RL is the king on this title". Confidence is low.',
+      sources: ['ontherecord'],
+    },
+    {
+      q: 'How do I identify a first pressing of Back in Black?',
+      a: 'A US original is Atlantic SD 16018 with an embossed cover and "RL" etched in the dead wax. One Specialty pressing has runouts ST-A-804517-SP and ST-A-804518-SP.',
+      sources: ['shuga'],
+    },
+    {
+      q: 'Who mastered Back in Black?',
+      a: 'Robert Ludwig mastered and cut the original lacquers at Masterdisk, according to a dealer listing. The 2003 CD remaster and a modern 180 g LP were mastered by George Marino.',
+      sources: ['shuga', 'musicdirect', 'soundstage'],
+    },
+    {
+      q: 'Is the Back in Black 180 g reissue worth buying?',
+      a: 'It is all-analog, mastered by George Marino from the original two-track tapes, per Music Direct. We found no review of how it sounds on vinyl.',
+      sources: ['musicdirect'],
+    },
+    {
+      q: 'How much is an original Back in Black worth?',
+      a: 'A VG+ US copy was listed at $39.99 and a German pressing has a $31.52 median on Discogs. Check recent sales, since prices move.',
+      sources: ['shuga', 'discogs'],
+    },
+  ],
+  sources: [
+    { id: 'ontherecord', title: 'Back in Black posts', publisher: 'On The Record', url: OTR, kind: 'dealer' },
+    { id: 'shuga', title: 'AC/DC, Back in Black, 1980 Atlantic USA, RL Ludwig master', publisher: 'Shuga Records', url: SHUGA, kind: 'dealer' },
+    { id: 'discogs', title: 'AC/DC, Back In Black (Germany)', publisher: 'Discogs', url: DG, kind: 'data' },
+    { id: 'musicdirect', title: 'AC/DC, Back In Black (180g Vinyl LP)', publisher: 'Music Direct', url: MD, kind: 'dealer' },
+    { id: 'soundstage', title: 'Seven shades of AC/DC\'s Back in Black (CD versions)', publisher: 'SoundStage', url: SS, kind: 'expert' },
+  ],
+  changelog: [{ date: '2026-12-20', text: 'First published.' }],
+  related: ['Highway to Hell', 'Led Zeppelin IV', 'Rumours'],
+};
