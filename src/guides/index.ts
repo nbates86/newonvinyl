@@ -11,7 +11,8 @@ import { taylorSwiftReputation } from './taylor-swift-reputation';
 import { taylorSwiftMidnights } from './taylor-swift-midnights';
 
 import { blonde } from './frank-ocean-blonde';
-export const guides: Guide[] = [rumours, darkSide, fallen, thriller, whiteAlbum, taylorSwift1989, taylorSwiftSpeakNow, taylorSwiftFolklore, taylorSwiftReputation, taylorSwiftMidnights, blonde];
+import { callMeIfYouGetLost } from './tyler-the-creator-call-me-if-you-get-lost';
+export const guides: Guide[] = [rumours, darkSide, fallen, thriller, whiteAlbum, taylorSwift1989, taylorSwiftSpeakNow, taylorSwiftFolklore, taylorSwiftReputation, taylorSwiftMidnights, blonde, callMeIfYouGetLost];
 export const guideBySlug = (slug: string) => guides.find((g) => g.slug === slug);
 
 /** Newest first. Guides published the same day keep the order they were added in, newest first. */
