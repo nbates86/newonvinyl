@@ -22,6 +22,8 @@ const pool = list.flatMap((g) => [
 ]);
 const questions = [...pool].sort(() => Math.random() - 0.5);
 const SHOW = 10;
+const totalPressings = guides.reduce((n, g) => n + g.pressings.length, 0);
+const totalSources = guides.reduce((n, g) => n + g.sources.length, 0);
 
 const description = 'Find the best vinyl pressing of classic albums. Each guide compares the original, the reissues and the audiophile editions, and tells you which copy to buy, with every claim sourced.';
 const jsonld = [
@@ -39,6 +41,7 @@ const jsonld = [
         <p class="kicker">Best vinyl pressings, compared</p>
         <h1>Find the best pressing of the albums you love.</h1>
         <p class="deck">Classic albums get pressed again and again, and the copies don't all sound alike. Each guide here compares the original, the reissues and the audiophile editions, then gives you one clear answer: which copy to buy.</p>
+        <p class="mast-stats"><span>{guides.length} albums</span><span>{totalPressings} pressings compared</span><span>{totalSources} sources cited</span></p>
         <ul class="props">
           <li><strong>One clear answer</strong> The best copy overall, the best on a budget, and the original worth hunting.</li>
           <li><strong>Every pressing compared</strong> Who cut it, what it was cut from, what it costs, and how to spot it.</li>
@@ -147,6 +150,8 @@ const jsonld = [
   @media (max-width:860px){.mast{grid-template-columns:minmax(0,1fr);padding:28px 0 8px;gap:0}.fan{display:none}}
   .mast h1{font-family:var(--serif);font-weight:600;font-size:clamp(2.8rem,6.2vw,5rem);line-height:.95;letter-spacing:-.03em;margin:0 0 22px}
   .deck{font-family:var(--serif);font-size:clamp(1.2rem,1.8vw,1.4rem);line-height:1.4;margin:0 0 24px;max-width:36ch}
+  .mast-stats{margin:0 0 22px;font-size:.88rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:2px 0}
+  .mast-stats span+span::before{content:"/";margin:0 10px;opacity:.5}
   .props{list-style:none;padding:0;margin:0 0 26px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;border-top:1px solid var(--fg)}
   @media (max-width:600px){.props{grid-template-columns:minmax(0,1fr);gap:0}}
   .props li{padding-top:12px;font-size:.88rem;color:var(--muted);line-height:1.45}
