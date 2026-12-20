@@ -1,0 +1,147 @@
+import type { Guide } from './types';
+
+const AP = 'https://cdn.analogplanet.com/content/vinyl-review-explosion-david-bowie-tyler-creator-weeknd-lola-kirke';
+
+export const callMeIfYouGetLost: Guide = {
+  slug: 'tyler-the-creator-call-me-if-you-get-lost',
+  artist: 'Tyler, the Creator',
+  artistSlug: 'tyler-the-creator',
+  album: 'Call Me If You Get Lost',
+  year: 2021,
+  label: 'Columbia',
+  cover: {
+    url: 'https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/65/47/0a/65470a4c-a70f-4a0b-f77b-3edb39e9097a/886449377039.jpg/1000x1000bb.jpg',
+    credit: 'Apple Music',
+    link: 'https://music.apple.com/us/album/call-me-if-you-get-lost/1573484415',
+  },
+  author: { name: 'Neil Bates', bio: 'Neil Bates is the founder and editor of New On Vinyl.' },
+  families: [
+    { id: 'gz', year: '2021', name: 'The GZ-pressed edition', who: 'Mastered by Mike Bozzi, Bernie Grundman Mastering', text: 'Columbia catalogue 19439916641, pressed by GZ Media in the Czech Republic. Discogs notes "Made in the EU".' },
+    { id: 'urp', year: '2022', name: 'The United Record Pressing edition', who: 'Mastered at RTI, lacquer cut by Richard Simpson', text: 'The same catalogue number, pressed at United Record Pressing in the US, per its Discogs entry.' },
+  ],
+  checked: '2026-12-20',
+  published: '2026-12-20',
+  answer:
+    'Both standard pressings share the catalogue number 19439916641 and cost about $19 to $20. We found one published review of the GZ-pressed copy, and it was unflattering: a 6 out of 10 for sound, a small center hole, a slight warp and light surface noise. The US pressing by United Record Pressing has no review we could find, so our pick is a low-confidence one: choose the US-pressed copy if the seller shows the URP runouts, and do not worry much if you only find the GZ one.',
+  intro: [
+    'Call Me If You Get Lost is a modern major-label release and is pressed in more than one plant. Audiophile coverage is thin, so this guide leans on Discogs credits and one review, and says so plainly.',
+    'The two versions share a catalogue number, so the difference is the plant and the runouts. We have not listened to either.',
+  ],
+  picks: [
+    {
+      kind: 'best',
+      title: 'Best pick',
+      pressing: 'urp',
+      oneLine: 'US-pressed copy from United Record Pressing, catalogue 19439916641',
+      why: [
+        'The one published review of the other plant\'s copy found flaws, and we found no similar complaint about this pressing. That is absence of evidence, not proof.',
+        'Its Discogs entry credits RTI for the mastering and plating, Richard Simpson for the lacquer cut and United Record Pressing as the plant.',
+        'Median price about $20 on Discogs, which rates it 4.49 out of 5 across 317 ratings; that covers the album as well as the pressing.',
+      ],
+      confidence: 'low',
+      sources: ['discogs-urp', 'analogplanet'],
+    },
+    {
+      kind: 'value',
+      title: 'Fine if it is what you find',
+      pressing: 'gz',
+      oneLine: 'GZ-pressed copy, "Made in the EU", mastered by Mike Bozzi',
+      why: [
+        'Discogs credits Mike Bozzi at Bernie Grundman Mastering and rates it 4.45 out of 5 across 3,440 ratings, which covers the album as well as the pressing.',
+        'Malachi Lui at Analog Planet gave the EU 2-LP a sound rating of 6 out of 10 and noted a small center hole on one disc, a slight warp on the other, and light surface noise. That is one reviewer and one copy.',
+      ],
+      confidence: 'low',
+      sources: ['discogs-gz', 'analogplanet'],
+    },
+  ],
+  pressings: [
+    {
+      id: 'urp',
+      family: 'urp',
+      name: 'US pressing, United Record Pressing',
+      year: '2022',
+      label: 'Columbia',
+      catno: '19439916641',
+      country: 'US',
+      mastering: 'RTI; lacquer cut by Richard Simpson (RS)',
+      source: 'Not documented in our sources',
+      plant: 'United Record Pressing',
+      format: '2 × LP, gatefold, printed double-sided insert',
+      price: 'About $20 median on Discogs',
+      verdict: 'good',
+      verdictText: 'Our low-confidence pick',
+      identify: ['Catalogue 19439916641', 'Pressed by United Record Pressing, with RTI plating'],
+      notes: 'Discogs lists 4.49 out of 5 across 317 ratings, which covers the album as well as the pressing.',
+      sources: ['discogs-urp'],
+      discogs: 'https://www.discogs.com/release/22976084',
+      buy: [
+        { shop: 'amazon', query: 'Tyler the Creator Call Me If You Get Lost vinyl 2LP' },
+        { shop: 'ebay', query: 'Tyler the Creator Call Me If You Get Lost vinyl 2LP' },
+        { shop: 'discogs', query: 'Tyler the Creator Call Me If You Get Lost 19439916641' },
+      ],
+    },
+    {
+      id: 'gz',
+      family: 'gz',
+      name: 'GZ-pressed edition',
+      year: '2021',
+      label: 'Columbia / Sony Music',
+      catno: '19439916641',
+      country: 'EU',
+      mastering: 'Mike Bozzi, Bernie Grundman Mastering',
+      source: 'Not documented in our sources',
+      plant: 'GZ Media (plant code 231756E)',
+      format: '2 × LP, gatefold',
+      price: 'About $19 median on Discogs',
+      verdict: 'mixed',
+      verdictText: 'One reviewer found flaws',
+      identify: [
+        'Label matrices AL, BL, CL and DL 19439916641',
+        'Stamped runouts include 231756E1/A, 231756E2/A, 231756E3/D and 231756E4/C',
+        '"Made in the EU" in the Discogs notes',
+      ],
+      runout: ['231756E1/A', '231756E2/A', '231756E3/D', '231756E4/C'],
+      notes: 'Malachi Lui reported light surface noise and said GZ\'s cut rolls off the low bass, which costs soundstage. Another copy may differ.',
+      sources: ['discogs-gz', 'analogplanet'],
+      discogs: 'https://www.discogs.com/release/22786961',
+      buy: [
+        { shop: 'discogs', query: 'Tyler the Creator Call Me If You Get Lost 19439916641 GZ' },
+        { shop: 'ebay', query: 'Tyler the Creator Call Me If You Get Lost vinyl EU' },
+      ],
+    },
+  ],
+  faq: [
+    {
+      q: 'Is Call Me If You Get Lost good on vinyl?',
+      a: 'One reviewer scored the GZ-pressed 2-LP 6 out of 10 for sound and said the vinyl\'s apparent transparency was "really just graininess". We found no review of the US pressing.',
+      sources: ['analogplanet'],
+    },
+    {
+      q: 'Where was Call Me If You Get Lost pressed?',
+      a: 'Discogs lists one pressing by GZ Media in the Czech Republic, with plant code 231756E, and another by United Record Pressing in the US.',
+      sources: ['discogs-gz', 'discogs-urp'],
+    },
+    {
+      q: 'Who mastered Call Me If You Get Lost?',
+      a: 'Discogs credits Mike Bozzi at Bernie Grundman Mastering for the GZ-pressed edition, and lists RTI with a lacquer cut by RS for the United Record Pressing edition.',
+      sources: ['discogs-gz', 'discogs-urp'],
+    },
+    {
+      q: 'How much does Call Me If You Get Lost cost on vinyl?',
+      a: 'The median is about $19 to $20 on Discogs for either pressing, with a range from about $10 to $43.',
+      sources: ['discogs-gz', 'discogs-urp'],
+    },
+    {
+      q: 'How do I tell which pressing I have?',
+      a: 'Read the runouts. GZ copies carry 231756E codes. The other pressing is credited to United Record Pressing with RTI plating on Discogs.',
+      sources: ['discogs-gz', 'discogs-urp'],
+    },
+  ],
+  sources: [
+    { id: 'analogplanet', title: 'Vinyl Review Explosion: David Bowie; Tyler, The Creator; The Weeknd; Lola Kirke', publisher: 'Analog Planet (Malachi Lui)', url: AP, kind: 'expert' },
+    { id: 'discogs-gz', title: 'Tyler, The Creator, Call Me If You Get Lost (GZ pressing)', publisher: 'Discogs', url: 'https://www.discogs.com/release/22786961', kind: 'data' },
+    { id: 'discogs-urp', title: 'Tyler, The Creator, Call Me If You Get Lost (URP pressing)', publisher: 'Discogs', url: 'https://www.discogs.com/release/22976084', kind: 'data' },
+  ],
+  changelog: [{ date: '2026-12-20', text: 'First published.' }],
+  related: ['Igor', 'Flower Boy', 'Chromakopia'],
+};
