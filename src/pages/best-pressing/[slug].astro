@@ -4,7 +4,7 @@ import { guides } from '../../guides';
 import type { Guide, Pressing, Confidence } from '../../guides/types';
 import { buyUrl, SHOP_NAMES, isAffiliate, type BuyLink } from '../../lib/buy';
 import { SITE_URL, SITE_NAME } from '../../lib/site';
-import { faqLd } from '../../lib/ld';
+import { faqLd, ORG_ID, PERSON_ID, WEBSITE_ID } from '../../lib/ld';
 import Cites from '../../components/Cites.astro';
 import { guideTitle, guideDescription, guideKeywords, faqId, spoken } from '../../guides/seo';
 
@@ -45,8 +45,9 @@ const jsonld = [
     headline: title, description, url, image: g.cover.url, inLanguage: 'en',
     mainEntityOfPage: url, keywords: guideKeywords(g).join(', '),
     datePublished: g.published, dateModified: g.checked,
-    author: { '@type': 'Person', name: g.author.name, url: SITE_URL + '/about/', ...(g.author.photo ? { image: SITE_URL + g.author.photo } : {}) },
-    publisher: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL + '/' },
+    author: { '@type': 'Person', '@id': PERSON_ID, name: g.author.name, url: SITE_URL + '/about/', ...(g.author.photo ? { image: SITE_URL + g.author.photo } : {}) },
+    publisher: { '@type': 'Organization', '@id': ORG_ID, name: SITE_NAME, url: SITE_URL + '/' },
+    isPartOf: { '@id': WEBSITE_ID },
     about: {
       '@type': 'MusicAlbum', name: g.album, datePublished: String(g.year), image: g.cover.url,
       byArtist: { '@type': 'MusicGroup', name: g.artist },

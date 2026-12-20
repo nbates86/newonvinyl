@@ -2,15 +2,19 @@
 import { SITE_NAME, SITE_URL } from '../lib/site';
 import { latestFirst } from '../guides';
 import { isAffiliate } from '../lib/buy';
+import { siteGraphLd, DEFAULT_IMAGE } from '../lib/ld';
+import { GOOGLE_SITE_VERIFICATION, BING_SITE_VERIFICATION } from '../lib/site';
 interface Props { title: string; description: string; jsonld?: object[]; noindex?: boolean; crumbs?: { name: string; href: string }[]; image?: string; type?: 'website' | 'article'; author?: string; modified?: string }
-const { title, description, jsonld = [], noindex = false, crumbs = [], image, type = 'website', author, modified } = Astro.props;
+const { title, description, jsonld = [], noindex = false, crumbs = [], image: pageImage, type = 'website', author, modified } = Astro.props;
+// Pages without their own picture share the site card, so links look right in search, chat apps and social posts.
+const image = pageImage || DEFAULT_IMAGE;
 const canonical = SITE_URL + Astro.url.pathname;
 const fullTitle = title === SITE_NAME ? title : `${title} | ${SITE_NAME}`;
 const crumbLd = crumbs.length ? [{
   '@context': 'https://schema.org', '@type': 'BreadcrumbList',
   itemListElement: [{ name: 'Home', href: '/' }, ...crumbs].map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: SITE_URL + c.href })),
 }] : [];
-const ld = [...crumbLd, ...jsonld];
+const ld = [siteGraphLd(), ...crumbLd, ...jsonld];
 const path = Astro.url.pathname;
 const here = (p: string) => (path === p || (p !== '/' && path.startsWith(p)) ? 'page' : undefined);
 const earns = isAffiliate('amazon') || isAffiliate('ebay');
@@ -24,18 +28,23 @@ const year = new Date().getUTCFullYear();
   <title>{fullTitle}</title>
   <meta name="description" content={description} />
   <link rel="canonical" href={canonical} />
-  {noindex && <meta name="robots" content="noindex,follow" />}
+  <meta name="robots" content={noindex ? 'noindex,follow' : 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1'} />
+  {GOOGLE_SITE_VERIFICATION && <meta name="google-site-verification" content={GOOGLE_SITE_VERIFICATION} />}
+  {BING_SITE_VERIFICATION && <meta name="msvalidate.01" content={BING_SITE_VERIFICATION} />}
   <meta property="og:site_name" content={SITE_NAME} />
   <meta property="og:title" content={fullTitle} />
   <meta property="og:description" content={description} />
   <meta property="og:url" content={canonical} />
   <meta property="og:type" content={type} />
-  {image && <meta property="og:image" content={image} />}
-  {image && <meta property="og:image:alt" content={title} />}
+  <meta property="og:image" content={image} />
+  {pageImage ? <meta property="og:image:alt" content={title} /> : <><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /><meta property="og:image:alt" content="New On Vinyl: which pressing should you buy?" /></>}
+  <meta property="og:locale" content="en_US" />
   {author && <meta name="author" content={author} />}
   {modified && <meta property="article:modified_time" content={modified} />}
-  <meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/images/logo.png" type="image/png" sizes="512x512" />
+  <link rel="apple-touch-icon" href="/images/logo.png" />
   <link rel="alternate" type="application/rss+xml" title="New On Vinyl pressing guides" href="/rss.xml" />
   <link rel="sitemap" href="/sitemap-index.xml" />
   {ld.map((o) => <script type="application/ld+json" set:html={JSON.stringify(o)} />)}

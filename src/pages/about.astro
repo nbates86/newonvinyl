@@ -2,9 +2,10 @@
 import Base from '../layouts/Base.astro';
 import { AUTHOR as author } from '../lib/author';
 import { SITE_URL, SITE_NAME } from '../lib/site';
+import { ORG_ID, PERSON_ID } from '../lib/ld';
 const jsonld = [{
   '@context': 'https://schema.org', '@type': 'AboutPage', url: `${SITE_URL}/about/`, name: `About ${SITE_NAME}`,
-  mainEntity: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL + '/', founder: { '@type': 'Person', name: author.name, jobTitle: author.role, image: SITE_URL + author.photo, description: author.about.join(' ') } },
+  mainEntity: { '@id': ORG_ID }, about: { '@id': PERSON_ID },
 }];
 ---
 <Base title="About" description="New On Vinyl is a guide for record collectors: which pressing of a classic album to buy, with every claim sourced. Written by Neil Bates." crumbs={[{ name: 'About', href: '/about/' }]} jsonld={jsonld}>
