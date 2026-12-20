@@ -6,8 +6,9 @@ import { thriller } from './thriller';
 import { whiteAlbum } from './white-album';
 import { taylorSwift1989 } from './taylor-swift-1989';
 import { taylorSwiftSpeakNow } from './taylor-swift-speak-now';
+import { taylorSwiftFolklore } from './taylor-swift-folklore';
 
-export const guides: Guide[] = [rumours, darkSide, fallen, thriller, whiteAlbum, taylorSwift1989, taylorSwiftSpeakNow];
+export const guides: Guide[] = [rumours, darkSide, fallen, thriller, whiteAlbum, taylorSwift1989, taylorSwiftSpeakNow, taylorSwiftFolklore];
 export const guideBySlug = (slug: string) => guides.find((g) => g.slug === slug);
 
 /** Newest first. Guides published the same day keep the order they were added in, newest first. */
