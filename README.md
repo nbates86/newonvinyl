@@ -34,3 +34,11 @@ npm run fixtures            # writes fake data to /tmp/nov-fixtures
 DATA_DIR=/tmp/nov-fixtures npm run dev
 DISCOGS_TOKEN=... MAX_DETAILS=50 npm run ingest   # real import, small
 ```
+
+## Search and AI indexing
+
+- `sitemap-index.xml` (with a `lastmod` per guide), `robots.txt` (every crawler allowed, search and AI bots named), `llms.txt` and `llms-full.txt` for AI assistants, `rss.xml`.
+- Every page carries one schema.org graph for the site, its publisher (New On Vinyl) and its author (Neil Bates), linked by `@id`; guides add `Article`, `MusicAlbum` and `FAQPage`.
+- `.github/workflows/indexnow.yml` pings IndexNow (Bing, Yandex and others) after each push to `main`, once the live site serves the new pages. The key file is `public/25a9b3e518b5a02acbd7e909b43c8a62.txt`.
+- Optional Cloudflare build variables `GOOGLE_SITE_VERIFICATION` and `BING_SITE_VERIFICATION` add the ownership meta tags, if you'd rather not verify by DNS.
+- In Cloudflare, keep "Manage robots.txt" off and allow the AI Search and Agent crawlers, or Cloudflare will block the bots this site wants.
