@@ -66,7 +66,7 @@ export interface Guide {
   year: number;
   label: string;
   cover: { url: string; credit: string; link: string };
-  author: { name: string; bio: string };
+  author: { name: string; bio: string; photo?: string; photoAlt?: string };
   families: Family[];
   checked: string; // YYYY-MM-DD
   published: string;

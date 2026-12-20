@@ -45,7 +45,7 @@ const jsonld = [
     headline: title, description, url, image: g.cover.url, inLanguage: 'en',
     mainEntityOfPage: url, keywords: guideKeywords(g).join(', '),
     datePublished: g.published, dateModified: g.checked,
-    author: { '@type': 'Person', name: g.author.name, url: SITE_URL + '/about/' },
+    author: { '@type': 'Person', name: g.author.name, url: SITE_URL + '/about/', ...(g.author.photo ? { image: SITE_URL + g.author.photo } : {}) },
     publisher: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL + '/' },
     about: {
       '@type': 'MusicAlbum', name: g.album, datePublished: String(g.year), image: g.cover.url,
@@ -208,7 +208,10 @@ const jsonld = [
         </section>
 
         <section id="author" class="author" aria-label="About the author">
-          <p class="a-name">{g.author.name}</p>
+          <div class="a-head">
+            {g.author.photo && <img src={g.author.photo} alt={g.author.photoAlt ?? g.author.name} width="64" height="64" loading="lazy" />}
+            <p class="a-name">{g.author.name}</p>
+          </div>
           <p>{g.author.bio}</p>
           <p><strong>How this guide was made.</strong> We read expert reviews, collector discussion and catalog data, and weigh them: expert reviews 35%, collector consensus 30%, how the pressing was made 25%, pressing faults 10%. A pick is high confidence only when at least three independent reviewers or collector discussions agree and none disagree. A dealer who sells the record counts as one voice, never the deciding one. <a href="/best-pressing/how-we-pick/">The full method</a>.</p>
         </section>
@@ -359,6 +362,9 @@ const jsonld = [
 
   .author{margin-top:56px;padding:22px 0;border-top:2px solid var(--rule);border-bottom:1px solid var(--soft);font-size:.92rem}
   .author p{max-width:66ch;margin:0 0 8px}
+  .a-head{display:flex;align-items:center;gap:14px;margin-bottom:10px}
+  .a-head img{width:64px;height:64px;border-radius:50%;object-fit:cover;flex:none}
+  .a-head .a-name{margin:0}
   .a-name{font-family:var(--serif);font-size:1.3rem;font-weight:600}
 
   .sources{columns:2 300px;column-gap:36px;padding-left:20px;font-size:.82rem;margin:0}

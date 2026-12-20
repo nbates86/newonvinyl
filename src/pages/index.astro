@@ -47,7 +47,7 @@ const jsonld = [
           <li><strong>Every pressing compared</strong> Who cut it, what it was cut from, what it costs, and how to spot it.</li>
           <li><strong>Sources, not sponsors</strong> Every claim is footnoted. No label or shop pays for a pick.</li>
         </ul>
-        <p class="hello"><span class="initials" aria-hidden="true">{author.split(' ').map((w) => w[0]).join('')}</span><span>Hi, I'm {author.split(' ')[0]}. I write these guides for collectors who would rather buy the right copy once. <a href="/about/">About the site</a></span></p>
+        <p class="hello"><img class="initials" src={feature.author.photo} alt="" width="84" height="84" /><span>Hi, I'm {author.split(' ')[0]}. I write these guides for collectors who would rather buy the right copy once. <a href="/about/">About the site</a></span></p>
       </div>
       <div class="fan" aria-hidden="true">
         {fan.map((g, i) => <img class={`fan-${i}`} src={g.cover.url.replace('1000x1000bb', '600x600bb')} alt="" width="600" height="600" />)}
@@ -159,7 +159,7 @@ const jsonld = [
   .props strong{display:block;color:var(--fg);font-size:.95rem;margin-bottom:2px}
   .hello{display:flex;gap:12px;align-items:center;margin:0;font-family:var(--serif);font-style:italic;font-size:1.05rem}
   .hello a{font-style:normal;font-family:var(--sans);font-size:.85rem;font-weight:600;margin-left:4px;white-space:nowrap}
-  .initials{flex:none;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-style:normal;font-weight:600;font-size:1rem;color:var(--bg);background:var(--fg)}
+  .initials{flex:none;width:42px;height:42px;border-radius:50%;object-fit:cover}
   .ask-list{list-style:none;padding:0;margin:0;columns:2 360px;column-gap:48px}
   .ask-list li[hidden]{display:none}
   .ask-list li{break-inside:avoid;padding:12px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:16px;align-items:baseline}
