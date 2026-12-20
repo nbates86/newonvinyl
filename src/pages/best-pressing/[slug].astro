@@ -6,6 +6,7 @@ import { buyUrl, SHOP_NAMES, isAffiliate, type BuyLink } from '../../lib/buy';
 import { SITE_URL, SITE_NAME } from '../../lib/site';
 import { faqLd } from '../../lib/ld';
 import Cites from '../../components/Cites.astro';
+import { guideTitle, guideDescription, guideKeywords, faqId, spoken } from '../../guides/seo';
 
 export function getStaticPaths() {
   return guides.map((g) => ({ params: { slug: g.slug }, props: { g } }));
@@ -34,14 +35,15 @@ const groups = [
   ...(strays.length ? [{ name: 'Copies to avoid', items: strays }] : []),
 ];
 
-const title = `Best Pressing of ${g.album} on Vinyl: Every Version Compared`;
+const title = guideTitle(g);
 const url = `${SITE_URL}/best-pressing/${g.slug}/`;
-const description = `Which ${g.artist} ${g.album} vinyl should you buy? ${g.author.name} compares ${g.pressings.length} pressings, from the ${g.year} original to the latest reissue, with sources, runout codes and prices.`;
+const description = guideDescription(g);
 
 const jsonld = [
   {
     '@context': 'https://schema.org', '@type': 'Article',
-    headline: title, description, url, image: g.cover.url,
+    headline: title, description, url, image: g.cover.url, inLanguage: 'en',
+    mainEntityOfPage: url, keywords: guideKeywords(g).join(', '),
     datePublished: g.published, dateModified: g.checked,
     author: { '@type': 'Person', name: g.author.name, url: SITE_URL + '/about/' },
     publisher: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL + '/' },
@@ -61,7 +63,7 @@ const jsonld = [
   faqLd(g.faq.map((f) => [f.q, f.a])),
 ];
 ---
-<Base title={title} description={description} jsonld={jsonld}
+<Base title={title} description={description} jsonld={jsonld} image={g.cover.url} type="article" author={g.author.name} modified={g.checked}
   crumbs={[{ name: 'Guides', href: '/best-pressing/' }, { name: `${g.artist}: ${g.album}`, href: `/best-pressing/${g.slug}/` }]}>
   <article class="pg">
     <header class="hero">
@@ -72,7 +74,7 @@ const jsonld = [
       </figure>
       <div class="hero-text">
         <p class="kicker">The Pressing Guide</p>
-        <h1><span class="h1-artist">{g.artist}</span> {g.album}</h1>
+        <h1><span class="h1-artist">The best vinyl pressing of {g.artist}’s</span> {g.album}</h1>
         <p class="deck">Which <em>{g.album}</em> to buy on vinyl, from the {g.year} original to the reissue in shops today.</p>
         <p class="byline">By <a href="#author">{g.author.name}</a><span>Updated <time datetime={g.checked}>{fmtDate(g.checked)}</time></span><span>{g.pressings.length} pressings, {g.sources.length} sources</span></p>
       </div>
@@ -81,7 +83,8 @@ const jsonld = [
     <div class="cols">
       <div class="main">
         <section id="verdict" aria-labelledby="verdict-h">
-          <h2 id="verdict-h" class="sec">The verdict</h2>
+          <p class="sec">The verdict</p>
+          <h2 id="verdict-h" class="q">Which {spoken(g.album)} vinyl should you buy?</h2>
           <p class="lead">{g.answer}</p>
 
           <div class="top-pick">
@@ -126,7 +129,8 @@ const jsonld = [
         </section>
 
         <section id="family" aria-labelledby="family-h">
-          <h2 id="family-h" class="sec">{g.families.length} masterings, {g.pressings.length} pressings</h2>
+          <p class="sec">{g.families.length} masterings, {g.pressings.length} pressings</p>
+          <h2 id="family-h" class="q">Original vs reissues: every {spoken(g.album)} mastering</h2>
           {g.intro.map((t) => <p class="prose">{t}</p>)}
           <ol class="tree">
             {g.families.map((f) => (
@@ -144,7 +148,8 @@ const jsonld = [
         </section>
 
         <section id="compare" aria-labelledby="compare-h">
-          <h2 id="compare-h" class="sec">Side by side</h2>
+          <p class="sec">Side by side</p>
+          <h2 id="compare-h" class="q">Every {spoken(g.album)} pressing compared</h2>
           <div class="tbl">
             <table>
               <thead><tr><th scope="col">Pressing</th><th scope="col">Catalog</th><th scope="col">Mastered by</th><th scope="col">Price</th><th scope="col">Verdict</th></tr></thead>
@@ -164,8 +169,9 @@ const jsonld = [
         </section>
 
         <section id="identify" aria-labelledby="identify-h">
-          <h2 id="identify-h" class="sec">Field guide: how to spot each pressing</h2>
-          <p class="prose">Turn the record over and tilt it under a light. The text etched in the smooth band between the last song and the label, called the runout, tells you who cut it.</p>
+          <p class="sec">Field guide</p>
+          <h2 id="identify-h" class="q">How to tell which {spoken(g.album)} pressing you have</h2>
+          <p class="prose">Turn the record over and tilt it under a light. The text etched in the smooth band between the last song and the label is called the runout, dead wax or matrix number, and it tells you who cut the record. Then check the label, the catalog number and the sleeve.</p>
           {groups.map((grp) => (
             <div class="fg-group">
               <p class="fg-fam">{grp.name}</p>
@@ -194,9 +200,10 @@ const jsonld = [
         </section>
 
         <section id="faq" aria-labelledby="faq-h">
-          <h2 id="faq-h" class="sec">Questions</h2>
+          <p class="sec">Questions</p>
+          <h2 id="faq-h" class="q">{g.album} vinyl questions, answered</h2>
           <dl class="faq">
-            {g.faq.map((f) => (<><dt>{f.q}</dt><dd>{f.a} <Cites list={cites(f.sources)} /></dd></>))}
+            {g.faq.map((f) => (<><dt id={faqId(f.q)}>{f.q}</dt><dd>{f.a} <Cites list={cites(f.sources)} /></dd></>))}
           </dl>
         </section>
 
@@ -274,6 +281,9 @@ const jsonld = [
   .main section{scroll-margin-top:80px}
   .sec{font-size:.78rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin:56px 0 18px;padding-top:10px;border-top:1px solid var(--rule)}
   #verdict .sec{margin-top:30px;border-top:0;padding-top:0}
+  .main .sec{margin-bottom:6px}
+  .q{font-family:var(--serif);font-weight:600;font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.12;letter-spacing:-.01em;margin:0 0 20px;max-width:30ch}
+  .faq dt{scroll-margin-top:80px}
   .prose{max-width:66ch;font-family:var(--serif);font-size:1.15rem;line-height:1.55}
 
   .lead{font-family:var(--serif);font-size:clamp(1.3rem,2.3vw,1.6rem);line-height:1.4;margin:0 0 40px;max-width:40ch}

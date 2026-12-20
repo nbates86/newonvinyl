@@ -28,7 +28,7 @@ export const rumours: Guide = {
     { id: 'grayhoffman-2011', year: '2011', name: 'The Gray and Hoffman remaster', who: 'Kevin Gray and Steve Hoffman, AcousTech', text: 'A new cut from the original analog master tapes, issued at 45 and 33⅓ RPM. Reviewers rate it above the original.' },
     { id: 'bellman-2025', year: '2025', name: 'The 2025 reissue', who: 'Reported as Chris Bellman', text: 'The copy most shops sell today. Too new for published reviews.' },
   ],
-  checked: '2026-12-19',
+  checked: '2026-12-20',
   published: '2026-12-19',
   answer:
     'The best pressing of Rumours to buy new is the 45 RPM double LP remastered by Kevin Gray and Steve Hoffman from the original analog tapes (Warner/Reprise 517787-1, about $60). For a used original, look for a 1977 US Warner Bros. BSK 3010 with "KP" and "MASTERED BY CAPITOL" etched in the runout, and check the condition. Avoid the European look-alike of the 45 RPM set marked "Made in the E.U.".',
@@ -307,6 +307,21 @@ export const rumours: Guide = {
       a: 'The real set says "Made in U.S.A." under the barcode on the back. The look-alike says "Made in the E.U." on the cover.',
       sources: ['ap-suspect'],
     },
+    {
+      q: "How can I tell if my Rumours is a 1977 original?",
+      a: "Check the runout. US originals have \"KP\" (for Ken Perry) etched and \"MASTERED BY CAPITOL\" stamped there, for example \"BSK-1-3010 LW2 F12 KP\". The catalog number is BSK 3010, and the price code 0798 is on the spine. UK copies marked \"INT'L KP\" were cut from the same Capitol lacquers.",
+      sources: ['discogs-la', 'vinylai', 'otr-2026'],
+    },
+    {
+      q: "How much is an original Rumours pressing worth?",
+      a: "Not much, as a rule. It sold in huge numbers, so 1977 copies are common and usually cheap used. Pay more only for a clean copy from a seller who grades by playing it. The rarer Nautilus half-speed from around 1980 is a collector item: one sealed copy is listed at $400.",
+      sources: ['vinylai', 'otr-2026', 'elusive-nautilus'],
+    },
+    {
+      q: "Is the 2025 Rumours reissue worth it?",
+      a: "It is the cheapest new copy, at about $25 to $29, but it is too new for published reviews, and its mastering credit comes from one collector guide. If you want the best-reviewed Rumours, the 45 RPM Gray and Hoffman set costs about $60 new.",
+      sources: ['vinylai', 'as-2025', 'as-45'],
+    },
   ],
   sources: [
     { id: 'pf-2011', title: 'Fleetwood Mac, Rumours: 45 and 33⅓ RPM reissues', publisher: 'Positive Feedback (Danny Kaey)', url: 'https://positive-feedback.com/Issue56/rumours.htm', kind: 'expert', date: '2011' },
@@ -324,6 +339,6 @@ export const rumours: Guide = {
     { id: 'shuga-furnace', title: 'Rumours 2024 45 RPM repress (Furnace)', publisher: 'Shuga Records', url: 'https://www.shugarecords.com/products/93624979340', kind: 'data' },
     { id: 'elusive-nautilus', title: 'Rumours Nautilus half-speed LP listing', publisher: 'Elusive Disc', url: 'https://elusivedisc.com/fleetwood-mac-rumours-1-2-speed-nautilus-lp', kind: 'data' },
   ],
-  changelog: [{ date: '2026-12-19', text: 'First published.' }],
+  changelog: [{ date: '2026-12-19', text: 'First published.' }, { date: '2026-12-20', text: 'Added questions on value, identification and the latest reissue.' }],
   related: ['Fleetwood Mac (1975)', 'Tusk', 'Tango in the Night'],
 };

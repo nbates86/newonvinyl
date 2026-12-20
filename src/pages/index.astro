@@ -4,16 +4,22 @@ import GuideCard from '../components/GuideCard.astro';
 import { guides, latestFirst } from '../guides';
 import { websiteLd } from '../lib/ld';
 import { SITE_NAME, SITE_URL } from '../lib/site';
+import { faqId, spoken } from '../guides/seo';
 
 const list = latestFirst;
 const feature = list[0];
 const byId = new Map(feature.pressings.map((p) => [p.id, p]));
 const fan = list.slice(0, 3);
 const fmt = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
-const totalPressings = guides.reduce((n, g) => n + g.pressings.length, 0);
-const totalSources = guides.reduce((n, g) => n + g.sources.length, 0);
+const author = feature.author.name;
+// The questions people type into Google or ask an AI, answered inside the guides.
+const questions = list.flatMap((g) => [
+  { q: `Which ${spoken(g.album)} vinyl should I buy?`, href: `/best-pressing/${g.slug}/#verdict`, who: g.artist },
+  ...g.faq.filter((f) => /worth|tell|first pressing|original|matrix|better|sounds best/i.test(f.q)).slice(0, 2)
+    .map((f) => ({ q: f.q, href: `/best-pressing/${g.slug}/#${faqId(f.q)}`, who: g.artist })),
+]);
 
-const description = 'Which pressing of a classic album should you buy on vinyl? New On Vinyl compares originals, reissues and audiophile editions, with every claim sourced.';
+const description = 'Find the best vinyl pressing of classic albums. Each guide compares the original, the reissues and the audiophile editions, and tells you which copy to buy, with every claim sourced.';
 const jsonld = [
   websiteLd(),
   {
@@ -26,10 +32,15 @@ const jsonld = [
   <div class="home">
     <header class="mast">
       <div class="mast-text">
-        <p class="kicker">A pressing guide for record collectors</p>
-        <h1>Which pressing should you buy?</h1>
-        <p class="deck">Great albums get pressed again and again, and the copies don't all sound alike. We compare the original, the reissues and the audiophile editions, show where every claim comes from, and tell you which one belongs in your collection.</p>
-        <p class="mast-stats"><span>{guides.length} albums</span><span>{totalPressings} pressings compared</span><span>{totalSources} sources cited</span></p>
+        <p class="kicker">Best vinyl pressings, compared</p>
+        <h1>Find the best pressing of the albums you love.</h1>
+        <p class="deck">Classic albums get pressed again and again, and the copies don't all sound alike. Each guide here compares the original, the reissues and the audiophile editions, then gives you one clear answer: which copy to buy.</p>
+        <ul class="props">
+          <li><strong>One clear answer</strong> The best copy overall, the best on a budget, and the original worth hunting.</li>
+          <li><strong>Every pressing compared</strong> Who cut it, what it was cut from, what it costs, and how to spot it.</li>
+          <li><strong>Sources, not sponsors</strong> Every claim is footnoted. No label or shop pays for a pick.</li>
+        </ul>
+        <p class="hello"><span class="initials" aria-hidden="true">{author.split(' ').map((w) => w[0]).join('')}</span><span>Hi, I'm {author.split(' ')[0]}. I write these guides for collectors who would rather buy the right copy once. <a href="/about/">About the site</a></span></p>
       </div>
       <div class="fan" aria-hidden="true">
         {fan.map((g, i) => <img class={`fan-${i}`} src={g.cover.url.replace('1000x1000bb', '600x600bb')} alt="" width="600" height="600" />)}
@@ -71,6 +82,13 @@ const jsonld = [
       </div>
     </section>
 
+    <section class="asks" aria-labelledby="asks-h">
+      <h2 class="sec" id="asks-h">Questions collectors ask</h2>
+      <ul class="ask-list">
+        {questions.map((x) => <li><a href={x.href}>{x.q}</a><span>{x.who}</span></li>)}
+      </ul>
+    </section>
+
     <section class="how" aria-labelledby="how-h">
       <h2 class="sec" id="how-h">What's in every guide <a href="/best-pressing/how-we-pick/">How we pick →</a></h2>
       <ol class="how-list">
@@ -110,10 +128,21 @@ const jsonld = [
 <style>
   .mast{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:56px;align-items:center;padding:56px 0 24px}
   @media (max-width:860px){.mast{grid-template-columns:minmax(0,1fr);padding-top:32px;gap:40px}}
-  .mast h1{font-family:var(--serif);font-weight:600;font-size:clamp(3rem,7.4vw,5.8rem);line-height:.92;letter-spacing:-.03em;margin:0 0 22px}
+  .mast h1{font-family:var(--serif);font-weight:600;font-size:clamp(2.8rem,6.2vw,5rem);line-height:.95;letter-spacing:-.03em;margin:0 0 22px}
   .deck{font-family:var(--serif);font-size:clamp(1.2rem,1.8vw,1.4rem);line-height:1.4;margin:0 0 24px;max-width:36ch}
-  .mast-stats{margin:0;font-size:.85rem;color:var(--muted);display:flex;flex-wrap:wrap}
-  .mast-stats span+span::before{content:"/";margin:0 10px;opacity:.5}
+  .props{list-style:none;padding:0;margin:0 0 26px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;border-top:1px solid var(--fg)}
+  @media (max-width:600px){.props{grid-template-columns:minmax(0,1fr);gap:0}}
+  .props li{padding-top:12px;font-size:.88rem;color:var(--muted);line-height:1.45}
+  @media (max-width:600px){.props li{padding:10px 0;border-bottom:1px solid var(--line)}}
+  .props strong{display:block;color:var(--fg);font-size:.95rem;margin-bottom:2px}
+  .hello{display:flex;gap:12px;align-items:center;margin:0;font-family:var(--serif);font-style:italic;font-size:1.05rem}
+  .hello a{font-style:normal;font-family:var(--sans);font-size:.85rem;font-weight:600;margin-left:4px;white-space:nowrap}
+  .initials{flex:none;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-style:normal;font-weight:600;font-size:1rem;color:var(--bg);background:var(--fg)}
+  .ask-list{list-style:none;padding:0;margin:0;columns:2 360px;column-gap:48px}
+  .ask-list li{break-inside:avoid;padding:12px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:16px;align-items:baseline}
+  .ask-list a{font-family:var(--serif);font-size:1.15rem;line-height:1.3;text-decoration:none}
+  .ask-list a:hover{color:var(--accent);text-decoration:underline}
+  .ask-list span{flex:none;font-size:.78rem;color:var(--muted)}
 
   .fan{position:relative;aspect-ratio:1.15;max-width:520px;width:100%;justify-self:center}
   .fan img{position:absolute;width:56%;height:auto;aspect-ratio:1;box-shadow:0 20px 40px -18px rgba(0,0,0,.55);background:#ddd}

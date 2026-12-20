@@ -204,6 +204,21 @@ export const fallen: Guide = {
       a: 'No. The single LPs from 2013 to 2019 use the original 2003 master. Only the 2023 2-LP has the new remaster.',
       sources: ['discogs-2017', 'discogs-2023'],
     },
+    {
+      q: "Is the Fallen 20th anniversary vinyl worth it?",
+      a: "Yes, if you want the best-sounding Fallen. It is the only vinyl with a new master, by Ted Jensen, who mastered the original album. All About The Rock gave it 9 out of 10, and at about $33 it adds a second record of ten bonus tracks.",
+      sources: ['asw-2023', 'aatr-2024', 'craft-2023'],
+    },
+    {
+      q: "How much is the 2013 purple Fallen vinyl worth?",
+      a: "Around $90 used, going by the Discogs median. It was limited to 1,500 copies and sold for $15.99 when it was announced in 2013.",
+      sources: ['discogs-2013', 'spin-2013'],
+    },
+    {
+      q: "How do I tell which Fallen pressing I have?",
+      a: "Look in the runout. The 2013, 2017 and 2019 records carry the GZ job number 107228E, which means the original master. The 2023 remaster reads CR00703 and STERLING 268961E1. The catalog number and vinyl colour narrow it down from there.",
+      sources: ['discogs-2017', 'discogs-2019-silver', 'discogs-2023'],
+    },
   ],
   sources: [
     { id: 'discogs-2023', title: 'Fallen 20th anniversary 2-LP (credits, plant and runouts)', publisher: 'Discogs', url: 'https://www.discogs.com/release/28946137-Evanescence-Fallen', kind: 'data' },

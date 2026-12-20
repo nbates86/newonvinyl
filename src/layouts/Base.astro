@@ -2,8 +2,8 @@
 import { SITE_NAME, SITE_URL } from '../lib/site';
 import { latestFirst } from '../guides';
 import { isAffiliate } from '../lib/buy';
-interface Props { title: string; description: string; jsonld?: object[]; noindex?: boolean; crumbs?: { name: string; href: string }[] }
-const { title, description, jsonld = [], noindex = false, crumbs = [] } = Astro.props;
+interface Props { title: string; description: string; jsonld?: object[]; noindex?: boolean; crumbs?: { name: string; href: string }[]; image?: string; type?: 'website' | 'article'; author?: string; modified?: string }
+const { title, description, jsonld = [], noindex = false, crumbs = [], image, type = 'website', author, modified } = Astro.props;
 const canonical = SITE_URL + Astro.url.pathname;
 const fullTitle = title === SITE_NAME ? title : `${title} | ${SITE_NAME}`;
 const crumbLd = crumbs.length ? [{
@@ -29,8 +29,12 @@ const year = new Date().getUTCFullYear();
   <meta property="og:title" content={fullTitle} />
   <meta property="og:description" content={description} />
   <meta property="og:url" content={canonical} />
-  <meta property="og:type" content="website" />
-  <meta name="twitter:card" content="summary" />
+  <meta property="og:type" content={type} />
+  {image && <meta property="og:image" content={image} />}
+  {image && <meta property="og:image:alt" content={title} />}
+  {author && <meta name="author" content={author} />}
+  {modified && <meta property="article:modified_time" content={modified} />}
+  <meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="alternate" type="application/rss+xml" title="New On Vinyl pressing guides" href="/rss.xml" />
   <link rel="sitemap" href="/sitemap-index.xml" />

@@ -15,6 +15,7 @@ export function GET() {
     '',
     '## Optional',
     `- [All guides](${SITE_URL}/best-pressing/)`,
+    `- [Full text of every guide](${SITE_URL}/llms-full.txt)`,
     `- [RSS feed](${SITE_URL}/rss.xml)`,
   ];
   return new Response(lines.join('\n') + '\n', { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });

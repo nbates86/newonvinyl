@@ -321,6 +321,16 @@ export const darkSide: Guide = {
       a: 'UK pressings were cut from the first-generation master tape. Most other countries received copy tapes.',
       sources: ['aw-2022'],
     },
+    {
+      q: "How much is a UK first pressing of Dark Side of the Moon worth?",
+      a: "A lot. Recent sales include $4,333 in 2025 and $11,842 for a near-mint copy in 2026. Early UK repressings with A-3 to A-5 in the runout cost a fraction of that and are the sensible buy.",
+      sources: ['vinylai', 'maple', 'aw-2022'],
+    },
+    {
+      q: "What are the matrix numbers on a Dark Side of the Moon first pressing?",
+      a: "A UK first pressing reads SHVL 804 A-2 on side one and SHVL 804 B-2 on side two. Higher numbers, such as A-3 or A-5, mean a later repressing.",
+      sources: ['vinylai', 'maple'],
+    },
   ],
   sources: [
     { id: 'vr-2016', title: 'The Dark Side of the Moon (2016 reissue), compared with the UK original and 2003 LP', publisher: 'VinylReviews (Joe Taylor)', url: 'https://vinylreviews.com/?p=466', kind: 'expert' },
