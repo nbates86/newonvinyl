@@ -1,7 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { guides } from '../../guides';
-import type { Guide, Pressing, Pick, Confidence } from '../../guides/types';
+import type { Guide, Pressing, Confidence } from '../../guides/types';
 import { buyUrl, SHOP_NAMES, isAffiliate, type BuyLink } from '../../lib/buy';
 import { SITE_URL, SITE_NAME } from '../../lib/site';
 import { faqLd } from '../../lib/ld';
@@ -19,7 +19,7 @@ const cites = (ids: string[] = []) => ids.filter((id) => num.has(id)).map((id) =
 const byId = new Map(g.pressings.map((p) => [p.id, p]));
 const fmtDate = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
 const confText: Record<Confidence, string> = { high: 'High confidence', medium: 'Medium confidence', low: 'Low confidence' };
-const pickLabel: Record<Pick['kind'], string> = { best: 'Best overall', value: 'Best on a budget', original: 'Best original to hunt', avoid: 'Skip' };
+
 const rel = (b: BuyLink) => (isAffiliate(b.shop) ? 'sponsored nofollow noopener' : 'nofollow noopener');
 const shopText = (b: BuyLink) => (b.shop === 'ebay' || b.shop === 'discogs' ? `Find on ${SHOP_NAMES[b.shop]}` : SHOP_NAMES[b.shop]);
 const hasAffiliate = g.pressings.some((p) => p.buy.some((b) => isAffiliate(b.shop)));
@@ -85,7 +85,7 @@ const jsonld = [
           <p class="lead">{g.answer}</p>
 
           <div class="top-pick">
-            <p class="tp-label"><span class="no">01</span>{pickLabel[lead.kind]}</p>
+            <p class="tp-label"><span class="no">01</span>{lead.title}</p>
             <h3>{lead.oneLine}</h3>
             <dl class="spec">
               <div><dt>Mastered by</dt><dd>{leadP.mastering}</dd></div>
@@ -96,10 +96,10 @@ const jsonld = [
               <div><dt>Price</dt><dd>{leadP.price}</dd></div>
             </dl>
             <p class="why">{lead.why.join(' ')} <Cites list={cites(lead.sources)} /></p>
-            <p class="conf">{confText[lead.confidence]}: {lead.sources.length} sources agree.</p>
+            <p class="conf">{confText[lead.confidence]}, based on {lead.sources.length} sources.</p>
             {leadP.buy.length > 0 && (
               <p class="shops">
-                <a class="btn" href={buyUrl(leadP.buy[0])} rel={rel(leadP.buy[0])} target="_blank">Buy at {SHOP_NAMES[leadP.buy[0].shop]}</a>
+                <a class="btn" href={buyUrl(leadP.buy[0])} rel={rel(leadP.buy[0])} target="_blank">{leadP.buy[0].shop === 'ebay' || leadP.buy[0].shop === 'discogs' ? `Find it on ${SHOP_NAMES[leadP.buy[0].shop]}` : `Buy at ${SHOP_NAMES[leadP.buy[0].shop]}`}</a>
                 {leadP.buy.slice(1).map((b) => <a class="tlink" href={buyUrl(b)} rel={rel(b)} target="_blank">{shopText(b)}</a>)}
               </p>
             )}
@@ -110,7 +110,7 @@ const jsonld = [
               const p = byId.get(pk.pressing)!;
               return (
                 <div class={`also-item ${pk.kind === 'avoid' ? 'is-skip' : ''}`}>
-                  <p class="tp-label"><span class="no">{String(i + 2).padStart(2, '0')}</span>{pickLabel[pk.kind]}</p>
+                  <p class="tp-label"><span class="no">{String(i + 2).padStart(2, '0')}</span>{pk.title}</p>
                   <h3><a href={`#p-${p.id}`}>{pk.oneLine}</a></h3>
                   <p class="price">{p.price}</p>
                   <p>{pk.why.join(' ')} <Cites list={cites(pk.sources)} /></p>
@@ -221,7 +221,7 @@ const jsonld = [
           <ol class="glance">
             {g.picks.map((pk) => {
               const p = byId.get(pk.pressing)!;
-              return <li class={pk.kind === 'avoid' ? 'is-skip' : ''}><span>{pickLabel[pk.kind]}</span><a href={pk.kind === 'best' ? '#verdict' : `#p-${p.id}`}>{p.name}</a><em>{p.price}</em></li>;
+              return <li class={pk.kind === 'avoid' ? 'is-skip' : ''}><span>{pk.title}</span><a href={pk.kind === 'best' ? '#verdict' : `#p-${p.id}`}>{p.name}</a><em>{p.price}</em></li>;
             })}
           </ol>
           <p class="rail-h">In this guide</p>

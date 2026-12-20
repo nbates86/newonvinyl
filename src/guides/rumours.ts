@@ -78,7 +78,7 @@ export const rumours: Guide = {
     },
     {
       kind: 'avoid',
-      title: 'Avoid',
+      title: 'Skip',
       pressing: 'eu-45',
       oneLine: 'The European 45 RPM look-alike marked "Made in the E.U."',
       why: [
