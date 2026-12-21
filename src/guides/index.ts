@@ -36,12 +36,17 @@ import { bornToRun } from './bruce-springsteen-born-to-run';
 import { toPimpAButterfly } from './kendrick-lamar-to-pimp-a-butterfly';
 import { bridgeOverTroubledWater } from './simon-and-garfunkel-bridge-over-troubled-water';
 import { stickyFingers } from './the-rolling-stones-sticky-fingers';
+import { aLoveSupreme } from './john-coltrane-a-love-supreme';
+import { ziggyStardust } from './david-bowie-ziggy-stardust';
+import { inRainbows } from './radiohead-in-rainbows';
+import { whenWeAllFallAsleep } from './billie-eilish-when-we-all-fall-asleep';
+import { bornToDie } from './lana-del-rey-born-to-die';
 import { revolver } from './the-beatles-revolver';
 import { theWall } from './pink-floyd-the-wall';
 import { ledZeppelinII } from './led-zeppelin-ii';
 import { brothersInArms } from './dire-straits-brothers-in-arms';
 import { bloodOnTheTracks } from './bob-dylan-blood-on-the-tracks';
-export const guides: Guide[] = [rumours, darkSide, fallen, thriller, whiteAlbum, taylorSwift1989, taylorSwiftSpeakNow, taylorSwiftFolklore, taylorSwiftReputation, taylorSwiftMidnights, blonde, callMeIfYouGetLost, kindOfBlue, abbeyRoad, ledZeppelinIV, hotelCalifornia, nevermind, okComputer, purpleRain, backInBlack, whatsGoingOn, songsInTheKeyOfLife, joniBlue, tapestry, petSounds, wishYouWereHere, aja, backToBlack, sgtPepper, randomAccessMemories, fleetwoodMac1975, bornToRun, toPimpAButterfly, bridgeOverTroubledWater, stickyFingers, revolver, theWall, ledZeppelinII, brothersInArms, bloodOnTheTracks];
+export const guides: Guide[] = [rumours, darkSide, fallen, thriller, whiteAlbum, taylorSwift1989, taylorSwiftSpeakNow, taylorSwiftFolklore, taylorSwiftReputation, taylorSwiftMidnights, blonde, callMeIfYouGetLost, kindOfBlue, abbeyRoad, ledZeppelinIV, hotelCalifornia, nevermind, okComputer, purpleRain, backInBlack, whatsGoingOn, songsInTheKeyOfLife, joniBlue, tapestry, petSounds, wishYouWereHere, aja, backToBlack, sgtPepper, randomAccessMemories, fleetwoodMac1975, bornToRun, toPimpAButterfly, bridgeOverTroubledWater, stickyFingers, aLoveSupreme, ziggyStardust, inRainbows, whenWeAllFallAsleep, bornToDie, revolver, theWall, ledZeppelinII, brothersInArms, bloodOnTheTracks];
 // Every guide uses the shared author byline, bio and photo, so they change in one place.
 for (const g of guides) g.author = AUTHOR;
 export const guideBySlug = (slug: string) => guides.find((g) => g.slug === slug);
