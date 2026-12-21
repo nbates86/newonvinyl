@@ -26,7 +26,12 @@ import { songsInTheKeyOfLife } from './stevie-wonder-songs-in-the-key-of-life';
 import { joniBlue } from './joni-mitchell-blue';
 import { tapestry } from './carole-king-tapestry';
 import { petSounds } from './the-beach-boys-pet-sounds';
-export const guides: Guide[] = [rumours, darkSide, fallen, thriller, whiteAlbum, taylorSwift1989, taylorSwiftSpeakNow, taylorSwiftFolklore, taylorSwiftReputation, taylorSwiftMidnights, blonde, callMeIfYouGetLost, kindOfBlue, abbeyRoad, ledZeppelinIV, hotelCalifornia, nevermind, okComputer, purpleRain, backInBlack, whatsGoingOn, songsInTheKeyOfLife, joniBlue, tapestry, petSounds];
+import { wishYouWereHere } from './pink-floyd-wish-you-were-here';
+import { aja } from './steely-dan-aja';
+import { backToBlack } from './amy-winehouse-back-to-black';
+import { sgtPepper } from './the-beatles-sgt-peppers';
+import { randomAccessMemories } from './daft-punk-random-access-memories';
+export const guides: Guide[] = [rumours, darkSide, fallen, thriller, whiteAlbum, taylorSwift1989, taylorSwiftSpeakNow, taylorSwiftFolklore, taylorSwiftReputation, taylorSwiftMidnights, blonde, callMeIfYouGetLost, kindOfBlue, abbeyRoad, ledZeppelinIV, hotelCalifornia, nevermind, okComputer, purpleRain, backInBlack, whatsGoingOn, songsInTheKeyOfLife, joniBlue, tapestry, petSounds, wishYouWereHere, aja, backToBlack, sgtPepper, randomAccessMemories];
 // Every guide uses the shared author byline, bio and photo, so they change in one place.
 for (const g of guides) g.author = AUTHOR;
 export const guideBySlug = (slug: string) => guides.find((g) => g.slug === slug);
