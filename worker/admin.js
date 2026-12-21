@@ -118,6 +118,7 @@ export async function dashboard(db, url) {
   <section class="card wide"><h2>Which buy links get clicked</h2>
     ${pressings.results.length ? table(['Guide', 'Pressing', 'Shop', 'Where on the page', 'Clicks'], pressings.results.map((r) => [esc(guideName(r.path)), esc(r.pressing || '–'), esc(SHOP_NAMES[r.shop] || r.shop || '–'), esc(SPOT_NAMES[r.spot] || r.spot || '–'), n(r.v)]), [4], true) : empty('No shop clicks in this range yet.')}
   </section>
+  <p class="fine"><strong>Your own visits aren't counted</strong> on any browser where you've signed in here (for 400 days after your last visit to this page). To leave out your phone too, sign in on it once.</p>
   <p class="fine">Counted by the site itself: no cookies, no IP addresses stored, bots and crawlers left out. Ad blockers can hide some visits, and Cloudflare's own dashboard will show higher numbers because it also counts bots.</p>
 </main>
 <div class="tip" role="status" hidden></div>
