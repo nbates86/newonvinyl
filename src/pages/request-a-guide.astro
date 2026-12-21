@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro';
+import FormEnd from '../components/FormEnd.astro';
+---
+<Base title="Request a Pressing Guide" description="Want to know which vinyl pressing of an album to buy? Tell us the album and we'll consider it for our next pressing guide."
+  crumbs={[{ name: 'Request a guide', href: '/request-a-guide/' }]}>
+  <div class="doc">
+    <h1>Request a pressing guide</h1>
+    <p class="deck">Which album should we research next? Check <a href="/best-pressing/">the guides we've finished</a>, and if yours isn't there, ask for it here.</p>
+    <form class="form" method="post" action="/api/message" data-form>
+      <input type="hidden" name="kind" value="request" />
+      <label class="f"><span>Album</span><input type="text" name="album" maxlength="150" required autocomplete="off" /></label>
+      <label class="f"><span>Artist</span><input type="text" name="artist" maxlength="150" required autocomplete="off" /></label>
+      <label class="f"><span>What would you like to know? <em>optional</em></span>
+        <textarea name="note" rows="4" maxlength="2000"></textarea>
+        <small>For example, two copies you're choosing between, or your budget.</small>
+      </label>
+      <FormEnd button="Send request" />
+    </form>
+    <p class="f-other">Found something wrong in a guide? <a href="/report-a-mistake/">Report a mistake</a>.</p>
+  </div>
+  <script is:inline src="/forms.js" defer></script>
+</Base>

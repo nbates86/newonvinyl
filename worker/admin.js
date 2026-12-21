@@ -1,5 +1,6 @@
 // The /admin/ pages: a login form and one dashboard, rendered on the server from D1.
 import { dayOf } from './time.js';
+import { inboxHtml } from './messages.js';
 
 const RANGES = [[1, 'Today'], [7, '7 days'], [30, '30 days'], [90, '90 days'], [365, '12 months']];
 
@@ -37,7 +38,14 @@ function daysBack(count) {
   return out;
 }
 
-export async function dashboard(db, url, me = false) {
+export async function inboxPage(db, mailOn) {
+  return page('Inbox', `
+<header class="bar"><div class="wrap"><p class="brand"><span class="disc"></span>New On Vinyl inbox</p>
+<nav aria-label="Admin"><a href="/admin/">Stats</a><a href="/admin/inbox/" aria-current="page">Inbox</a></nav><a class="out" href="/admin/logout/">Sign out</a></div></header>
+<main class="wrap">${await inboxHtml(db, mailOn)}</main>`);
+}
+
+export async function dashboard(db, url, me = false, unread = 0) {
   const d = RANGES.some(([k]) => String(k) === url.searchParams.get('d')) ? Number(url.searchParams.get('d')) : 30;
   const days = daysBack(d * 2);
   const prevFrom = days[0];
@@ -90,7 +98,7 @@ export async function dashboard(db, url, me = false) {
 
   const body = `
 <header class="bar"><div class="wrap"><p class="brand"><span class="disc"></span>New On Vinyl stats</p>
-<nav aria-label="Date range">${nav}</nav><a class="out" href="/admin/logout/">Sign out</a></div></header>
+<nav aria-label="Date range">${nav}</nav><a class="out" href="/admin/inbox/">Inbox${unread ? ` (${n(unread)} new)` : ''}</a><a class="out" href="/admin/logout/">Sign out</a></div></header>
 <main class="wrap">
   <form class="device${me ? ' off' : ''}" id="device" method="post" action="/admin/device/">
     <p>${me ? '<strong>This device is not counted.</strong> Your visits and clicks from this browser are left out of the stats.' : '<strong>This device is counted.</strong> Your own visits from this browser show up in the stats.'}</p>
@@ -240,6 +248,15 @@ th{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(--mu
 .login input{font:inherit;padding:10px 12px;border:1px solid var(--fg);border-radius:2px;background:#fff}
 .login button{font:inherit;font-weight:600;padding:10px;border:0;border-radius:2px;background:var(--fg);color:var(--bg);cursor:pointer}
 .msg{background:var(--paper);padding:10px 12px;margin-top:20px}
+.inbox{list-style:none;margin:20px 0 60px;padding:0;max-width:760px}
+.inbox li{border-top:1px solid var(--fg);padding:14px 0 22px;scroll-margin-top:80px}
+.inbox li:target{background:var(--paper)}
+.inbox p{margin:0 0 8px}.m-top{display:flex;gap:12px;flex-wrap:wrap;align-items:baseline}.m-top time{color:var(--muted);font-size:.85rem;margin-left:auto}
+.st{font-size:.78rem;font-weight:700;color:var(--muted)}.new .st{color:var(--accent)}.approved .st{color:var(--moss)}
+.inbox dl{margin:0 0 12px}.inbox dt{font-size:.8rem;color:var(--muted)}.inbox dd{margin:0 0 8px;white-space:pre-wrap;overflow-wrap:anywhere}
+.inbox form{display:flex;gap:8px;flex-wrap:wrap}
+.inbox button{font:inherit;font-weight:600;padding:8px 14px;border:1px solid var(--fg);border-radius:2px;background:transparent;color:var(--fg);cursor:pointer}
+.inbox button.main{background:var(--fg);color:var(--bg)}.inbox button.quiet{border-color:transparent;color:var(--accent)}
 @media (max-width:760px){.tiles{grid-template-columns:repeat(2,1fr)}.tv{font-size:1.7rem}.bar nav{margin-left:0;order:3;width:100%}}
 `;
 

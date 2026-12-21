@@ -5,6 +5,7 @@ import type { Guide, Pressing, Confidence } from '../../guides/types';
 import { buyUrl, SHOP_NAMES, isAffiliate, type BuyLink } from '../../lib/buy';
 import { SITE_URL, SITE_NAME } from '../../lib/site';
 import { faqLd, ORG_ID, PERSON_ID, WEBSITE_ID } from '../../lib/ld';
+import ReportForm from '../../components/ReportForm.astro';
 import Cites from '../../components/Cites.astro';
 import { guideTitle, guideDescription, guideKeywords, faqId, spoken } from '../../guides/seo';
 
@@ -210,6 +211,12 @@ const jsonld = [
           </dl>
         </section>
 
+        <section id="reports" aria-labelledby="rep-h">
+          <p class="sec">Collector reports</p>
+          <h2 id="rep-h" class="q">Own a copy of {g.album}? Tell us how it sounds</h2>
+          <ReportForm g={g} />
+        </section>
+
         <section id="author" class="author" aria-label="About the author">
           <div class="a-head">
             {g.author.photo && <img src={g.author.photo} alt={g.author.photoAlt ?? g.author.name} width="64" height="64" loading="lazy" />}
@@ -224,7 +231,7 @@ const jsonld = [
           <ol class="sources">
             {g.sources.map((s) => <li id={`src-${s.id}`}><a href={s.url}>{s.title}</a>. {s.publisher}{s.date && <>, {s.date}</>}. <span class="kind">{s.kind}</span></li>)}
           </ol>
-          <p class="fine">{g.changelog.map((c) => <><time datetime={c.date}>{fmtDate(c.date)}</time>: {c.text} </>)}Spotted a mistake, or know a pressing we missed? Tell us and we'll check it.</p>
+          <p class="fine">{g.changelog.map((c) => <><time datetime={c.date}>{fmtDate(c.date)}</time>: {c.text} </>)}Spotted a mistake, or know a pressing we missed? <a href={`/report-a-mistake/?guide=${g.slug}`}>Tell us and we'll check it</a>.</p>
         </section>
       </div>
 
@@ -244,6 +251,7 @@ const jsonld = [
             <li><a href="#compare">Side by side</a></li>
             <li><a href="#identify">Field guide</a></li>
             <li><a href="#faq">Questions</a></li>
+            <li><a href="#reports">Collector reports</a></li>
             <li><a href="#sources">Sources</a></li>
           </ul>
         </div>

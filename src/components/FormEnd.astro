@@ -1,0 +1,12 @@
+---
+/** The last part of every reader form: optional email, the spam trap, the button and the result line. */
+interface Props { button: string; emailNote?: string }
+const { button, emailNote = "Only if you'd like a reply. We never publish it." } = Astro.props;
+---
+<label class="f"><span>Your email <em>optional</em></span>
+  <input type="email" name="email" maxlength="200" autocomplete="email" />
+  <small>{emailNote}</small>
+</label>
+<div class="f-trap" aria-hidden="true"><label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off" /></label></div>
+<p class="f-end"><button class="btn" type="submit">{button}</button></p>
+<p class="f-status" role="status"></p>

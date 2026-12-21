@@ -21,6 +21,14 @@ Weekly new vinyl releases (from September 2026), built with Astro as a fully sta
 | Cloudflare build variable | `NODE_VERSION` | `22` |
 | Cloudflare Worker secret | `ADMIN_PASSWORD` | Password for the stats dashboard at `/admin/` |
 | Cloudflare Worker secret | `STATS_SALT` | Optional: any long random text, used to scramble visitor codes (defaults to the admin password) |
+| Cloudflare Worker secret | `CONTACT_EMAIL` | Address that readers' messages are emailed to (see below) |
+| Cloudflare Worker variable | `CONTACT_FROM` | Optional sender address; defaults to `forms@newonvinyl.com` |
+
+## Messages from readers
+
+`/request-a-guide/`, `/report-a-mistake/` and the Collector reports box on each guide post to `/api/message` (`worker/messages.js`).
+Each message is saved in the D1 database, listed at `/admin/inbox/`, and emailed to `CONTACT_EMAIL`. Collector reports appear on a guide only after "Approve and show" in the inbox.
+The email needs Email Routing switched on for newonvinyl.com in Cloudflare and the `CONTACT_EMAIL` address verified there under Destination Addresses. Until then, messages are still saved in the inbox.
 
 ## Visitor stats
 

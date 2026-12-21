@@ -1,0 +1,50 @@
+---
+import type { Guide } from '../guides/types';
+import FormEnd from './FormEnd.astro';
+interface Props { g: Guide }
+const { g } = Astro.props;
+---
+<p class="r-intro">Reports from readers' own copies help us check our picks. We read each one before it appears here.</p>
+{/* Approved reports are written in here by worker/messages.js. */}
+<div data-reports></div>
+<details class="r-box">
+  <summary class="btn">Add your report</summary>
+  <form class="form" method="post" action="/api/message" data-form>
+    <input type="hidden" name="kind" value="report" />
+    <input type="hidden" name="guide" value={g.slug} />
+    <label class="f"><span>Which pressing do you own?</span>
+      <select name="pressing" required>
+        <option value="">Choose one</option>
+        {g.pressings.map((p) => <option>{`${p.name} (${p.year}, ${p.catno})`}</option>)}
+        <option>Another pressing</option>
+        <option>Not sure</option>
+      </select>
+    </label>
+    <label class="f"><span>Runout <em>optional</em></span>
+      <input type="text" name="runout" maxlength="300" autocomplete="off" spellcheck="false" />
+      <small>The letters and numbers etched or stamped in the blank ring near the label, for each side.</small>
+    </label>
+    <label class="f"><span>How does it sound?</span>
+      <textarea name="sound" rows="5" maxlength="2000" required></textarea>
+      <small>Surface noise, warps, bass, vocals, or how it compares with another copy you've heard.</small>
+    </label>
+    <label class="f"><span>Name to show with your report <em>optional</em></span>
+      <input type="text" name="name" maxlength="60" autocomplete="nickname" />
+    </label>
+    <FormEnd button="Send report" emailNote="Only if you're happy for us to ask about your copy. We never publish it." />
+  </form>
+</details>
+<script is:inline src="/forms.js" defer></script>
+<style>
+  .r-intro{max-width:66ch;margin:0 0 20px}
+  .r-box summary{list-style:none;cursor:pointer}
+  .r-box summary::-webkit-details-marker{display:none}
+  .r-box[open] summary{margin-bottom:24px}
+  :global(.reports){list-style:none;padding:0;margin:0 0 28px}
+  :global(.reports li){padding:16px 0;border-top:1px solid var(--line);max-width:66ch;overflow-wrap:anywhere}
+  :global(.reports h3){font-family:var(--serif);font-size:1.2rem;font-weight:600;line-height:1.25;margin:0 0 6px}
+  :global(.reports p){margin:0 0 8px}
+  :global(.reports .r-run){font-family:var(--mono);font-size:.85rem}
+  :global(.reports .r-run span){font-family:var(--sans);color:var(--muted)}
+  :global(.reports .r-by){font-size:.85rem;color:var(--muted);margin:0}
+</style>
