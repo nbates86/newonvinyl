@@ -4,12 +4,13 @@ import { latestFirst } from '../guides';
 import { isAffiliate } from '../lib/buy';
 import { siteGraphLd, DEFAULT_IMAGE } from '../lib/ld';
 import { GOOGLE_SITE_VERIFICATION, BING_SITE_VERIFICATION } from '../lib/site';
-interface Props { title: string; description: string; jsonld?: object[]; noindex?: boolean; crumbs?: { name: string; href: string }[]; image?: string; type?: 'website' | 'article'; author?: string; modified?: string }
-const { title, description, jsonld = [], noindex = false, crumbs = [], image: pageImage, type = 'website', author, modified } = Astro.props;
+interface Props { title: string; description: string; jsonld?: object[]; noindex?: boolean; crumbs?: { name: string; href: string }[]; image?: string; type?: 'website' | 'article'; author?: string; modified?: string; bareTitle?: boolean }
+const { title, description, jsonld = [], noindex = false, crumbs = [], image: pageImage, type = 'website', author, modified, bareTitle = false } = Astro.props;
 // Pages without their own picture share the site card, so links look right in search, chat apps and social posts.
 const image = pageImage || DEFAULT_IMAGE;
 const canonical = SITE_URL + Astro.url.pathname;
-const fullTitle = title === SITE_NAME ? title : `${title} | ${SITE_NAME}`;
+// Guides and the homepage carry their own full title; other pages add the site name.
+const fullTitle = bareTitle || title === SITE_NAME ? title : `${title} | ${SITE_NAME}`;
 const crumbLd = crumbs.length ? [{
   '@context': 'https://schema.org', '@type': 'BreadcrumbList',
   itemListElement: [{ name: 'Home', href: '/' }, ...crumbs].map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: SITE_URL + c.href })),

@@ -24,7 +24,7 @@ const SHOW = 10;
 const totalPressings = guides.reduce((n, g) => n + g.pressings.length, 0);
 const totalSources = guides.reduce((n, g) => n + g.sources.length, 0);
 
-const description = 'Find the best vinyl pressing of classic albums. Each guide compares the original, the reissues and the audiophile editions, and tells you which copy to buy, with every claim sourced.';
+const description = 'Which pressing of a classic album should you buy on vinyl? We compare originals, reissues and audiophile editions and pick one, with sources.';
 const jsonld = [
   {
     '@context': 'https://schema.org', '@type': 'ItemList', name: 'Best pressing guides',
@@ -32,7 +32,7 @@ const jsonld = [
   },
 ];
 ---
-<Base title={SITE_NAME} description={description} jsonld={jsonld}>
+<Base title={`${SITE_NAME}: Find the Best Vinyl Pressing of Classic Albums`} bareTitle description={description} jsonld={jsonld}>
   <div class="home">
     <header class="mast">
       <div class="mast-text">

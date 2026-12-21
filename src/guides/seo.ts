@@ -8,7 +8,11 @@ export const faqId = (q: string) => 'q-' + slugify(q).slice(0, 60).replace(/-$/,
 /** First sentence of the short answer: used as the meta description lead and in lists. */
 export const firstSentence = (s: string) => (s.match(/^.*?[.!?](\s|$)/)?.[0] || s).trim();
 
-export const guideTitle = (g: Guide) => `Best Pressing of ${g.album} on Vinyl: Original vs Reissues Compared`;
+/** Longest title that fits in a Google result (about 65 characters), shown without the site name. */
+export const guideTitle = (g: Guide) => {
+  const base = `Best Pressing of ${g.album} on Vinyl`;
+  return [`${base}: Original vs Reissues Compared`, `${base}: Original vs Reissues`, base].find((t) => t.length <= 65) || base;
+};
 
 export const guideDescription = (g: Guide) =>
   `Which ${g.artist} ${spoken(g.album)} vinyl should you buy? ${g.pressings.length} pressings compared, original vs reissues, with prices, runout codes and one clear pick.`;
