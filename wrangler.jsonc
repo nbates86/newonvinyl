@@ -1,12 +1,22 @@
 {
-  // Static site served from Cloudflare Workers static assets.
+  // Static Astro site served from Cloudflare Workers static assets, plus a small Worker
+  // (worker/index.js) that records visitor stats and serves the /admin/ dashboard.
   "name": "newonvinyl",
+  "main": "worker/index.js",
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
     "not_found_handling": "404-page",
-    "html_handling": "force-trailing-slash"
+    "html_handling": "force-trailing-slash",
+    // Only these paths reach the Worker; every other page is served straight from the static files.
+    "run_worker_first": ["/api/*", "/admin", "/admin/*"]
   },
+  // Visitor stats. Wrangler creates this database on the first deploy (no id needed here).
+  // The Worker creates its table itself on first use.
+  "d1_databases": [
+    { "binding": "DB", "database_name": "newonvinyl-stats" }
+  ],
   // Lets Cloudflare build a preview link for each pull request (`wrangler preview`).
   "previews": {}
 }

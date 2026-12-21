@@ -19,6 +19,17 @@ Weekly new vinyl releases (from September 2026), built with Astro as a fully sta
 | GitHub Actions secret | `DISCOGS_TOKEN` | Discogs personal access token |
 | Cloudflare build variable | `AMAZON_TAG` | Amazon Associates tag (optional; turns on affiliate links and disclosures) |
 | Cloudflare build variable | `NODE_VERSION` | `22` |
+| Cloudflare Worker secret | `ADMIN_PASSWORD` | Password for the stats dashboard at `/admin/` |
+| Cloudflare Worker secret | `STATS_SALT` | Optional: any long random text, used to scramble visitor codes (defaults to the admin password) |
+
+## Visitor stats
+
+The site counts its own traffic, with no cookies and no third-party scripts:
+
+- `public/stats.js` sends one anonymous beacon per page view to `/api/hit`, and one per click on an outside link (shop links carry `data-shop`, `data-pressing` and `data-spot`) to `/api/click`. It respects Do Not Track and Global Privacy Control.
+- `worker/index.js` stores them in the D1 database `newonvinyl-stats` (binding `DB`, created by Wrangler on first deploy; the table is created on first use). No IP addresses are stored: visitors are a daily-salted hash, so different days can't be linked. Bots are skipped. Rows older than two years are pruned.
+- `/admin/` is a password-protected dashboard (visitors, views, shop clicks, click rate, pages, referrers, campaigns, countries, devices, which buy links get clicked). Range: today, 7, 30, 90 days, 12 months.
+- Local test: `npm run build && npx wrangler dev --var ADMIN_PASSWORD:test`, then open `http://127.0.0.1:8787/` (the script skips `localhost`).
 
 ## Data rules
 
