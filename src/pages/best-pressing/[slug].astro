@@ -22,6 +22,8 @@ const fmtDate = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('en
 const confText: Record<Confidence, string> = { high: 'High confidence', medium: 'Medium confidence', low: 'Low confidence' };
 
 const rel = (b: BuyLink) => (isAffiliate(b.shop) ? 'sponsored nofollow noopener' : 'nofollow noopener');
+// Labels a buy link for the site's own click stats (worker/index.js): which shop, which pressing, which spot on the page.
+const trk = (p: Pressing, b: BuyLink, spot: string) => ({ 'data-shop': b.shop, 'data-pressing': p.id, 'data-spot': spot });
 const shopText = (b: BuyLink) => (b.shop === 'ebay' || b.shop === 'discogs' ? `Find on ${SHOP_NAMES[b.shop]}` : SHOP_NAMES[b.shop]);
 const hasAffiliate = g.pressings.some((p) => p.buy.some((b) => isAffiliate(b.shop)));
 
@@ -103,8 +105,8 @@ const jsonld = [
             <p class="conf">{confText[lead.confidence]}, based on {lead.sources.length} sources.</p>
             {leadP.buy.length > 0 && (
               <p class="shops">
-                <a class="btn" href={buyUrl(leadP.buy[0])} rel={rel(leadP.buy[0])} target="_blank">{leadP.buy[0].shop === 'ebay' || leadP.buy[0].shop === 'discogs' ? `Find it on ${SHOP_NAMES[leadP.buy[0].shop]}` : `Buy at ${SHOP_NAMES[leadP.buy[0].shop]}`}</a>
-                {leadP.buy.slice(1).map((b) => <a class="tlink" href={buyUrl(b)} rel={rel(b)} target="_blank">{shopText(b)}</a>)}
+                <a class="btn" href={buyUrl(leadP.buy[0])} rel={rel(leadP.buy[0])} target="_blank" {...trk(leadP, leadP.buy[0], 'top-pick')}>{leadP.buy[0].shop === 'ebay' || leadP.buy[0].shop === 'discogs' ? `Find it on ${SHOP_NAMES[leadP.buy[0].shop]}` : `Buy at ${SHOP_NAMES[leadP.buy[0].shop]}`}</a>
+                {leadP.buy.slice(1).map((b) => <a class="tlink" href={buyUrl(b)} rel={rel(b)} target="_blank" {...trk(leadP, b, 'top-pick')}>{shopText(b)}</a>)}
               </p>
             )}
           </div>
@@ -119,7 +121,7 @@ const jsonld = [
                   <p class="price">{p.price}</p>
                   <p>{pk.why.join(' ')} <Cites list={cites(pk.sources)} /></p>
                   <p class="conf">{confText[pk.confidence]}</p>
-                  {p.buy.length > 0 && <p class="shops small">{p.buy.slice(0, 2).map((b) => <a class="tlink" href={buyUrl(b)} rel={rel(b)} target="_blank">{shopText(b)}</a>)}</p>}
+                  {p.buy.length > 0 && <p class="shops small">{p.buy.slice(0, 2).map((b) => <a class="tlink" href={buyUrl(b)} rel={rel(b)} target="_blank" {...trk(p, b, 'other-pick')}>{shopText(b)}</a>)}</p>}
                 </div>
               );
             })}
@@ -191,7 +193,7 @@ const jsonld = [
                     <p class="fg-foot">
                       {cites(p.sources).map((c) => <a class="fn" href={`#src-${c.id}`}>{c.n}</a>)}
                       {p.discogs && <a class="tlink" href={p.discogs}>Data provided by Discogs</a>}
-                      {p.buy.map((b) => <a class="tlink" href={buyUrl(b)} rel={rel(b)} target="_blank">{shopText(b)}</a>)}
+                      {p.buy.map((b) => <a class="tlink" href={buyUrl(b)} rel={rel(b)} target="_blank" {...trk(p, b, 'pressing-list')}>{shopText(b)}</a>)}
                     </p>
                   </div>
                 </div>

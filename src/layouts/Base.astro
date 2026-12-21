@@ -49,6 +49,7 @@ const year = new Date().getUTCFullYear();
   <link rel="sitemap" href="/sitemap-index.xml" />
   {ld.map((o) => <script type="application/ld+json" set:html={JSON.stringify(o)} />)}
   <link rel="stylesheet" href="/styles.css" />
+  {!path.startsWith('/404') && <script src="/stats.js" defer></script>}
 </head>
 <body>
   <header class="top">
