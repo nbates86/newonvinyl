@@ -70,3 +70,21 @@ main.wrap{padding-bottom:96px}
 .doc p.kicker{font-family:var(--sans);font-size:.78rem;line-height:1.4;margin:36px 0 0}
 .doc p.kicker+h1{margin-top:12px}
 @media (max-width:640px){.sec{margin:52px 0 20px}.doc h1{margin-top:20px}.doc .deck{font-size:1.2rem;margin-bottom:24px}.doc h2{margin-top:40px}}
+
+/* Reader forms */
+.form{display:grid;gap:20px;max-width:560px}
+.f{display:grid;gap:6px}
+.f>span{font-weight:600}
+.f em{font-style:normal;font-weight:400;color:var(--muted);font-size:.88rem;margin-left:4px}
+.f small{color:var(--muted);font-size:.85rem;line-height:1.45}
+.f input,.f select,.f textarea{font:inherit;color:var(--fg);width:100%;min-width:0;padding:10px 12px;border:1px solid var(--muted);border-radius:2px;background:#fff}
+.f textarea{resize:vertical}
+.f :is(input,select,textarea):focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.f-trap{position:absolute;left:-9999px}
+.form .f-end,.form .f-status{margin:0}
+button.btn{font-family:inherit;border:0;cursor:pointer}
+button.btn:disabled{opacity:.6;cursor:default}
+.f-status:empty{display:none}
+.f-status.is-ok{color:var(--moss);font-weight:600}
+.f-status.is-bad{color:var(--accent);font-weight:600}
+.doc .f-other{margin-top:40px}

@@ -10,7 +10,7 @@ export default defineConfig({
   trailingSlash: 'always',
   build: { format: 'directory' },
   integrations: [sitemap({
-    filter: (page) => !page.includes('/404'),
+    filter: (page) => !page.includes('/404') && !page.includes('/report-a-mistake'),
     entryLimit: 10000,
     // Tell search engines when each guide was last checked.
     serialize(item) {

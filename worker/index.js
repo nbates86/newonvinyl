@@ -6,9 +6,12 @@
 // IP + browser + day + a secret salt, so the same person on two days can't be linked
 // and no IP address is ever stored.
 //
-// Everything that isn't /api/* or /admin* is the static Astro site, served as before.
+// Readers' messages (guide requests, mistakes, collector reports) are handled in messages.js.
+//
+// Everything that isn't /api/*, /admin* or a guide page is the static Astro site, served as before.
 
-import { dashboard, loginPage } from './admin.js';
+import { dashboard, inboxPage, loginPage } from './admin.js';
+import { inboxAction, receive, unreadCount, withReports } from './messages.js';
 import { dayOf } from './time.js';
 
 const SCHEMA = [
@@ -51,6 +54,8 @@ export default {
     const url = new URL(request.url);
     const p = url.pathname;
     if (p === '/api/hit' || p === '/api/click') return collect(request, env, ctx, p === '/api/hit' ? 'view' : 'click');
+    if (p === '/api/message') return receive(request, env, ctx, visitorHash);
+    if (p.startsWith('/best-pressing/')) return withReports(request, env);
     if (p === '/admin' || p.startsWith('/admin/')) return admin(request, env, url);
     return env.ASSETS.fetch(request);
   },
@@ -207,11 +212,19 @@ async function admin(request, env, url) {
     const off = form?.get('count') === 'off';
     return new Response(null, { status: 303, headers: { location: '/admin/#device', 'set-cookie': off ? ME_COOKIE : ME_CLEAR } });
   }
+  if (p === '/admin/inbox' && env.DB) {
+    if (request.method === 'POST') {
+      const form = await request.formData().catch(() => null);
+      await inboxAction(env.DB, form);
+      return new Response(null, { status: 303, headers: { location: '/admin/inbox/' } });
+    }
+    return new Response(await inboxPage(env.DB, Boolean(env.EMAIL && env.CONTACT_EMAIL)), { headers });
+  }
   if (p !== '/admin') return new Response(null, { status: 303, headers: { location: '/admin/' } });
   if (!env.DB) return new Response(loginPage('The stats database is missing: check the DB binding in wrangler.jsonc.', false), { status: 503, headers });
   await ensureSchema(env.DB);
   const me = isMe(request);
-  return new Response(await dashboard(env.DB, url, me), { headers: me ? { ...headers, 'set-cookie': ME_COOKIE } : headers });
+  return new Response(await dashboard(env.DB, url, me, await unreadCount(env.DB)), { headers: me ? { ...headers, 'set-cookie': ME_COOKIE } : headers });
 }
 
 async function sign(env, msg) {

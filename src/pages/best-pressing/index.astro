@@ -16,9 +16,17 @@ const jsonld = [{
     <p class="deck">Each guide compares every major pressing of one album, from the original to the latest reissue, and tells you which to buy new, which to hunt used and which to skip. <a href="/best-pressing/how-we-pick/">How we pick</a>.</p>
   </header>
   <div class="cards">{latestFirst.map((g) => <GuideCard g={g} />)}</div>
+  <aside class="ask">
+    <h2>Looking for an album we haven't covered?</h2>
+    <p>Tell us which one. Requests help decide what we research next.</p>
+    <a class="btn" href="/request-a-guide/">Request a guide</a>
+  </aside>
 </Base>
 <style>
   .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:48px 40px;margin-top:16px;padding-top:28px;border-top:2px solid var(--fg)}
+  .ask{margin-top:72px;padding:28px;background:var(--paper)}
+  .ask h2{font-family:var(--serif);font-weight:600;font-size:1.6rem;line-height:1.2;margin:0 0 8px}
+  .ask p{margin:0 0 18px}
   @media (max-width:860px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
   @media (max-width:520px){.cards{grid-template-columns:minmax(0,1fr)}}
 </style>

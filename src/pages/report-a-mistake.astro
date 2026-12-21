@@ -1,0 +1,30 @@
+---
+import Base from '../layouts/Base.astro';
+import FormEnd from '../components/FormEnd.astro';
+import { guides } from '../guides';
+const sorted = [...guides].sort((a, b) => a.album.localeCompare(b.album));
+---
+<Base title="Report a Mistake" description="Spotted a mistake in a pressing guide, or know a pressing we missed? Tell us and we'll check it." noindex
+  crumbs={[{ name: 'Report a mistake', href: '/report-a-mistake/' }]}>
+  <div class="doc">
+    <h1>Report a mistake</h1>
+    <p class="deck">Spotted something wrong, or know a pressing we missed? Tell us and we'll check it.</p>
+    <form class="form" method="post" action="/api/message" data-form>
+      <input type="hidden" name="kind" value="mistake" />
+      <label class="f"><span>Which guide?</span>
+        <select name="guide">
+          <option value="">Another page, or the whole site</option>
+          {sorted.map((g) => <option value={g.slug}>{g.album} by {g.artist}</option>)}
+        </select>
+      </label>
+      <label class="f"><span>What's wrong or missing?</span><textarea name="message" rows="6" maxlength="4000" required></textarea></label>
+      <label class="f"><span>Where can we check it? <em>optional</em></span>
+        <input type="text" name="source" maxlength="500" autocomplete="off" />
+        <small>A link, or something like "the runout on my own copy".</small>
+      </label>
+      <FormEnd button="Send" />
+    </form>
+    <p class="f-other">Want an album we haven't covered? <a href="/request-a-guide/">Request a guide</a>.</p>
+  </div>
+  <script is:inline src="/forms.js" defer></script>
+</Base>
