@@ -37,7 +37,7 @@ function daysBack(count) {
   return out;
 }
 
-export async function dashboard(db, url) {
+export async function dashboard(db, url, me = false) {
   const d = RANGES.some(([k]) => String(k) === url.searchParams.get('d')) ? Number(url.searchParams.get('d')) : 30;
   const days = daysBack(d * 2);
   const prevFrom = days[0];
@@ -92,6 +92,11 @@ export async function dashboard(db, url) {
 <header class="bar"><div class="wrap"><p class="brand"><span class="disc"></span>New On Vinyl stats</p>
 <nav aria-label="Date range">${nav}</nav><a class="out" href="/admin/logout/">Sign out</a></div></header>
 <main class="wrap">
+  <form class="device${me ? ' off' : ''}" id="device" method="post" action="/admin/device/">
+    <p>${me ? '<strong>This device is not counted.</strong> Your visits and clicks from this browser are left out of the stats.' : '<strong>This device is counted.</strong> Your own visits from this browser show up in the stats.'}</p>
+    <input type="hidden" name="count" value="${me ? 'on' : 'off'}">
+    <button type="submit">${me ? 'Count this device again' : "Don't count this device"}</button>
+  </form>
   <p class="range">${esc(rangeText)} · times in Central time · <span class="live">${n(L.visitors)} ${L.visitors === 1 ? 'visitor' : 'visitors'} in the last 30 minutes</span></p>
   <section class="tiles">
     ${tile('Visitors', T.visitors || 0, P.visitors || 0, n, 'Unique per day, added up')}
@@ -118,7 +123,6 @@ export async function dashboard(db, url) {
   <section class="card wide"><h2>Which buy links get clicked</h2>
     ${pressings.results.length ? table(['Guide', 'Pressing', 'Shop', 'Where on the page', 'Clicks'], pressings.results.map((r) => [esc(guideName(r.path)), esc(r.pressing || '–'), esc(SHOP_NAMES[r.shop] || r.shop || '–'), esc(SPOT_NAMES[r.spot] || r.spot || '–'), n(r.v)]), [4], true) : empty('No shop clicks in this range yet.')}
   </section>
-  <p class="fine"><strong>Your own visits aren't counted</strong> on any browser where you've signed in here (for 400 days after your last visit to this page). To leave out your phone too, sign in on it once.</p>
   <p class="fine">Counted by the site itself: no cookies, no IP addresses stored, bots and crawlers left out. Ad blockers can hide some visits, and Cloudflare's own dashboard will show higher numbers because it also counts bots.</p>
 </main>
 <div class="tip" role="status" hidden></div>
@@ -203,7 +207,10 @@ const CSS = `
 .bar nav a{padding:6px 10px;border-radius:2px;text-decoration:none;color:var(--muted);font-weight:500}
 .bar nav a[aria-current]{background:var(--fg);color:var(--bg)}
 .out{color:var(--muted);font-size:.9rem}
-.range{color:var(--muted);margin:20px 0}.live{color:var(--moss);font-weight:600}
+.range{color:var(--muted);margin:20px 0}
+.device{scroll-margin-top:80px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:20px 0 0;padding:12px 16px;border:1px solid var(--accent);border-radius:2px}
+.device.off{border-color:var(--moss)}.device p{margin:0}
+.device button{font:inherit;font-weight:600;padding:8px 14px;border:0;border-radius:2px;background:var(--fg);color:var(--bg);cursor:pointer}.live{color:var(--moss);font-weight:600}
 .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
 .tile{background:var(--paper);padding:16px 18px;border-radius:2px}
 .tl{margin:0;font-size:.75rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}

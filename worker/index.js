@@ -38,10 +38,12 @@ const ensureSchema = (db) => (schemaReady ??= db.batch(SCHEMA.map((q) => db.prep
 const BOT_UA = /bot|crawl|spider|slurp|headless|lighthouse|preview|fetch|python|curl|wget|httpclient|monitor|scan|facebookexternalhit|embedly|quora link|whatsapp|vercel|go-http|java\/|okhttp/i;
 
 const COOKIE = 'nov_admin';
-// Set when the owner signs in to /admin/, so their own visits and clicks are never counted
-// (on every browser they've signed in from). Lasts 400 days, the most browsers allow.
+// Set from the "Don't count this device" button on /admin/, so the owner's own visits and clicks
+// on that browser are left out. Lasts 400 days (the most browsers allow), renewed on each dashboard visit.
 const ME = 'nov_me';
 const ME_COOKIE = `${ME}=1; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${400 * 86400}`;
+const ME_CLEAR = `${ME}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`;
+const isMe = (request) => /(?:^|;\s*)nov_me=1/.test(request.headers.get('cookie') || '');
 const SESSION_DAYS = 30;
 
 export default {
@@ -61,7 +63,7 @@ async function collect(request, env, ctx, kind) {
   if (request.method !== 'POST' || !env.DB) return done;
   const ua = request.headers.get('user-agent') || '';
   if (!ua || BOT_UA.test(ua)) return done;
-  if (/(?:^|;\s*)nov_me=1/.test(request.headers.get('cookie') || '')) return done; // the owner's own browser
+  if (isMe(request)) return done; // the owner's own device, see ME above
   // Only count beacons sent by our own pages.
   const origin = request.headers.get('origin');
   const self = new URL(request.url).host;
@@ -187,7 +189,6 @@ async function admin(request, env, url) {
         const token = `${exp}.${await sign(env, String(exp))}`;
         const h = new Headers({ location: '/admin/' });
         h.append('set-cookie', `${COOKIE}=${token}; Path=/admin; HttpOnly; Secure; SameSite=Strict; Max-Age=${SESSION_DAYS * 86400}`);
-        h.append('set-cookie', ME_COOKIE);
         return new Response(null, { status: 303, headers: h });
       }
       await new Promise((r) => setTimeout(r, 600)); // slow down guessing
@@ -201,10 +202,16 @@ async function admin(request, env, url) {
   if (!(await signedIn(request, env))) {
     return new Response(null, { status: 303, headers: { location: '/admin/login/' } });
   }
+  if (p === '/admin/device' && request.method === 'POST') {
+    const form = await request.formData().catch(() => null);
+    const off = form?.get('count') === 'off';
+    return new Response(null, { status: 303, headers: { location: '/admin/#device', 'set-cookie': off ? ME_COOKIE : ME_CLEAR } });
+  }
   if (p !== '/admin') return new Response(null, { status: 303, headers: { location: '/admin/' } });
   if (!env.DB) return new Response(loginPage('The stats database is missing: check the DB binding in wrangler.jsonc.', false), { status: 503, headers });
   await ensureSchema(env.DB);
-  return new Response(await dashboard(env.DB, url), { headers: { ...headers, 'set-cookie': ME_COOKIE } });
+  const me = isMe(request);
+  return new Response(await dashboard(env.DB, url, me), { headers: me ? { ...headers, 'set-cookie': ME_COOKIE } : headers });
 }
 
 async function sign(env, msg) {
