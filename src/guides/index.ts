@@ -31,7 +31,12 @@ import { aja } from './steely-dan-aja';
 import { backToBlack } from './amy-winehouse-back-to-black';
 import { sgtPepper } from './the-beatles-sgt-peppers';
 import { randomAccessMemories } from './daft-punk-random-access-memories';
-export const guides: Guide[] = [rumours, darkSide, fallen, thriller, whiteAlbum, taylorSwift1989, taylorSwiftSpeakNow, taylorSwiftFolklore, taylorSwiftReputation, taylorSwiftMidnights, blonde, callMeIfYouGetLost, kindOfBlue, abbeyRoad, ledZeppelinIV, hotelCalifornia, nevermind, okComputer, purpleRain, backInBlack, whatsGoingOn, songsInTheKeyOfLife, joniBlue, tapestry, petSounds, wishYouWereHere, aja, backToBlack, sgtPepper, randomAccessMemories];
+import { fleetwoodMac1975 } from './fleetwood-mac-fleetwood-mac';
+import { bornToRun } from './bruce-springsteen-born-to-run';
+import { toPimpAButterfly } from './kendrick-lamar-to-pimp-a-butterfly';
+import { bridgeOverTroubledWater } from './simon-and-garfunkel-bridge-over-troubled-water';
+import { stickyFingers } from './the-rolling-stones-sticky-fingers';
+export const guides: Guide[] = [rumours, darkSide, fallen, thriller, whiteAlbum, taylorSwift1989, taylorSwiftSpeakNow, taylorSwiftFolklore, taylorSwiftReputation, taylorSwiftMidnights, blonde, callMeIfYouGetLost, kindOfBlue, abbeyRoad, ledZeppelinIV, hotelCalifornia, nevermind, okComputer, purpleRain, backInBlack, whatsGoingOn, songsInTheKeyOfLife, joniBlue, tapestry, petSounds, wishYouWereHere, aja, backToBlack, sgtPepper, randomAccessMemories, fleetwoodMac1975, bornToRun, toPimpAButterfly, bridgeOverTroubledWater, stickyFingers];
 // Every guide uses the shared author byline, bio and photo, so they change in one place.
 for (const g of guides) g.author = AUTHOR;
 export const guideBySlug = (slug: string) => guides.find((g) => g.slug === slug);
