@@ -116,8 +116,7 @@ export const petSounds: Guide = {
       sources: ['discogs-dss', 'ap26', 'audiobeat', 'hifinews', 'audiophilia', 'audaud'],
       discogs: DG_DSS,
       buy: [
-        { shop: 'musicdirect', query: 'Beach Boys Pet Sounds DSS One-Step' },
-        { shop: 'turntablelab', query: 'Beach Boys Pet Sounds DSS One Step' },
+        { shop: 'musicdirect', url: 'https://www.musicdirect.com/vinyl/the-beach-boys-pet-sounds-dss-one-step-numbered-limited-ed-180g-mono-vinyl-lp/' },
         { shop: 'discogs', query: 'Beach Boys Pet Sounds DSS 6 One Step' },
       ],
     },
@@ -148,7 +147,6 @@ export const petSounds: Guide = {
       discogs: DG_VP,
       buy: [
         { shop: 'amazon', query: 'Beach Boys Pet Sounds Vinylphyle 2LP' },
-        { shop: 'acousticsounds', query: 'Beach Boys Pet Sounds Vinylphyle' },
         { shop: 'discogs', query: 'Beach Boys Pet Sounds Vinylphile 199957134811' },
       ],
     },

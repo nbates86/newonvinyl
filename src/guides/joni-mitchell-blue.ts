@@ -100,7 +100,7 @@ export const joniBlue: Guide = {
       discogs: DG_BG22,
       buy: [
         { shop: 'amazon', query: 'Joni Mitchell Blue 2021 remaster vinyl Bernie Grundman' },
-        { shop: 'musicdirect', query: 'Joni Mitchell Blue 2021 Remaster' },
+        { shop: 'musicdirect', url: 'https://www.musicdirect.com/music/vinyl/joni-mitchell-blue-2021-remaster-vinyl-lp/' },
         { shop: 'discogs', query: 'Joni Mitchell Blue R1 2038' },
       ],
     },
@@ -130,7 +130,7 @@ export const joniBlue: Guide = {
       sources: ['discogs-mofi', 'positivefeedback'],
       discogs: DG_MOFI,
       buy: [
-        { shop: 'musicdirect', query: 'Joni Mitchell Blue UltraDisc One-Step' },
+        { shop: 'musicdirect', url: 'https://www.musicdirect.com/music/vinyl/joni-mitchell-blue-lmt-ed-ultradisc-one-step-45rpm-vinyl-2lp-box-set/' },
         { shop: 'discogs', query: 'Joni Mitchell Blue UD1S 2-050' },
         { shop: 'ebay', query: 'Joni Mitchell Blue MoFi One-Step 45rpm' },
       ],

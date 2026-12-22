@@ -229,7 +229,6 @@ export const songsInTheKeyOfLife: Guide = {
       discogs: DG_US09,
       buy: [
         { shop: 'amazon', query: 'Stevie Wonder Songs in the Key of Life 2LP 7 inch vinyl' },
-        { shop: 'turntablelab', query: 'Stevie Wonder Songs in the Key of Life' },
         { shop: 'discogs', query: 'Stevie Wonder Songs in the Key of Life 600753164228 2009' },
       ],
     },
