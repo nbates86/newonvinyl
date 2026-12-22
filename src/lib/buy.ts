@@ -43,5 +43,6 @@ export function buyUrl(link: BuyLink): string {
     return `https://www.ebay.com/sch/i.html?${p}`;
   }
   if (link.shop === 'discogs') return `https://www.discogs.com/search/?${new URLSearchParams({ q, type: 'release', format_exact: 'Vinyl' })}`;
-  return '#';
+  // These shops have no search link, so a missing url would give readers a dead button. Fail the build instead.
+  throw new Error(`Buy link for ${link.shop} needs a full product url (query: ${q || 'none'})`);
 }

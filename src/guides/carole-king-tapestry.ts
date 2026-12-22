@@ -97,7 +97,7 @@ export const tapestry: Guide = {
       buy: [
         { shop: 'discogs', query: 'Carole King Tapestry MFSL 1-414' },
         { shop: 'ebay', query: 'Carole King Tapestry Mobile Fidelity MFSL 1-414' },
-        { shop: 'musicdirect', query: 'Carole King Tapestry Mobile Fidelity' },
+        { shop: 'musicdirect', url: 'https://www.musicdirect.com/music/vinyl/carole-king-tapestry-numbered-180g-vinyl-lp/' },
       ],
     },
     {
@@ -245,7 +245,7 @@ export const tapestry: Guide = {
       discogs: DG_2021,
       buy: [
         { shop: 'amazon', query: 'Carole King Tapestry vinyl LP' },
-        { shop: 'turntablelab', query: 'Carole King Tapestry' },
+        { shop: 'discogs', query: 'Carole King Tapestry 19439840701' },
       ],
     },
   ],

@@ -146,7 +146,7 @@ export const kindOfBlue: Guide = {
       buy: [
         { shop: 'acousticsounds', url: AS_2025 },
         { shop: 'amazon', query: 'Miles Davis Kind of Blue Analogue Productions corrected speed 2LP' },
-        { shop: 'musicdirect', query: 'Miles Davis Kind of Blue Corrected Speed' },
+        { shop: 'musicdirect', url: 'https://www.musicdirect.com/vinyl/miles-davis-kind-of-blue-corrected-speed-version-180g-vinyl-2lp/' },
       ],
     },
     {

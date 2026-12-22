@@ -106,7 +106,6 @@ export const callMeIfYouGetLost: Guide = {
       discogs: DG_ESTATE,
       buy: [
         { shop: 'amazon', query: 'Tyler the Creator Call Me If You Get Lost Estate Sale vinyl 3LP' },
-        { shop: 'turntablelab', query: 'Tyler the Creator Call Me If You Get Lost Estate Sale' },
         { shop: 'discogs', query: 'Tyler the Creator Estate Sale 19658814881' },
       ],
     },
