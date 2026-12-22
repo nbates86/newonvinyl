@@ -46,7 +46,12 @@ import { theWall } from './pink-floyd-the-wall';
 import { ledZeppelinII } from './led-zeppelin-ii';
 import { brothersInArms } from './dire-straits-brothers-in-arms';
 import { bloodOnTheTracks } from './bob-dylan-blood-on-the-tracks';
-export const guides: Guide[] = [rumours, darkSide, fallen, thriller, whiteAlbum, taylorSwift1989, taylorSwiftSpeakNow, taylorSwiftFolklore, taylorSwiftReputation, taylorSwiftMidnights, blonde, callMeIfYouGetLost, kindOfBlue, abbeyRoad, ledZeppelinIV, hotelCalifornia, nevermind, okComputer, purpleRain, backInBlack, whatsGoingOn, songsInTheKeyOfLife, joniBlue, tapestry, petSounds, wishYouWereHere, aja, backToBlack, sgtPepper, randomAccessMemories, fleetwoodMac1975, bornToRun, toPimpAButterfly, bridgeOverTroubledWater, stickyFingers, aLoveSupreme, ziggyStardust, inRainbows, whenWeAllFallAsleep, bornToDie, revolver, theWall, ledZeppelinII, brothersInArms, bloodOnTheTracks];
+import { theDoors } from './the-doors-the-doors';
+import { areYouExperienced } from './jimi-hendrix-are-you-experienced';
+import { harvest } from './neil-young-harvest';
+import { paranoid } from './black-sabbath-paranoid';
+import { exodus } from './bob-marley-exodus';
+export const guides: Guide[] = [rumours, darkSide, fallen, thriller, whiteAlbum, taylorSwift1989, taylorSwiftSpeakNow, taylorSwiftFolklore, taylorSwiftReputation, taylorSwiftMidnights, blonde, callMeIfYouGetLost, kindOfBlue, abbeyRoad, ledZeppelinIV, hotelCalifornia, nevermind, okComputer, purpleRain, backInBlack, whatsGoingOn, songsInTheKeyOfLife, joniBlue, tapestry, petSounds, wishYouWereHere, aja, backToBlack, sgtPepper, randomAccessMemories, fleetwoodMac1975, bornToRun, toPimpAButterfly, bridgeOverTroubledWater, stickyFingers, aLoveSupreme, ziggyStardust, inRainbows, whenWeAllFallAsleep, bornToDie, revolver, theWall, ledZeppelinII, brothersInArms, bloodOnTheTracks, exodus, paranoid, harvest, areYouExperienced, theDoors];
 // Every guide uses the shared author byline, bio and photo, so they change in one place.
 for (const g of guides) g.author = AUTHOR;
 export const guideBySlug = (slug: string) => guides.find((g) => g.slug === slug);

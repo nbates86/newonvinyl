@@ -15,7 +15,7 @@ export const guideTitle = (g: Guide) => {
 };
 
 export const guideDescription = (g: Guide) =>
-  `Which ${g.artist} ${spoken(g.album)} vinyl should you buy? ${g.pressings.length} pressings compared, original vs reissues, with prices, runout codes and one clear pick.`;
+  `Which ${g.artist === g.album ? '' : spoken(g.artist) + ' '}${spoken(g.album)} vinyl should you buy? ${g.pressings.length} pressings compared, original vs reissues, with prices, runout codes and one clear pick.`;
 
 /** The phrases people search for, used as Article keywords. */
 export const guideKeywords = (g: Guide) => [
@@ -28,5 +28,5 @@ export const guideKeywords = (g: Guide) => [
   `best ${g.artist} vinyl pressings`,
 ];
 
-/** Album title as people say it in a sentence: "Which Dark Side of the Moon vinyl…", not "Which The Dark Side…". */
+/** Album title or band name as people say it in a sentence: "Which Dark Side of the Moon vinyl…", not "Which The Dark Side…". */
 export const spoken = (album: string) => album.replace(/^The /, '');
