@@ -1,7 +1,6 @@
 import type { Guide } from './types';
 
 const VR = 'https://vinylreviews.com/album/led-zeppelin-iv-untitled/';
-const VAI = 'https://vinylai.app/guides/led-zeppelin-iv-vinyl-value-guide/';
 const OTR = 'https://ontherecord.co/2019/11/30/led-zeppelin-iv-with-this-copy-you-better-be-ready-to-rock/';
 const SP = 'https://stereophile.com/content/led-zeppelin-remastered';
 const AP_II = 'https://analogplanet.com/node/119588';
@@ -28,16 +27,16 @@ export const ledZeppelinIV: Guide = {
   },
   author: { name: 'Neil Bates', bio: 'Neil Bates is the founder and editor of New On Vinyl.' },
   families: [
-    { id: 'orig-1971', year: '1971', name: 'The original "Porky" cut', who: 'George Peckham ("Porky")', text: 'Original UK copies carry "PECKO DUCK" etched on side one and "PORKY" on side two, the signature of cutting engineer George Peckham. Many US Atlantic copies carry the same etchings next to their own ST-A-712285 and ST-A-712286 matrix numbers, so both countries used Peckham\'s cut.' },
+    { id: 'orig-1971', year: '1971', name: 'The original "Porky" cut', who: 'George Peckham ("Porky"); George Piros also credited in the US', text: 'Original UK copies carry "PECKO DUCK" etched on side one and "PORKY" on side two, the signature of cutting engineer George Peckham. Many US Atlantic copies carry the same names, but often with "AT/GP" too, which Discogs credits to George Piros at Atlantic Studios. So a US copy with "PORKY" in the runout is not certain to be the same cut as the UK one.' },
     { id: 'classic-2000', year: '2000', name: 'The Classic Records cut', who: 'Bernie Grundman, for Classic Records', text: 'A 180 g LP cut by Bernie Grundman, "BG" in the runout, followed by heavier and 45 RPM versions. Long out of print and now expensive.' },
     { id: 'page-2014', year: '2014', name: 'The Jimmy Page remaster', who: 'Jimmy Page (producer); John Davis, Metropolis Mastering', text: 'Page remastered the catalogue in 2014 and John Davis cut the lacquers ("JD" in the runout). Michael Fremer reports that Led Zeppelin II in this series was cut from 96 kHz/24-bit files, not tape, and IV is very likely the same. European copies were pressed at Optimal Media; this master is still the one in print.' },
   ],
-  checked: '2026-12-20',
+  checked: '2026-12-22',
   published: '2026-12-20',
   answer:
-    'The best-sounding Led Zeppelin IV is a clean 1971 UK plum-label Atlantic 2401012 with "PECKO DUCK" and "PORKY" etched in the runout, at a Discogs median of about $112. For a new record, the 2014 Jimmy Page remaster (8122-79657-7, about $29) is well pressed and VinylReviews rates it 4.5 out of 5, though it is cut from digital files and sounds a little dimmer on top than a plum. An early US Atlantic SD 7208 with the same etchings costs about $25 and is the cheapest way to hear the original cut.',
+    'The best-sounding Led Zeppelin IV is a clean 1971 UK plum-label Atlantic 2401012 with "PECKO DUCK" and "PORKY" etched in the runout, at a Discogs median of about $112. For a new record, the 2014 Jimmy Page remaster (8122-79657-7, about $29) is well pressed and VinylReviews rates it 4.5 out of 5, though it is cut from digital files and sounds a little dimmer on top than a plum. An early US Atlantic SD 7208 with "PORKY" and "PECKO DUCK" etched costs about $25 to $35 and is the cheapest way to own a 1971 original.',
   intro: [
-    'Led Zeppelin IV was pressed in huge numbers from 1971 on, so originals are not rare. The pressings worth knowing come from three cuts: George Peckham\'s 1971 original, used in both the UK and the US; Bernie Grundman\'s 2000 cut for Classic Records; and Jimmy Page\'s 2014 remaster, which is what you get new today.',
+    'Led Zeppelin IV was pressed in huge numbers from 1971 on, so originals are not rare. The pressings worth knowing come from three cuts: the 1971 original, credited to George Peckham in the UK and to Peckham and George Piros in the US; Bernie Grundman\'s 2000 cut for Classic Records; and Jimmy Page\'s 2014 remaster, which is what you get new today.',
     'Fewer critics have compared pressings of IV than of the earlier Zeppelin albums. We lean on one detailed review, a dealer who plays many copies, Stereophile\'s notes on the 2014 series and Discogs runout data. Where a pick rests on one or two voices, the confidence says so. We have not heard every version ourselves.',
   ],
   picks: [
@@ -73,7 +72,7 @@ export const ledZeppelinIV: Guide = {
       pressing: 'us-sd7208',
       oneLine: '1971 US Atlantic SD 7208 with "PORKY" and "PECO DUCK" in the runout',
       why: [
-        'These copies carry Peckham\'s etchings, so they come from the same cut as the UK plum. Audiophile Review used one as its reference against the 2014 remaster and preferred the vinyl\'s cymbals and kick drum.',
+        'These copies carry Peckham\'s etchings, though many also name George Piros of Atlantic Studios, so they may not match the UK cut exactly. Audiophile Review used one as its reference against the 2014 remaster and preferred the vinyl\'s cymbals and kick drum.',
         'Discogs shows a median of about $23 to $34 depending on the plant, and nearly 6,000 members own the Terre Haute pressing alone.',
         'The dealer warns that US copies can have harsh cymbals and that only about one in ten copies with good stampers gets everything right, so buy from sellers who play-grade.',
       ],
@@ -91,7 +90,7 @@ export const ledZeppelinIV: Guide = {
       catno: '2401012',
       country: 'UK',
       mastering: 'George Peckham ("Porky")',
-      source: 'Original master tape',
+      source: 'The original 1971 mastering',
       plant: 'Phonodisc',
       format: '1 LP, gatefold, printed inner sleeve',
       price: 'About $112 median on Discogs; $26 to $635',
@@ -105,7 +104,7 @@ export const ledZeppelinIV: Guide = {
         'No title or band name anywhere on the cover',
       ],
       notes: 'Discogs members rate this variant 4.56 out of 5 from 306 ratings, a score that covers the album as well as the pressing. Label variations matter to collectors more than to listeners.',
-      sources: ['discogs-uk', 'vinylreviews', 'otr', 'vinylai'],
+      sources: ['discogs-uk', 'vinylreviews', 'otr'],
       discogs: DG_UK,
       buy: [
         { shop: 'discogs', query: 'Led Zeppelin 2401012 plum label 1971' },
@@ -120,21 +119,21 @@ export const ledZeppelinIV: Guide = {
       label: 'Atlantic',
       catno: 'SD 7208',
       country: 'US',
-      mastering: 'George Peckham ("Porky")',
-      source: 'Original master tape',
-      plant: 'Several, including Columbia Terre Haute, Presswell, Monarch and Richmond',
+      mastering: 'George Peckham ("Porky") and George Piros ("GP")',
+      source: 'Not confirmed',
+      plant: 'Several, including Presswell, Columbia Terre Haute and Columbia Santa Maria',
       format: '1 LP, gatefold',
       price: 'About $23 to $34 median on Discogs; $5 to $250',
       verdict: 'great',
-      verdictText: 'The original cut for less',
+      verdictText: 'A 1971 original for less',
       runout: ['ST-A-712285-F PORKY', 'ST-A-712286-E PECO DUCK'],
       identify: [
         'Green and orange Atlantic label with the "1841 Broadway" address on early copies',
-        'Matrix ST-A-712285 and ST-A-712286, with "PORKY" or "PECO DUCK" etched on copies made from Peckham\'s lacquers',
-        'Plant marks vary; Discogs lists Terre Haute copies separately',
+        'Matrix ST-A-712285 and ST-A-712286, with "PORKY" or "PECO DUCK" etched on many copies',
+        '"AT/GP" on many copies, for George Piros at Atlantic Studios', 'Plant marks: "PR" for Presswell, "CSM" for Columbia Santa Maria',
       ],
       notes: 'Not every US copy has the Peckham etchings. Check the runout before you buy.',
-      sources: ['discogs-us', 'discogs-us-th', 'audiophilereview', 'vinylai', 'otr'],
+      sources: ['discogs-us', 'discogs-us-th', 'audiophilereview', 'discogs-us-pr', 'discogs-us-csm', 'otr'],
       discogs: DG_US,
       buy: [
         { shop: 'discogs', query: 'Led Zeppelin SD 7208 1971 Porky' },
@@ -167,7 +166,6 @@ export const ledZeppelinIV: Guide = {
       discogs: DG_2014,
       buy: [
         { shop: 'amazon', query: 'Led Zeppelin IV remastered 180g vinyl' },
-        { shop: 'turntablelab', query: 'Led Zeppelin IV' },
         { shop: 'ebay', query: 'Led Zeppelin IV 2014 remaster 8122796577' },
       ],
     },
@@ -223,8 +221,8 @@ export const ledZeppelinIV: Guide = {
     },
     {
       q: 'What do "Porky" and "Pecko Duck" mean in the runout?',
-      a: 'They are the signature of George Peckham, the engineer who cut the original lacquers. They appear on UK plum-label copies and on many US Atlantic SD 7208 copies, so they show your record comes from the original cut.',
-      sources: ['discogs-uk', 'discogs-us', 'vinylai'],
+      a: 'They are the signature of George Peckham, the engineer credited with the original 1971 cut. They appear on UK plum-label copies and on many US Atlantic SD 7208 copies. Many US copies also read "AT/GP", for George Piros at Atlantic Studios, so the US lacquers were probably cut there.',
+      sources: ['discogs-uk', 'discogs-us', 'discogs-us-pr', 'discogs-us-csm'],
     },
     {
       q: 'How do I identify a first pressing of Led Zeppelin IV?',
@@ -248,8 +246,8 @@ export const ledZeppelinIV: Guide = {
     },
     {
       q: 'UK or US pressing of Led Zeppelin IV?',
-      a: 'Both used Peckham\'s cut, so look for his etchings in either. The dealer we cite finds harsh cymbals more often on US copies, and UK copies cost about three times as much. A US copy with "PORKY" in the runout is the budget way in.',
-      sources: ['otr', 'discogs-uk', 'discogs-us'],
+      a: 'UK if you can afford it. The dealer we cite finds harsh cymbals more often on US copies, and many US copies also name a second engineer, George Piros. UK copies cost at least three times as much. A US copy with "PORKY" in the runout is the budget way in.',
+      sources: ['otr', 'discogs-uk', 'discogs-us', 'discogs-us-pr'],
     },
   ],
   sources: [
@@ -258,7 +256,8 @@ export const ledZeppelinIV: Guide = {
     { id: 'analogplanet-ii', title: 'Led Zeppelin II 2014 reissue review (cut from 96/24 files)', publisher: 'Analog Planet (Michael Fremer)', url: AP_II, kind: 'expert', date: '2014' },
     { id: 'audiophilereview', title: 'Led Zeppelin IV remaster compared with an early US LP', publisher: 'Audiophile Review', url: APR, kind: 'community' },
     { id: 'otr', title: 'Led Zeppelin IV: with this UK copy you\'d better be ready to rock', publisher: 'The Skeptical Audiophile (Better Records)', url: OTR, kind: 'dealer' },
-    { id: 'vinylai', title: 'Led Zeppelin IV vinyl value guide', publisher: 'VinylAI', url: VAI, kind: 'community' },
+    { id: 'discogs-us-pr', title: 'Led Zeppelin IV, US SD 7208, Presswell (runouts, cutting credits)', publisher: 'Discogs', url: 'https://www.discogs.com/release/6054243', kind: 'data' },
+    { id: 'discogs-us-csm', title: 'Led Zeppelin IV, US SD 7208, Santa Maria (label address, runouts)', publisher: 'Discogs', url: 'https://www.discogs.com/release/4095902', kind: 'data' },
     { id: 'bestbuy', title: 'Led Zeppelin IV LP, customer reviews', publisher: 'Best Buy', url: BB, kind: 'community' },
     { id: 'discogs-uk', title: 'Led Zeppelin IV, UK plum label 2401012 (runouts, prices)', publisher: 'Discogs', url: DG_UK, kind: 'data' },
     { id: 'discogs-us', title: 'Led Zeppelin IV, US SD 7208 with Porky etchings', publisher: 'Discogs', url: DG_US, kind: 'data' },
@@ -270,6 +269,7 @@ export const ledZeppelinIV: Guide = {
   changelog: [
     { date: '2026-12-20', text: 'First published.' },
     { date: '2026-12-20', text: 'Rebuilt with full runouts, Discogs prices, the Grundman credit for Classic Records and the 96/24 source of the 2014 remaster. Corrected UK prices and the US runout, and dropped the unsupported skip pick.' },
+    { date: '2026-12-22', text: 'Rechecked the US original: many copies also credit George Piros, so we no longer say it is the same cut as the UK pressing.' },
   ],
   related: ['Led Zeppelin II', 'Houses of the Holy', 'Physical Graffiti'],
 };
