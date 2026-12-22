@@ -15,7 +15,7 @@ export const guideTitle = (g: Guide) => {
 };
 
 export const guideDescription = (g: Guide) =>
-  `Which ${g.artist === g.album ? '' : spoken(g.artist) + ' '}${spoken(g.album)} vinyl should you buy? ${g.pressings.length} pressings compared, original vs reissues, with prices, runout codes and one clear pick.`;
+  `Which ${g.album.includes(spoken(g.artist)) ? '' : spoken(g.artist) + ' '}${spoken(g.album)} vinyl should you buy? ${g.pressings.length} pressings compared, original vs reissues, with prices, runout codes and one clear pick.`;
 
 /** The phrases people search for, used as Article keywords. */
 export const guideKeywords = (g: Guide) => [
