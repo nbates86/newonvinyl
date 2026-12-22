@@ -31,7 +31,7 @@ export const rumours: Guide = {
   checked: '2026-12-22',
   published: '2026-12-19',
   answer:
-    'The best pressing of Rumours to buy new is the 45 RPM double LP remastered by Kevin Gray and Steve Hoffman from the original analog tapes (Warner/Reprise 517787-1, about $60). For a used original, look for a 1977 US Warner Bros. BSK 3010 with "KP" and "MASTERED BY CAPITOL" in the runout, and check the condition. Avoid the European look-alike of the 45 RPM set marked "Made in the E.U.".',
+    'The best pressing of Rumours to buy new is the 45 RPM double LP remastered by Kevin Gray and Steve Hoffman from the original analog tapes (Warner/Reprise 517787-1, about $60). On a budget, buy the 2025 reissue (R1 3010, about $27), which Chris Bellman cut. For a used original, look for a 1977 US Warner Bros. BSK 3010 with "KP" and "MASTERED BY CAPITOL" in the runout, and check the condition. Avoid the European look-alike of the 45 RPM set marked "Made in the E.U.".',
   intro: [
     'Rumours has been pressed more than 800 times since 1977, according to Discogs. Most of those are the same few masterings in different colours and countries. For buying decisions, only about eight versions matter.',
     'We compared them using published reviews, collector discussion and catalog facts. We have not yet listened to every version ourselves, so every claim below links to where it comes from.',
@@ -53,15 +53,15 @@ export const rumours: Guide = {
     {
       kind: 'value',
       title: 'Best on a budget',
-      pressing: 'gray-hoffman-33',
-      oneLine: 'The same Gray and Hoffman remaster at 33⅓ RPM on one LP',
+      pressing: 'reissue-2025',
+      oneLine: '2025 standard reissue, cut by Chris Bellman, one LP',
       why: [
-        'Same mastering engineers and tapes as the 45 RPM set, on a single LP for less money.',
-        'Positive Feedback judged it "perhaps 95%" as good as the 45 RPM version.',
-        'Expect to buy it used, at a median of about $49 on Discogs. Check the runout for "KPG&SH@ATM", because later copies reuse the 517786 number with a different cut.',
+        'The cheapest new copy, at about $25 to $29, and easy to find in most shops.',
+        'Chris Bellman cut the lacquers, and Discogs members rate it 4.75 out of 5 from 2,273 ratings. Most comments are very positive, though a few find the bass a little thin.',
+        'We found no published review yet, so this rests on owners\' ratings. If you want a copy critics have reviewed on one LP, look for the 2011 Gray and Hoffman 33⅓ RPM, at about $49 used.',
       ],
-      confidence: 'medium',
-      sources: ['pf-2011', 'discogs-gh33', 'discogs-2019', 'tone-2013'],
+      confidence: 'low',
+      sources: ['discogs-2025', 'as-2025', 'discogs-gh33', 'pf-2011'],
     },
     {
       kind: 'original',
@@ -133,7 +133,7 @@ export const rumours: Guide = {
       format: '1 LP, standard weight, 33⅓ RPM',
       price: 'About $49 used (Discogs median)',
       verdict: 'great',
-      verdictText: 'Great value',
+      verdictText: 'Excellent, bought used',
       runout: ['BSK-3010-A KPG&SH@ATM'],
       identify: [
         '"KPG&SH@ATM" in the runout, for Kevin Gray and Steve Hoffman at AcousTech',
@@ -260,8 +260,8 @@ export const rumours: Guide = {
       plant: 'Memphis Record Pressing, with plating by GZ Media',
       format: '1 LP, black vinyl',
       price: 'About $25 to $29 new',
-      verdict: 'good',
-      verdictText: 'Well liked by owners',
+      verdict: 'great',
+      verdictText: 'Best on a budget',
       runout: ['R1-3010-A 603497816163 CB'],
       identify: ['"CB" for Chris Bellman in the runout', 'Barcode 603497816163', 'Sold as the "2025 edition"'],
       notes: 'This is the copy most shops sell today. Discogs members rate it 4.75 out of 5 (2,273 ratings), and most comments are very positive, though a few find the bass a little thin. We found no published listening review yet. A 2026 clear vinyl edition sold at Walmart has the same "CB" runouts.',
@@ -363,6 +363,6 @@ export const rumours: Guide = {
     { id: 'shuga-furnace', title: 'Rumours 2024 45 RPM repress (Furnace)', publisher: 'Shuga Records', url: 'https://www.shugarecords.com/products/93624979340', kind: 'data' },
     { id: 'elusive-nautilus', title: 'Rumours Nautilus half-speed LP listing', publisher: 'Elusive Disc', url: 'https://elusivedisc.com/fleetwood-mac-rumours-1-2-speed-nautilus-lp', kind: 'data' },
   ],
-  changelog: [{ date: '2026-12-19', text: 'First published.' }, { date: '2026-12-20', text: 'Added questions on value, identification and the latest reissue.' }, { date: '2026-12-22', text: 'Rechecked the facts against Discogs. Corrected the Nautilus, Japanese and 33⅓ RPM details, confirmed the 2025 mastering credit and added used prices.' }],
+  changelog: [{ date: '2026-12-19', text: 'First published.' }, { date: '2026-12-20', text: 'Added questions on value, identification and the latest reissue.' }, { date: '2026-12-22', text: 'Rechecked the facts against Discogs. Corrected the Nautilus, Japanese and 33⅓ RPM details, confirmed the 2025 mastering credit and added used prices. The budget pick is now the 2025 reissue.' }],
   related: ['Fleetwood Mac (1975)', 'Tusk', 'Tango in the Night'],
 };
