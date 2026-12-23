@@ -61,7 +61,12 @@ import { whosNext } from './the-who-whos-next';
 import { appetite } from './guns-n-roses-appetite-for-destruction';
 import { yellowBrickRoad } from './elton-john-goodbye-yellow-brick-road';
 import { miseducation } from './lauryn-hill-miseducation';
-export const guides: Guide[] = [rumours, darkSide, fallen, thriller, whiteAlbum, taylorSwift1989, taylorSwiftSpeakNow, taylorSwiftFolklore, taylorSwiftReputation, taylorSwiftMidnights, blonde, callMeIfYouGetLost, kindOfBlue, abbeyRoad, ledZeppelinIV, hotelCalifornia, nevermind, okComputer, purpleRain, backInBlack, whatsGoingOn, songsInTheKeyOfLife, joniBlue, tapestry, petSounds, wishYouWereHere, aja, backToBlack, sgtPepper, randomAccessMemories, fleetwoodMac1975, bornToRun, toPimpAButterfly, bridgeOverTroubledWater, stickyFingers, aLoveSupreme, ziggyStardust, inRainbows, whenWeAllFallAsleep, bornToDie, revolver, theWall, ledZeppelinII, brothersInArms, bloodOnTheTracks, exodus, paranoid, harvest, areYouExperienced, theDoors, arcticMonkeysAM, masterOfPuppets, nightAtTheOpera, disintegration, ten, miseducation, yellowBrickRoad, appetite, whosNext, abraxas];
+import { cosmosFactory } from './creedence-clearwater-revival-cosmos-factory';
+import { vanHalen } from './van-halen-van-halen';
+import { waltzForDebby } from './bill-evans-waltz-for-debby';
+import { joshuaTree } from './u2-the-joshua-tree';
+import { illmatic } from './nas-illmatic';
+export const guides: Guide[] = [rumours, darkSide, fallen, thriller, whiteAlbum, taylorSwift1989, taylorSwiftSpeakNow, taylorSwiftFolklore, taylorSwiftReputation, taylorSwiftMidnights, blonde, callMeIfYouGetLost, kindOfBlue, abbeyRoad, ledZeppelinIV, hotelCalifornia, nevermind, okComputer, purpleRain, backInBlack, whatsGoingOn, songsInTheKeyOfLife, joniBlue, tapestry, petSounds, wishYouWereHere, aja, backToBlack, sgtPepper, randomAccessMemories, fleetwoodMac1975, bornToRun, toPimpAButterfly, bridgeOverTroubledWater, stickyFingers, aLoveSupreme, ziggyStardust, inRainbows, whenWeAllFallAsleep, bornToDie, revolver, theWall, ledZeppelinII, brothersInArms, bloodOnTheTracks, exodus, paranoid, harvest, areYouExperienced, theDoors, arcticMonkeysAM, masterOfPuppets, nightAtTheOpera, disintegration, ten, miseducation, yellowBrickRoad, appetite, whosNext, abraxas, illmatic, joshuaTree, waltzForDebby, vanHalen, cosmosFactory];
 // Every guide uses the shared author byline, bio and photo, so they change in one place.
 for (const g of guides) g.author = AUTHOR;
 export const guideBySlug = (slug: string) => guides.find((g) => g.slug === slug);
