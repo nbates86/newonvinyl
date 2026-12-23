@@ -1,9 +1,11 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import { guides } from './src/guides/index.ts';
+import { artistPages, artistUrl } from './src/artists/index.ts';
 import { IDENTIFY_CHECKED } from './src/lib/marks.ts';
 
 const checked = new Map(guides.map((g) => [`/best-pressing/${g.slug}/`, g.checked]));
+for (const a of artistPages) checked.set(artistUrl(a.slug), a.checked);
 checked.set('/identify-vinyl-pressing/', IDENTIFY_CHECKED);
 const newest = guides.map((g) => g.checked).sort().at(-1);
 

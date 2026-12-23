@@ -1,0 +1,27 @@
+// Artists with their own page at /artists/<slug>/. Only add one when it has at least three guides
+// and advice that goes beyond them. Each page is its own file in src/pages/artists/.
+export interface ArtistPage {
+  slug: string; // same as Guide.artistSlug
+  name: string;
+  /** How the page is described where we link to it. */
+  link: string;
+  title: string;
+  description: string;
+  published: string; // YYYY-MM-DD
+  checked: string;
+}
+
+export const artistPages: ArtistPage[] = [
+  {
+    slug: 'the-beatles',
+    name: 'The Beatles',
+    link: 'The best Beatles vinyl pressings',
+    title: 'Best Beatles Vinyl Pressings: Which Copies to Buy',
+    description: 'Which Beatles records should you buy on vinyl? Mono, stereo or remix for each album, which UK labels to look for, what US copies change, and what to skip.',
+    published: '2026-12-23',
+    checked: '2026-12-23',
+  },
+];
+
+export const artistPage = (slug: string) => artistPages.find((a) => a.slug === slug);
+export const artistUrl = (slug: string) => `/artists/${slug}/`;

@@ -1,0 +1,383 @@
+---
+import Base from '../../layouts/Base.astro';
+import Cites from '../../components/Cites.astro';
+import { artistPage, artistUrl } from '../../artists';
+import { guides } from '../../guides';
+import { faqId } from '../../guides/seo';
+import { AUTHOR } from '../../lib/author';
+import { SITE_URL, SITE_NAME } from '../../lib/site';
+import { faqLd, ORG_ID, PERSON_ID, WEBSITE_ID } from '../../lib/ld';
+
+const page = artistPage('the-beatles')!;
+const REVOLVER = 'the-beatles-revolver';
+const PEPPER = 'the-beatles-sgt-peppers-lonely-hearts-club-band';
+const WHITE = 'the-beatles-white-album';
+const ABBEY = 'the-beatles-abbey-road';
+
+// Names and prices come from the guides, so this page can't disagree with them.
+// A pressing that is renamed or removed there fails the build here.
+const guide = (slug: string) => {
+  const g = guides.find((x) => x.slug === slug);
+  if (!g) throw new Error(`Beatles page: no guide ${slug}`);
+  return g;
+};
+const pressing = (slug: string, id: string) => {
+  const p = guide(slug).pressings.find((x) => x.id === id);
+  if (!p) throw new Error(`Beatles page: no pressing ${slug}#${id}`);
+  return p;
+};
+const to = (slug: string, id: string) => { pressing(slug, id); return `/best-pressing/${slug}/#p-${id}`; };
+/** The first dollar figure in a guide's price line: the typical price, not the range. */
+const usd = (slug: string, id: string) => {
+  const m = pressing(slug, id).price.match(/\$[\d,]+/);
+  if (!m) throw new Error(`Beatles page: no price for ${slug}#${id}`);
+  return m[0];
+};
+const isPick = (slug: string, id: string) => guide(slug).picks.some((p) => p.kind === 'best' && p.pressing === id);
+
+interface Copy { id: string; name: string; how: 'new' | 'used'; price?: string }
+interface Row { slug: string; short: string; mono: Copy[]; stereo: Copy[]; remix: Copy[]; noMono?: string; say: string }
+const rows: Row[] = [
+  {
+    slug: REVOLVER, short: 'Revolver',
+    mono: [{ id: 'mono-2014', name: '2014 LP, cut from tape', how: 'used' }, { id: 'uk-mono', name: '1966 UK Parlophone', how: 'used' }],
+    stereo: [{ id: 'uk-stereo', name: '1966 UK Parlophone', how: 'used' }],
+    remix: [{ id: 'remix-2022', name: '2022 mix', how: 'new' }],
+    say: 'Get this one in mono. The original stereo puts the drums and bass of “Taxman” on one side.',
+  },
+  {
+    slug: PEPPER, short: 'Sgt. Pepper’s',
+    mono: [{ id: 'uk-mono', name: '1967 UK Parlophone', how: 'used' }, { id: 'mono-2014', name: '2014 LP, cut from tape', how: 'used' }],
+    stereo: [{ id: 'uk-stereo', name: '1967 UK Parlophone', how: 'used' }],
+    remix: [{ id: 'remix-2017', name: '2017 mix', how: 'new' }],
+    say: 'The band sat in on the mono mixing and skipped the stereo. The remix took the mono as its guide.',
+  },
+  {
+    slug: WHITE, short: 'The White Album',
+    mono: [{ id: 'mono-2014', name: '2014 LP, cut from tape', how: 'used' }],
+    stereo: [{ id: 'uk-1968', name: '1968 UK Apple', how: 'used', price: 'price varies widely' }],
+    remix: [{ id: 'remix-2lp', name: '2018 mix, 2 LP', how: 'new' }],
+    say: 'Low-numbered originals cost thousands, so the remix is the sensible copy to play.',
+  },
+  {
+    slug: ABBEY, short: 'Abbey Road',
+    mono: [], noMono: 'Released in stereo only',
+    stereo: [{ id: 'us-1969', name: '1969 US Apple', how: 'used' }, { id: 'uk-1969', name: '1969 UK Apple', how: 'used' }],
+    remix: [{ id: 'remix-2019', name: '2019 mix', how: 'new' }],
+    say: 'The easy one. Several reviewers find old copies more exciting than the remix, and US ones are cheap.',
+  },
+];
+const cols = [
+  { key: 'mono', name: 'Mono' },
+  { key: 'stereo', name: 'Original stereo' },
+  { key: 'remix', name: 'Giles Martin remix' },
+] as const;
+const remixTotal = rows.reduce((n, r) => n + Number(usd(r.slug, r.remix[0].id).replace(/[$,]/g, '')), 0);
+
+const sources = [
+  { id: 'yokono', title: 'The Beatles U.K. LPs: label history, 1963 to circa 2003', publisher: 'Yokono Collection', url: 'https://www.yokono.co.uk/collection/beatles/uk/guide_lp_history.html' },
+  { id: 'hornbeam', title: 'The Beatles label history 1963-1980', publisher: 'My Personal Record Guide', url: 'http://hornbeam-collection.blogspot.com/2013/03/the-beatles-label-history-1963-1980.html' },
+  { id: 'gw', title: 'The making of the Beatles’ U.S. albums', publisher: 'Guitar World', url: 'https://www.guitarworld.com/features/making-beatles-us-albums' },
+  { id: 'brennan', title: 'The Beatles: the US Capitol albums', publisher: 'Columbia University (Joseph Brennan)', url: 'https://columbia.edu/~brennan/beatles/capitol.html' },
+  { id: 'monobox-us', title: 'The Beatles in Mono 14-LP box set', publisher: 'The Beatles US store', url: 'https://usastore.thebeatles.com/products/the-beatles-in-mono-14-lp-box-set' },
+  { id: 'monobox-uk', title: 'The Beatles in Mono', publisher: 'The Beatles UK store', url: 'https://ukstore.thebeatles.com/pages/the-beatles-in-mono' },
+  { id: 'ta-mono', title: 'The Beatles’ fabled 2014 mono box set back in print', publisher: 'Tracking Angle', url: 'https://trackingangle.com/features/the-beatles-fabled-2014-mono-box-set-back-in-print' },
+  { id: 'ap-box', title: 'EMI’s Beatles box in perspective', publisher: 'Analog Planet (Michael Fremer)', url: 'https://analogplanet.com/node/118093' },
+  { id: 'ap-source', title: 'An Abbey Roadblock?', publisher: 'Analog Planet', url: 'https://analogplanet.com/node/105631' },
+  { id: 'ta-rubber', title: 'Rubber Soul gets the well deserved full box set remix love', publisher: 'Tracking Angle (Michael Fremer)', url: 'https://trackingangle.com/music/rubber-soul-gets-the-well-deserved-full-box-set-remix-love' },
+  { id: 'ttl-rubber', title: 'Rubber Soul 180g half-speed LP', publisher: 'Turntable Lab', url: 'https://www.turntablelab.com/collections/vinyl-lps-date/products/the-beatles-rubber-soul-180g-half-speed-vinyl-lp' },
+  { id: 'ap-rubber', title: 'Rubber Soul mono reissue', publisher: 'Analog Planet', url: 'https://www.analogplanet.com/node/119644' },
+  { id: 'ap-mmt', title: 'Another “Magical Misery Tour”?', publisher: 'Analog Planet', url: 'https://analogplanet.com/node/119647' },
+  { id: 'atb-mmt', title: 'Magical Mystery Tour (1967)', publisher: 'About the Beatles', url: 'https://aboutthebeatles.com/?p=1295' },
+  { id: 'vd-lib', title: 'Graded on a Curve: Let It Be super deluxe edition', publisher: 'The Vinyl District (Steve Matteo)', url: 'https://www.thevinyldistrict.com/storefront/graded-on-a-curve-the-beatles-let-it-be-super-deluxe-edition/' },
+  { id: 'wiki-intro', title: 'Introducing... The Beatles', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Introducing..._The_Beatles' },
+];
+const num = new Map(sources.map((s, i) => [s.id, i + 1]));
+const cites = (...ids: string[]) => ids.map((id) => {
+  if (!num.has(id)) throw new Error(`Beatles page: unknown source ${id}`);
+  return { id, n: num.get(id)! };
+}).sort((a, b) => a.n - b.n);
+
+// UK album labels, in the order a collector meets them.
+const labels = [
+  { art: 'gold', name: 'Black and gold', when: 'March and April 1963', text: 'The first copies of Please Please Me, and no other Beatles album.' },
+  { art: 'yellow', name: 'Yellow and black', when: '1963 to 1969', text: 'What you want on Revolver and Sgt. Pepper’s. “Sold in U.K.” in the middle puts it between 1964 and early 1969.' },
+  { art: 'dark', name: 'Dark green Apple', when: 'From November 1968', text: 'First copies of the White Album, Abbey Road and Let It Be.' },
+  { art: 'one', name: 'Silver, one EMI box', when: 'Late 1969 to early 1971', text: 'A reissue of a Parlophone album. Never a first pressing.' },
+  { art: 'two', name: 'Silver, two EMI boxes', when: 'From early 1971', text: 'A later reissue. The design stayed in use, with small changes, into the late 1980s.' },
+  { art: 'light', name: 'Light green Apple', when: 'From early 1971', text: 'A later copy of an Apple album, such as the 1976 Abbey Road.' },
+];
+
+const faq: { q: string; a: string; c?: string[] }[] = [
+  { q: 'Are original Beatles records better than the reissues?', a: `Often, but you don’t need one to hear these albums well. The original worth hunting is British in all four of our guides. For Revolver, though, our first choice is the 2014 mono reissue, and for the other three the best new copy is the remix.` },
+  { q: 'How much are original Beatles albums worth?', a: `Less than most people hope. Typical Discogs prices are about ${usd(REVOLVER, 'uk-mono')} for a 1966 UK mono Revolver, ${usd(PEPPER, 'uk-mono')} for a 1967 UK mono Sgt. Pepper’s, ${usd(ABBEY, 'uk-1969')} for an early UK Abbey Road and ${usd(ABBEY, 'us-1969')} for a 1969 US one. Low-numbered UK copies of the White Album are the big exception.` },
+  { q: 'Are the Giles Martin remixes analog?', a: 'No. They are new stereo mixes made and cut from digital files. The modern all-analog Beatles LPs are the 2014 mono albums, which were cut from the master tapes with no digital step.', c: ['monobox-us', 'monobox-uk'] },
+  { q: 'Is the Beatles mono vinyl box still available?', a: 'Not from the Beatles’ own shops when we checked in December 2026. The 2014 box went back on sale in 2025 at $545 in the US, using the same 2014 cut, and both the US and UK stores list it as sold out. Used copies of the single albums are the other way in.', c: ['ta-mono', 'monobox-us', 'monobox-uk'] },
+  { q: 'Why do American Beatles albums have different songs?', a: 'Capitol gave most US albums 11 or 12 songs instead of 14, mixed in singles, and used the leftovers to build extra albums. Rubber Soul and Revolver are closer to the British versions but still cut. By Sgt. Pepper’s the two were nearly the same.', c: ['gw', 'brennan'] },
+];
+
+const fmt = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+const url = SITE_URL + artistUrl(page.slug);
+const jsonld = [
+  {
+    '@context': 'https://schema.org', '@type': 'Article', headline: page.title, description: page.description, url, mainEntityOfPage: url, inLanguage: 'en',
+    image: rows.map((r) => guide(r.slug).cover.url), datePublished: page.published, dateModified: page.checked,
+    author: { '@type': 'Person', '@id': PERSON_ID, name: AUTHOR.name, url: SITE_URL + '/about/' },
+    publisher: { '@type': 'Organization', '@id': ORG_ID, name: SITE_NAME, url: SITE_URL + '/' },
+    isPartOf: { '@id': WEBSITE_ID },
+    about: { '@type': 'MusicGroup', name: page.name, sameAs: ['https://en.wikipedia.org/wiki/The_Beatles', 'https://musicbrainz.org/artist/b10bbbfc-cf9e-42e0-be17-e2c3e1d2600d'] },
+    citation: sources.map((s) => s.url),
+  },
+  {
+    '@context': 'https://schema.org', '@type': 'ItemList', name: 'Beatles pressing guides',
+    itemListElement: rows.map((r, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE_URL}/best-pressing/${r.slug}/`, name: `Best pressing of ${guide(r.slug).album}` })),
+  },
+  faqLd(faq.map((f) => [f.q, f.a])),
+];
+---
+<Base title={page.title} bareTitle description={page.description} type="article" author={AUTHOR.name} modified={page.checked} image={guide(ABBEY).cover.url} jsonld={jsonld}
+  crumbs={[{ name: 'Guides', href: '/best-pressing/' }, { name: page.name, href: artistUrl(page.slug) }]}>
+  <article class="ar">
+    <header class="hero">
+      <h1>The best Beatles vinyl pressings</h1>
+      <div>
+        <p class="deck">These albums have been pressed again and again, in up to three different mixes. Choose the mix first. After that, only a handful of copies are worth your money.</p>
+        <p class="byline">By <a href="/about/">{AUTHOR.name}</a>, updated <time datetime={page.checked}>{fmt(page.checked)}</time></p>
+      </div>
+    </header>
+
+    <ul class="shelf">
+      {rows.map((r) => {
+        const g = guide(r.slug);
+        return (
+          <li><a href={`/best-pressing/${r.slug}/`}>
+            <img src={g.cover.url.replace('1000x1000bb', '600x600bb')} alt={`${g.album} album cover`} width="600" height="600" />
+            <strong>{r.short}</strong><span>{g.year}, {g.pressings.length} pressings compared</span>
+          </a></li>
+        );
+      })}
+    </ul>
+
+    <section class="split" aria-labelledby="first-h">
+      <h2 id="first-h">Which Beatles record should you buy first?</h2>
+      <div>
+        <p class="lead">Start with <a href={`/best-pressing/${ABBEY}/`}>Abbey Road</a>. A used 1969 US copy costs about {usd(ABBEY, 'us-1969')}, the 2019 remix about {usd(ABBEY, 'remix-2019')} new, and reviewers rate both.</p>
+        <p>Make <a href={`/best-pressing/${REVOLVER}/`}>Revolver</a> the second, in mono. The <a href={to(REVOLVER, 'mono-2014')}>2014 LP</a> sells for about {usd(REVOLVER, 'mono-2014')} and a <a href={to(REVOLVER, 'uk-mono')}>1966 British original</a> for about {usd(REVOLVER, 'uk-mono')}, so for once the real thing costs no more than the reissue.</p>
+        <p>If you only want sealed records, buy the remixes. All four together come to about ${remixTotal}.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="mix-h">
+      <h2 id="mix-h">Mono, stereo or remix?</h2>
+      <div class="two">
+        <p>In Britain, the Beatles’ albums through 1968 came out in both mono and stereo, and the mono usually got the attention. The stereo often pushes the band to the far left and right. Mono is the closest you’ll get to what they signed off on.</p>
+        <p>Since 2017 Giles Martin has been making new stereo mixes from the session tapes, with the voices and drums back in the middle. They’re the easiest to find and to enjoy on modern speakers. They’re also digital, and they do sound different from the records you may know.</p>
+      </div>
+      <table class="mix">
+        <caption>The copy to look for in each mix. Prices are what one typically costs in US dollars.</caption>
+        <thead><tr><td></td>{cols.map((c) => <th scope="col">{c.name}</th>)}</tr></thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr>
+              <th scope="row"><a href={`/best-pressing/${r.slug}/`}>{r.short}</a><p>{r.say}</p></th>
+              {cols.map((c) => (
+                <td data-mix={c.name}>
+                  <div>
+                    {r[c.key].map((x) => (
+                      <p class={isPick(r.slug, x.id) ? 'copy is-pick' : 'copy'}>
+                        <a href={to(r.slug, x.id)}>{x.name}</a>
+                        <span>{x.price ?? `about ${usd(r.slug, x.id)} ${x.how}`}</span>
+                        {isPick(r.slug, x.id) && <em>{guide(r.slug).picks.find((p) => p.pressing === x.id)!.title}</em>}
+                      </p>
+                    ))}
+                    {!r[c.key].length && <p class="none">{r.noMono}</p>}
+                  </div>
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+
+    <section class="labels" aria-labelledby="label-h">
+      <div class="labels-in">
+        <h2 id="label-h">Read the label before the price tag</h2>
+        <p class="prose">On a British copy the label alone gets you to within a few years, which is enough to tell a 1960s pressing from the 1970s reissue beside it. <Cites list={cites('yokono', 'hornbeam')} /></p>
+        <ul class="label-row">
+          {labels.map((l) => (
+            <li>
+              <svg viewBox="0 0 200 200" aria-hidden="true">
+                <circle cx="100" cy="100" r="99" fill="#111" />
+                {l.art === 'dark' || l.art === 'light' ? (
+                  <>
+                    <path d="M100 48C78 32 34 42 34 92c0 44 32 78 52 78 7 0 9-4 14-4s7 4 14 4c20 0 52-34 52-78 0-50-44-60-66-44Z" fill={l.art === 'dark' ? '#2E6B2F' : '#8DBB3C'} />
+                    <path d="M100 50c-1-14 4-24 14-30" fill="none" stroke="#6B4A2B" stroke-width="6" stroke-linecap="round" />
+                  </>
+                ) : (
+                  <>
+                    <text x="100" y="58" text-anchor="middle" class="pl" fill={{ gold: '#C9A24A', yellow: '#F2C81E' }[l.art] ?? '#D6D6D6'}>PARLOPHONE</text>
+                    {(l.art === 'one' ? [82] : l.art === 'two' ? [24, 140] : []).map((x) => (
+                      <><rect x={x} y={l.art === 'one' ? 14 : 84} width="36" height="20" fill={l.art === 'two' ? '#D6D6D6' : 'none'} stroke="#D6D6D6" stroke-width="1.5" /><text x={x + 18} y={l.art === 'one' ? 29 : 99} text-anchor="middle" class="emi" fill={l.art === 'two' ? '#111' : '#D6D6D6'}>EMI</text></>
+                    ))}
+                    {[130, 142, 154].map((y, i) => <rect x={60 + i * 9} y={y} width={80 - i * 18} height="4" fill={{ gold: '#C9A24A', yellow: '#D6D6D6' }[l.art] ?? '#D6D6D6'} opacity=".7" />)}
+                  </>
+                )}
+                <circle cx="100" cy="100" r="7" fill="#F3EEDC" />
+              </svg>
+              <h3>{l.name}</h3>
+              <p class="when">{l.when}</p>
+              <p>{l.text}</p>
+            </li>
+          ))}
+        </ul>
+        <p class="prose">One trap: EMI brought the yellow and black label back for mono reissues in 1981 and 1982. Those say “MONO” at the upper right, and the small print around the edge reads “Manufactured in the UK by EMI Records Limited”. <Cites list={cites('yokono', 'hornbeam')} /> For the numbers in the runout, each album’s guide has its own list, and <a href="/identify-vinyl-pressing/">our guide to identifying a pressing</a> covers the EMI codes.</p>
+        <p class="fine">Labels are simplified drawings. Dates are approximate because old label stock was used up.</p>
+      </div>
+    </section>
+
+    <section class="split" aria-labelledby="where-h">
+      <h2 id="where-h">British or American?</h2>
+      <div>
+        <p class="lead">British for anything up to Revolver. From Sgt. Pepper’s on, a US copy is a fair way to save money.</p>
+        <p>Capitol didn’t just press the early albums in America. It cut them from 14 songs to 11 or 12, filled gaps with singles, boosted the treble and often added reverb. <Cites list={cites('gw')} /> Some songs got fake stereo made from the mono. <Cites list={cites('brennan')} /> If you grew up with those records you may love them. They just aren’t the albums the band made.</p>
+        <p>By Sgt. Pepper’s the two versions had almost the same contents. <Cites list={cites('brennan')} /> A <a href={to(PEPPER, 'us-capitol')}>1967 Capitol copy</a> runs about {usd(PEPPER, 'us-capitol')} and a <a href={to(ABBEY, 'us-1969')}>1969 US Abbey Road</a> about {usd(ABBEY, 'us-1969')}, against {usd(PEPPER, 'uk-stereo')} and {usd(ABBEY, 'uk-1969')} for the British ones in stereo.</p>
+      </div>
+    </section>
+
+    <section class="split" aria-labelledby="skip-h">
+      <h2 id="skip-h">Copies to leave in the rack</h2>
+      <dl class="skips">
+        <div><dt>The 2012 stereo Abbey Road and White Album</dt><dd>Both were cut from 24-bit, 44.1 kHz digital files. <Cites list={cites('ap-source')} /> Michael Fremer called these two “serious sonic failures” in a box set he otherwise thought good value. <Cites list={cites('ap-box')} /></dd></div>
+        <div><dt>Mobile Fidelity’s half-speed LPs, unless you collect them</dt><dd>Expect about {usd(ABBEY, 'mofi-1980')} for <a href={to(ABBEY, 'mofi-1980')}>Abbey Road</a>, {usd(PEPPER, 'mofi')} for <a href={to(PEPPER, 'mofi')}>Sgt. Pepper’s</a> and {usd(REVOLVER, 'mofi')} for <a href={to(REVOLVER, 'mofi')}>Revolver</a>. They look lovely, but none of them is a pick in our guides. Reviewers preferred cheaper copies of the first two, and we found no review of the third.</dd></div>
+        <div><dt>Capitol’s Revolver</dt><dd><a href={to(REVOLVER, 'capitol')}>Three songs are missing</a>, all of them sung by John Lennon.</dd></div>
+        <div><dt>Introducing… The Beatles with “Stereo” on the cover</dt><dd>Most copies marked that way are counterfeits. Another giveaway on some fakes is that George Harrison’s shadow is missing on the right of the photo. <Cites list={cites('wiki-intro')} /></dd></div>
+      </dl>
+    </section>
+
+    <section aria-labelledby="rest-h">
+      <h2 id="rest-h">Three more albums, in brief</h2>
+      <p class="prose">We haven’t written full guides to these yet, so treat this as a starting point.</p>
+      <div class="rest">
+        <div>
+          <h3>Rubber Soul</h3>
+          <p>A new Giles Martin mix came out in October 2026, and Fremer calls it “the best of the lot”. <Cites list={cites('ta-rubber')} /> The single LP is about $30. <Cites list={cites('ttl-rubber')} /> For mono, Analog Planet thought the 2014 LP was “everything one could hope for”, very close to an original. <Cites list={cites('ap-rubber')} /></p>
+        </div>
+        <div>
+          <h3>Magical Mystery Tour</h3>
+          <p>The US stereo LP has three songs in fake stereo: “Penny Lane”, “Baby You’re a Rich Man” and “All You Need Is Love”. The German Hör Zu LP, SHZE 327, has all three in real stereo. <Cites list={cites('ap-mmt', 'atb-mmt')} /> In mono, Analog Planet says the box set reissue “absolutely kills” the original US copy. <Cites list={cites('ap-mmt')} /></p>
+        </div>
+        <div>
+          <h3>Let It Be</h3>
+          <p>Stereo only, like Abbey Road. <Cites list={cites('yokono')} /> The Vinyl District gave the 2021 remix box a B+. It found the new mix rich and detailed, clearing up some of the original’s muddiness, but would have liked it cut from tape. <Cites list={cites('vd-lib')} /></p>
+        </div>
+      </div>
+      <p><a class="btn" href="/request-a-guide/">Ask for one of these next</a></p>
+    </section>
+
+    <section aria-labelledby="faq-h">
+      <h2 id="faq-h">Questions about Beatles vinyl</h2>
+      <dl class="faq">
+        {faq.map((f) => <div><dt id={faqId(f.q)}>{f.q}</dt><dd>{f.a}{f.c && <> <Cites list={cites(...f.c)} /></>}</dd></div>)}
+      </dl>
+    </section>
+
+    <section class="src" aria-labelledby="src-h">
+      <h2 id="src-h" class="small-h">Sources</h2>
+      <p class="fine">Picks, prices and pressing details for the four albums come from their guides, which list their own sources: {rows.map((r, i) => <>{i > 0 && ', '}<a href={`/best-pressing/${r.slug}/#sources`}>{r.short}</a></>)}. We haven’t heard every copy ourselves. <a href="/best-pressing/how-we-pick/">How we pick</a>. Album covers from Apple Music.</p>
+      <ol class="sources">{sources.map((s) => <li id={`src-${s.id}`}><a href={s.url}>{s.title}</a>. {s.publisher}.</li>)}</ol>
+    </section>
+  </article>
+</Base>
+
+<style>
+  .ar section{margin-top:88px}
+  .ar a:hover{color:var(--accent)}
+  h2{font-family:var(--serif);font-weight:600;font-size:clamp(1.8rem,3.6vw,2.6rem);line-height:1.08;letter-spacing:-.015em;margin:0 0 20px;max-width:27ch}
+  h3{font-family:var(--serif);font-weight:600;font-size:1.3rem;line-height:1.2;margin:0 0 6px}
+  .prose{max-width:66ch;margin:0 0 20px}
+
+  .hero{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:56px;align-items:end;padding:36px 0 40px}
+  .hero h1{font-family:var(--serif);font-weight:600;font-size:clamp(2.9rem,7vw,5.6rem);line-height:.93;letter-spacing:-.03em;margin:0;max-width:9ch}
+  .deck{font-family:var(--serif);font-size:clamp(1.15rem,1.7vw,1.35rem);line-height:1.42;margin:0 0 16px}
+  .byline{font-size:.88rem;color:var(--muted);margin:0}
+  .byline a{color:var(--fg);font-weight:600}
+
+  .shelf{list-style:none;margin:0;padding:0 0 22px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;border-bottom:2px solid var(--fg)}
+  .shelf a{display:block;text-decoration:none}
+  .shelf img{display:block;width:100%;height:auto;aspect-ratio:1;background:#ddd;margin-bottom:12px;box-shadow:0 0 0 1px var(--line)}
+  .shelf strong{display:block;font-family:var(--serif);font-weight:600;font-size:1.3rem;line-height:1.2}
+  .shelf span{display:block;margin-top:2px;line-height:1.4;font-size:.82rem;color:var(--muted)}
+
+  .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:56px;align-items:start}
+  .split p{max-width:64ch;margin:0 0 16px}
+  .split .lead{font-family:var(--serif);font-size:clamp(1.2rem,2vw,1.45rem);line-height:1.42}
+  .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:48px;max-width:980px}
+  .two p{margin:0 0 20px}
+
+  .mix{width:100%;border-collapse:collapse;margin-top:20px}
+  .mix caption{caption-side:bottom;text-align:left;font-size:.82rem;color:var(--muted);padding-top:12px}
+  .mix thead th{text-align:left;font-family:var(--serif);font-size:1.15rem;font-weight:600;padding:0 24px 10px 0}
+  .mix thead tr{border-bottom:1px solid var(--fg)}
+  .mix tbody tr{border-bottom:1px solid var(--line)}
+  .mix tbody th,.mix tbody td{vertical-align:top;text-align:left;padding:20px 24px 20px 0}
+  .mix tbody th{width:31%;font-weight:400}
+  .mix tbody th a{font-family:var(--serif);font-weight:600;font-size:1.3rem;line-height:1.2;text-decoration:none}
+  .mix tbody th p{margin:6px 0 0;font-size:.9rem;line-height:1.5;color:var(--muted);max-width:32ch}
+  .copy{margin:0 0 14px;line-height:1.4;font-size:.96rem}
+  .copy:last-child{margin-bottom:0}
+  .copy a{font-weight:600;text-decoration:none}
+  .copy a:hover{text-decoration:underline}
+  .copy span{display:block;font-size:.88rem;color:var(--muted)}
+  .copy.is-pick a{box-shadow:inset 0 -.45em 0 rgba(184,58,38,.2)}
+  .copy em{display:block;font-style:normal;font-weight:600;font-size:.84rem;color:var(--accent)}
+  .none{margin:0;font-size:.9rem;color:var(--muted)}
+
+  .labels{background:var(--paper);margin-inline:calc(50% - 50vw);padding:64px 20px 48px}
+  .labels-in{max-width:1140px;margin:0 auto}
+  .label-row{list-style:none;margin:32px 0 36px;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:22px}
+  .label-row svg{display:block;width:100%;max-width:170px;height:auto;margin-bottom:14px}
+  .label-row h3{font-size:1.08rem;margin:0}
+  .label-row p{margin:0;font-size:.88rem;line-height:1.5}
+  .label-row .when{color:var(--muted);margin-bottom:6px}
+  .pl{font:700 21px var(--sans);letter-spacing:.5px}
+  .emi{font:700 13px var(--sans)}
+
+  .skips{margin:0}
+  .skips div{padding:0 0 18px;margin:0 0 18px;border-bottom:1px solid var(--line)}
+  .skips div:last-child{border-bottom:0}
+  .skips dt{font-family:var(--serif);font-weight:600;font-size:1.25rem;line-height:1.25;margin-bottom:4px}
+  .skips dd{margin:0;max-width:64ch}
+
+  .rest{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px;margin:28px 0 30px}
+  .rest p{margin:0;font-size:.98rem}
+
+  .faq{margin:0;columns:2;column-gap:56px}
+  .faq div{break-inside:avoid;margin:0 0 28px}
+  .faq dt{font-family:var(--serif);font-size:1.2rem;font-weight:600;line-height:1.25;margin:0 0 6px;scroll-margin-top:80px}
+  .faq dd{margin:0}
+  .small-h{font-size:1.3rem;margin-bottom:10px}
+  .src .fine{max-width:80ch;margin:0 0 18px}
+  .sources{columns:2 300px;column-gap:36px;padding-left:20px;font-size:.84rem;margin:0}
+  .sources li{margin:0 0 8px;break-inside:avoid;scroll-margin-top:80px}
+  .sources li:target{background:var(--paper)}
+
+  @media (max-width:960px){.label-row{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:34px}}
+  @media (max-width:800px){
+    .ar section{margin-top:64px}
+    .hero{grid-template-columns:minmax(0,1fr);gap:20px;padding:20px 0 28px}
+    .split,.two,.rest{grid-template-columns:minmax(0,1fr);gap:12px}
+    .split,.two{gap:0}
+    .rest{gap:26px}
+    .shelf{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 16px}
+    .faq{columns:1}
+    .mix,.mix tbody,.mix tr,.mix tbody th,.mix tbody td,.mix caption{display:block;width:auto}
+    .mix thead{display:none}
+    .mix tbody tr{padding:22px 0;border-bottom:0;border-top:1px solid var(--fg)}
+    .mix tbody th,.mix tbody td{padding:0}
+    .mix tbody th p{max-width:none;margin-bottom:12px}
+    .mix tbody td{display:grid;grid-template-columns:7.2rem minmax(0,1fr);gap:14px;padding:10px 0;border-top:1px solid var(--line)}
+    .mix tbody td::before{content:attr(data-mix);font-size:.84rem;color:var(--muted);line-height:1.6}
+  }
+  @media (max-width:560px){.label-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 18px}.labels{padding-block:48px 36px}}
+</style>

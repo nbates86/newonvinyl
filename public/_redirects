@@ -1,8 +1,10 @@
 # The site used to list new releases week by week. Those pages are gone; send old links home.
+# Artist pages now live at /artists/<slug>/, so never add a /artists/* rule here.
 /week/* / 301
 /weeks/ / 301
 /release/* / 301
 /album/* / 301
+/artist/the-beatles/ /artists/the-beatles/ 301
 /artist/* / 301
 /artists/ / 301
 /label/* / 301
