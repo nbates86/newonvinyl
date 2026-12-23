@@ -110,7 +110,7 @@ export const markGroups: MarkGroup[] = [
     intro: 'These describe how the record was made, not who made it.',
     marks: [
       { mark: ['DMM'], name: 'Direct Metal Mastering', text: 'The master was cut into copper instead of a soft lacquer. It dates from the early 1980s on, so a DMM copy of a 1970s album is a reissue.', re: /\bDMM\b/, credit: /./, sources: ['matrix'] },
-      { mark: ['RE-1', 'RE'], name: 'A revised side', text: 'Often a sign that the side was cut again. The recut can happen before release, so it doesn’t rule out a first pressing.', re: /\bRE-?\d\b/, refs: [['taylor-swift-1989', 'us-2022'], ['taylor-swift-speak-now', 'us-2023'], ['joni-mitchell-blue', 'us-1971']] },
+      { mark: ['RE-1', 'RE'], name: 'A revised side', text: 'Often a sign that the side was cut again. The recut can happen before release, so it doesn’t rule out a first pressing.', re: /\bRE-?\d\b/, refs: [['taylor-swift-1989', 'us-2022'], ['taylor-swift-speak-now', 'us-2023'], ['joni-mitchell-blue', 'us-1971'], ['stan-getz-joao-gilberto-getz-gilberto', 'us-stereo-re1']] },
     ],
   },
 ];
