@@ -20,6 +20,7 @@ const path = Astro.url.pathname;
 const here = (p: string) => (path === p || (p !== '/' && path.startsWith(p)) ? 'page' : undefined);
 const mainLinks = [
   { name: 'Guides', href: '/best-pressing/', on: path !== '/best-pressing/how-we-pick/' ? here('/best-pressing/') : undefined },
+  { name: 'Identify a pressing', href: '/identify-vinyl-pressing/', on: here('/identify-vinyl-pressing/') },
   { name: 'How we pick', href: '/best-pressing/how-we-pick/', on: here('/best-pressing/how-we-pick/') },
   { name: 'About', href: '/about/', on: here('/about/') },
   { name: 'Request a guide', href: '/request-a-guide/', on: here('/request-a-guide/') },
@@ -99,6 +100,7 @@ const year = new Date().getUTCFullYear();
           <h2>New On Vinyl</h2>
           <ul>
             <li><a href="/about/">About</a></li>
+            <li><a href="/identify-vinyl-pressing/">Identify a pressing</a></li>
             <li><a href="/best-pressing/how-we-pick/">How we pick</a></li>
             <li><a href="/request-a-guide/">Request a guide</a></li>
             <li><a href="/report-a-mistake/">Report a mistake</a></li>
