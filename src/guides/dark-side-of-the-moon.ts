@@ -28,7 +28,7 @@ export const darkSide: Guide = {
     { id: 'guthrie-2016', year: '2016', name: 'The 2016 Pink Floyd Records reissue', who: 'James Guthrie, Joel Plante and Bernie Grundman', text: 'The band\'s own reissue, cut by Bernie Grundman. Widely available and the best of the copies sold new today.' },
     { id: 'guthrie-2023', year: '2023', name: 'The 50th anniversary remaster', who: 'James Guthrie, Joel Plante and Bernie Grundman', text: 'A new remaster for the 50th anniversary box set, later sold as a single LP and also cut by Bernie Grundman. The one review we cite is lukewarm; owners like it more.' },
   ],
-  checked: '2026-12-22',
+  checked: '2026-12-23',
   published: '2026-12-20',
   answer:
     'The best-sounding Dark Side of the Moon on vinyl is the 2003 30th anniversary LP, cut all-analog by Doug Sax and Kevin Gray, but it is out of print, so you will be buying it used. If you want a new copy, buy the 2016 Pink Floyd Records reissue (PFRLP8, about $31) rather than the 2023 50th anniversary LP. If you want an original, look for a UK Harvest SHVL 804 with a solid blue prism on the label and A-2 and B-2 in the runout.',
@@ -123,7 +123,7 @@ export const darkSide: Guide = {
       catno: 'PFRLP8',
       country: 'EU',
       mastering: 'James Guthrie, Joel Plante and Bernie Grundman (cut by Grundman)',
-      source: 'Sold as "remastered from the original analogue tapes"; one reviewer suspects a digital step',
+      source: 'Digital file of a new remaster made from the original analogue tapes',
       plant: 'Record Industry (the Netherlands), for European copies',
       format: '1 × 180 g LP, gatefold, two posters and two stickers',
       price: 'About $31 new',
@@ -131,7 +131,7 @@ export const darkSide: Guide = {
       verdictText: 'Best new copy',
       identify: ['Catalog PFRLP8 on the label, and "BG" for Bernie Grundman in the runout', 'Barcode 888751842519, or 5099902987613 on European copies', 'Sticker reading "remastered from the original analogue tapes"'],
       notes: 'The European barcode is the same one used on the 2011 reissue, so check the label or runout. VinylReviews scored it 3.5 out of 5 for sound and 5 for pressing quality.',
-      sources: ['vr-2016', 'aw-2022', 'dg-2016', 'dg-2011', 'ttl-2016'],
+      sources: ['vr-2016', 'aw-2022', 'dg-2016', 'dg-2011', 'ttl-2016', 'sde-2016'],
       buy: [
         { shop: 'turntablelab', url: TTL_16 },
         { shop: 'amazon', query: 'Pink Floyd Dark Side of the Moon vinyl PFRLP8' },
@@ -368,7 +368,8 @@ export const darkSide: Guide = {
     { id: 'bd-2003', title: '30th anniversary vinyl release', publisher: 'Brain Damage', url: 'https://www.brain-damage.co.uk/dark-side-of-the-moon-sacd/album-promotion-and-vinyl-release.html', kind: 'data', date: '2003' },
     { id: 'ttl-2016', title: 'The Dark Side of the Moon 180g LP (2016)', publisher: 'Turntable Lab', url: TTL_16, kind: 'data' },
     { id: 'ttl-2023', title: 'The Dark Side of the Moon 50th Anniversary 180g LP', publisher: 'Turntable Lab', url: TTL_23, kind: 'data' },
+    { id: 'sde-2016', title: 'Pink Floyd vinyl mastering confirmed', publisher: 'Super Deluxe Edition', url: 'https://newsite.superdeluxeedition.com/?p=123486', kind: 'expert' },
   ],
-  changelog: [{ date: '2026-12-20', text: 'First published.' }, { date: '2026-12-22', text: 'Rechecked the facts against Discogs. Corrected first pressing values, the 2023 cutting credit, the 2011 pressing plants and how to tell a first pressing, and added used prices.' }],
+  changelog: [{ date: '2026-12-20', text: 'First published.' }, { date: '2026-12-22', text: 'Rechecked the facts against Discogs. Corrected first pressing values, the 2023 cutting credit, the 2011 pressing plants and how to tell a first pressing, and added used prices.' }, { date: '2026-12-23', text: 'Corrected the source of the 2016 reissue: it was cut from the digital file of the new remaster, not directly from tape.' }],
   related: ['Wish You Were Here', 'Animals', 'The Wall'],
 };

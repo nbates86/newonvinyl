@@ -1,0 +1,79 @@
+---
+// Frame for the pages in src/pages/artists/: title, album row, questions and sources.
+// The advice in between is written for each artist and goes in the slot.
+import '../styles/artist.css';
+import Base from './Base.astro';
+import Cites from '../components/Cites.astro';
+import { artistUrl, type ArtistPage } from '../artists';
+import { guide, citer, type Row, type PageSource } from '../artists/book';
+import { faqId, spoken } from '../guides/seo';
+import { AUTHOR } from '../lib/author';
+import { SITE_URL, SITE_NAME } from '../lib/site';
+import { faqLd, ORG_ID, PERSON_ID, WEBSITE_ID } from '../lib/ld';
+
+interface Props {
+  page: ArtistPage; deck: string; rows: Row[]; sameAs: string[]; sources: PageSource[];
+  faq: { q: string; a: string; c?: string[] }[];
+  /** Slug of the guide whose cover stands for the page when it is shared. */
+  cover: string;
+}
+const { page, deck, rows, sameAs, sources, faq, cover } = Astro.props;
+const cites = citer(sources);
+const fmt = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+const url = SITE_URL + artistUrl(page.slug);
+const jsonld = [
+  {
+    '@context': 'https://schema.org', '@type': 'Article', headline: page.title, description: page.description, url, mainEntityOfPage: url, inLanguage: 'en',
+    image: rows.map((r) => guide(r.slug).cover.url), datePublished: page.published, dateModified: page.checked,
+    author: { '@type': 'Person', '@id': PERSON_ID, name: AUTHOR.name, url: SITE_URL + '/about/' },
+    publisher: { '@type': 'Organization', '@id': ORG_ID, name: SITE_NAME, url: SITE_URL + '/' },
+    isPartOf: { '@id': WEBSITE_ID },
+    about: { '@type': 'MusicGroup', name: page.name, sameAs },
+    citation: sources.map((s) => s.url),
+  },
+  {
+    '@context': 'https://schema.org', '@type': 'ItemList', name: `${spoken(page.name)} pressing guides`,
+    itemListElement: rows.map((r, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE_URL}/best-pressing/${r.slug}/`, name: `Best pressing of ${guide(r.slug).album}` })),
+  },
+  faqLd(faq.map((f) => [f.q, f.a])),
+];
+---
+<Base title={page.title} bareTitle description={page.description} type="article" author={AUTHOR.name} modified={page.checked} image={guide(cover).cover.url} jsonld={jsonld}
+  crumbs={[{ name: 'Guides', href: '/best-pressing/' }, { name: page.name, href: artistUrl(page.slug) }]}>
+  <article class="ar">
+    <header class="hero">
+      <h1>{page.link}</h1>
+      <div>
+        <p class="deck">{deck}</p>
+        <p class="byline">By <a href="/about/">{AUTHOR.name}</a>, updated <time datetime={page.checked}>{fmt(page.checked)}</time></p>
+      </div>
+    </header>
+
+    <ul class={`shelf of-${rows.length}`}>
+      {rows.map((r) => {
+        const g = guide(r.slug);
+        return (
+          <li><a href={`/best-pressing/${r.slug}/`}>
+            <img src={g.cover.url.replace('1000x1000bb', '600x600bb')} alt={`${g.album} album cover`} width="600" height="600" />
+            <strong>{r.short}</strong><span>{g.year}, {g.pressings.length} pressings compared</span>
+          </a></li>
+        );
+      })}
+    </ul>
+
+    <slot />
+
+    <section aria-labelledby="faq-h">
+      <h2 id="faq-h">Questions about {spoken(page.name)} vinyl</h2>
+      <dl class="faq">
+        {faq.map((f) => <div><dt id={faqId(f.q)}>{f.q}</dt><dd>{f.a}{f.c && <> <Cites list={cites(...f.c)} /></>}</dd></div>)}
+      </dl>
+    </section>
+
+    <section class="src" aria-labelledby="src-h">
+      <h2 id="src-h" class="small-h">Sources</h2>
+      <p class="fine">Picks, prices and pressing details come from our album guides, which list their own sources: {rows.map((r, i) => <>{i > 0 && ', '}<a href={`/best-pressing/${r.slug}/#sources`}>{r.short}</a></>)}. We haven’t heard every copy ourselves. <a href="/best-pressing/how-we-pick/">How we pick</a>. Album covers from Apple Music.</p>
+      <ol class="sources">{sources.map((s) => <li id={`src-${s.id}`}><a href={s.url}>{s.title}</a>. {s.publisher}.</li>)}</ol>
+    </section>
+  </article>
+</Base>
