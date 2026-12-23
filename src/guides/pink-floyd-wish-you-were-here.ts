@@ -35,7 +35,7 @@ export const wishYouWereHere: Guide = {
     { id: 'grundman-2016', year: '2016', name: 'The Pink Floyd Records reissue', who: 'Bernie Grundman, James Guthrie and Joel Plante', text: 'The band\'s own reissue, credited as remastered from the original analogue tapes and cut by Bernie Grundman ("BG" in the runout). The copy most shops sell today.' },
     { id: 'anniv-2025', year: '2025', name: 'The 50th anniversary pressings', who: 'Bernie Grundman (lacquers), James Guthrie', text: 'Grundman cut the vinyl for the 50th anniversary box, pressed at Memphis Record Pressing for North America and Optimal for the rest of the world. Coloured single LPs followed.' },
   ],
-  checked: '2026-12-21',
+  checked: '2026-12-23',
   published: '2026-12-21',
   answer:
     'For a new copy, buy the 2016 Pink Floyd Records reissue (PFRLP9, about $31), cut by Bernie Grundman and the best-rated LP still in print. For a used copy, a 1975 US Columbia PC 33453 costs about $35 and some listeners prefer it to every reissue. The original to hunt is the 1975 UK Harvest SHVL 814 with A-1 and B-3 stamped in the runout, at a Discogs median of about $73.',
@@ -95,7 +95,7 @@ export const wishYouWereHere: Guide = {
       catno: 'PFRLP9 (US barcode 888751842618)',
       country: 'US / EU',
       mastering: 'Bernie Grundman, James Guthrie and Joel Plante',
-      source: 'Credited as the original analogue tapes',
+      source: 'Digital file of a new remaster made from the original analogue tapes',
       plant: 'Record Industry, Netherlands',
       format: '1 × 180 g LP, black shrink wrap with sticker, postcard',
       price: 'About $31 new',
@@ -108,7 +108,7 @@ export const wishYouWereHere: Guide = {
         'Some labels have a printing error where the Sony barcode is missing',
       ],
       notes: 'Discogs members rate it 4.85 out of 5 from 2,506 ratings, a score that covers the album as well as the pressing. Acoustic Sounds buyers give it 4.3 out of 5; most mention quiet vinyl, a few got noisy copies.',
-      sources: ['discogs-2016', 'vr-2016', 'as-2016', 'pf-50'],
+      sources: ['discogs-2016', 'vr-2016', 'as-2016', 'pf-50', 'sde-2016'],
       discogs: DG_2016,
       buy: [
         { shop: 'acousticsounds', url: AS_16 },
@@ -333,7 +333,8 @@ export const wishYouWereHere: Guide = {
     { id: 'ttl-3lp', title: 'Wish You Were Here 50th anniversary 3-LP', publisher: 'Turntable Lab', url: TTL_3LP, kind: 'data' },
     { id: 'rv-japan', title: 'Wish You Were Here, sealed Japanese first press SOPO 100', publisher: 'RareVinyl', url: 'https://uk.rarevinyl.com/products/pink-floyd-wish-you-were-here-1st-sealed-japanese-vinyl-lp-album-record-sopo100-688012', kind: 'dealer' },
     { id: '45w-sopo', title: 'Wish You Were Here, CBS/Sony SOPO 100', publisher: '45worlds', url: 'https://mail.45worlds.com/vinyl/album/sopo100', kind: 'data' },
+    { id: 'sde-2016', title: 'Pink Floyd vinyl mastering confirmed', publisher: 'Super Deluxe Edition', url: 'https://newsite.superdeluxeedition.com/?p=123486', kind: 'expert' },
   ],
-  changelog: [{ date: '2026-12-21', text: 'First published.' }],
+  changelog: [{ date: '2026-12-21', text: 'First published.' }, { date: '2026-12-23', text: 'Corrected the source of the 2016 reissue: it was cut from the digital file of the new remaster, not directly from tape.' }],
   related: ['Dark Side of the Moon', 'Animals', 'The Wall'],
 };

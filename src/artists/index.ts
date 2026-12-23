@@ -21,6 +21,24 @@ export const artistPages: ArtistPage[] = [
     published: '2026-12-23',
     checked: '2026-12-23',
   },
+  {
+    slug: 'pink-floyd',
+    name: 'Pink Floyd',
+    link: 'The best Pink Floyd vinyl pressings',
+    title: 'Best Pink Floyd Vinyl Pressings: Which Copies to Buy',
+    description: 'Which Pink Floyd vinyl should you buy? UK and US originals against the 2016 reissues, how to tell two editions with one barcode apart, and what to skip.',
+    published: '2026-12-23',
+    checked: '2026-12-23',
+  },
+  {
+    slug: 'taylor-swift',
+    name: 'Taylor Swift',
+    link: 'The best Taylor Swift vinyl pressings',
+    title: 'Best Taylor Swift Vinyl Pressings: Which to Buy',
+    description: 'Which Taylor Swift vinyl should you buy? Original or Taylor’s Version, which colors are the same record at a higher price, and how to spot a bootleg.',
+    published: '2026-12-23',
+    checked: '2026-12-23',
+  },
 ];
 
 export const artistPage = (slug: string) => artistPages.find((a) => a.slug === slug);

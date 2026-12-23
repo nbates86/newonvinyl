@@ -1,0 +1,35 @@
+---
+import { guide, to, usd, bestPick, type Row } from '../artists/book';
+interface Props { rows: Row[]; cols: { key: string; name: string }[]; caption: string }
+const { rows, cols, caption } = Astro.props;
+---
+<table class="mix">
+  <caption>{caption}</caption>
+  <thead><tr><td></td>{cols.map((c) => <th scope="col">{c.name}</th>)}</tr></thead>
+  <tbody>
+    {rows.map((r) => (
+      <tr>
+        <th scope="row"><a href={`/best-pressing/${guide(r.slug).slug}/`}>{r.short}</a><p>{r.say}</p></th>
+        {cols.map((c) => {
+          const cell = r.cells[c.key];
+          return (
+            <td data-mix={c.name}>
+              <div>
+                {typeof cell === 'string' ? <p class="none">{cell}</p> : cell.map((x) => {
+                  const pick = bestPick(r.slug, x.id);
+                  return (
+                    <p class={pick ? 'copy is-pick' : 'copy'}>
+                      <a href={to(r.slug, x.id)}>{x.name}</a>
+                      <span>{x.price ?? `about ${usd(r.slug, x.id)} ${x.how ?? ''}`.trim()}</span>
+                      {pick && <em>{pick.title}</em>}
+                    </p>
+                  );
+                })}
+              </div>
+            </td>
+          );
+        })}
+      </tr>
+    ))}
+  </tbody>
+</table>

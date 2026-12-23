@@ -27,14 +27,14 @@ export const theWall: Guide = {
     { id: 'japan-1979', year: '1979', name: 'The Japanese CBS/Sony pressing', who: 'CBS/Sony, Japan', text: 'Japan\'s first issue (40AP 1750~1) came with an obi and Japanese liner notes. Who cut its lacquers, and from what tape, is not documented.' },
     { id: 'cbs-halfspeed', year: 'c. 1982', name: 'The CBS Mastersound half-speed', who: 'CBS, half-speed mastered', text: 'An audiophile edition in Columbia\'s Mastersound series (HC2 46183), sold as a half-speed mastered reissue of PC2 36183.' },
     { id: 'tml-2012', year: '2012', name: 'The 2012 "Why Pink Floyd" reissue', who: 'Cut at The Mastering Lab ("TML-M"), from James Guthrie\'s remaster', text: 'The 180 g EMI reissue from the 2011 and 2012 campaign, pressed at Optimal in Germany. Out of print.' },
-    { id: 'grundman-2016', year: '2016', name: 'The Pink Floyd Records reissue', who: 'Bernie Grundman, James Guthrie and Joel Plante', text: 'The band\'s own reissue, remastered from the original analogue tapes and cut by Bernie Grundman ("BG" in the runout). The copy most shops sell today.' },
+    { id: 'grundman-2016', year: '2016', name: 'The Pink Floyd Records reissue', who: 'Bernie Grundman, James Guthrie and Joel Plante', text: 'The band\'s own reissue, remastered from the original analogue tapes, then cut by Bernie Grundman from the digital file of that remaster ("BG" in the runout). The copy most shops sell today.' },
   ],
-  checked: '2026-12-21',
+  checked: '2026-12-23',
   published: '2026-12-21',
   answer:
     'The best pressing of The Wall to buy new is the 2016 Pink Floyd Records 2LP (PFRLP11), remastered from the original analogue tapes and cut by Bernie Grundman, at about $37 to $50. For an original, both the 1979 UK Harvest SHDW 411 and the US Columbia PC2 36183 were mastered at Doug Sax\'s Mastering Lab ("TML" in the runout). The US copies are the bargain, at a Discogs median of about $45.',
   intro: [
-    'The Wall is a double album with a simple history on vinyl. The first pressings in Britain and America were mastered at the same Los Angeles studio, a 2012 EMI reissue came and went, and since 2016 the band\'s own label has sold a Bernie Grundman cut from the analogue tapes. Mobile Fidelity never issued it on vinyl.',
+    'The Wall is a double album with a simple history on vinyl. The first pressings in Britain and America were mastered at the same Los Angeles studio, a 2012 EMI reissue came and went, and since 2016 the band\'s own label has sold a Bernie Grundman cut of a new remaster. Mobile Fidelity never issued it on vinyl.',
     'Magazine reviews of Wall pressings are scarce, so this guide leans on Discogs runout and credit data, buyer reviews and collector discussion, and says so where the evidence is thin. We have not heard every version ourselves, so each claim links to where it comes from.',
   ],
   picks: [
@@ -42,7 +42,7 @@ export const theWall: Guide = {
       kind: 'best',
       title: 'Best new copy',
       pressing: 'pfr-2016',
-      oneLine: '2016 Pink Floyd Records 2LP, cut by Bernie Grundman from the analogue tapes',
+      oneLine: '2016 Pink Floyd Records 2LP, cut by Bernie Grundman from the band\'s own remaster',
       why: [
         'Remastered from the original analogue tapes by James Guthrie, Joel Plante and Bernie Grundman, with "BG" etched in every side of the runout.',
         'Discogs members rate the European pressing 4.77 out of 5 from 4,378 ratings, a score that covers the album as well as the pressing.',
@@ -89,7 +89,7 @@ export const theWall: Guide = {
       catno: 'PFRLP11 (barcode 5099902988313 in Europe, 888751842816 in the US)',
       country: 'Europe and US',
       mastering: 'Bernie Grundman, James Guthrie and Joel Plante',
-      source: 'Original analogue tapes',
+      source: 'Digital file of a new remaster made from the original analogue tapes',
       plant: 'Record Industry (Netherlands)',
       format: '2 × 180 g LP, gatefold, printed inner sleeves',
       price: 'About $37 to $50 new',
@@ -102,7 +102,7 @@ export const theWall: Guide = {
         'Transparent "Pink Floyd The Wall" sticker on the shrink; inner sleeves marked PFRLP11-1 and PFRLP11-2',
       ],
       notes: 'Discogs members rate the US pressing 4.78 out of 5 from 2,799 ratings. Acoustic Sounds reviewers give it 3.8 stars from five reviews; one called it "far superior" to the EMI remaster, another found the vocals "slightly muffled or muddy" in places, and one said their copy was "clean and flat".',
-      sources: ['discogs-pfr-eu', 'discogs-pfr-us', 'as-2016', 'md-2016'],
+      sources: ['discogs-pfr-eu', 'discogs-pfr-us', 'as-2016', 'md-2016', 'sde-2016'],
       discogs: DG_PFR_EU,
       buy: [
         { shop: 'musicdirect', url: MD_2016 },
@@ -264,8 +264,8 @@ export const theWall: Guide = {
     },
     {
       q: 'Is the 2016 Wall reissue analog?',
-      a: 'Its credits say it was remastered from the original analogue tapes by James Guthrie, Joel Plante and Bernie Grundman, and Grundman cut the lacquers. It is the version sold new in most shops.',
-      sources: ['discogs-pfr-eu', 'md-2016'],
+      a: 'Not all the way through. James Guthrie, Joel Plante and Bernie Grundman remastered it from the original analogue tapes, but the label told Super Deluxe Edition that the vinyl was cut from the digital file of that remaster, not directly from tape. For an analogue original, look for a 1979 copy.',
+      sources: ['discogs-pfr-eu', 'md-2016', 'sde-2016'],
     },
     {
       q: 'Which Wall vinyl is in stores now?',
@@ -291,7 +291,8 @@ export const theWall: Guide = {
     { id: 'as-2016', title: 'The Wall 2016 reissue product page and customer reviews', publisher: 'Acoustic Sounds', url: AS_2016, kind: 'data' },
     { id: 'md-2016', title: 'The Wall 180 g 2LP product page', publisher: 'Music Direct', url: MD_2016, kind: 'data' },
     { id: 'dr-mofi', title: 'The Wall, Mobile Fidelity UDCD 2-537 gold CD', publisher: 'Dynamic Range Database', url: 'https://dr.loudness-war.info/album/view/81971', kind: 'data' },
+    { id: 'sde-2016', title: 'Pink Floyd vinyl mastering confirmed', publisher: 'Super Deluxe Edition', url: 'https://newsite.superdeluxeedition.com/?p=123486', kind: 'expert' },
   ],
-  changelog: [{ date: '2026-12-21', text: 'First published.' }],
+  changelog: [{ date: '2026-12-21', text: 'First published.' }, { date: '2026-12-23', text: 'Corrected the source of the 2016 reissue: it was cut from the digital file of the new remaster, not directly from tape.' }],
   related: ['The Dark Side of the Moon', 'Wish You Were Here', 'Animals'],
 };

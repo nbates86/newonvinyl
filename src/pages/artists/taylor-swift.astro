@@ -1,0 +1,216 @@
+---
+import Artist from '../../layouts/Artist.astro';
+import Cites from '../../components/Cites.astro';
+import CopyTable from '../../components/CopyTable.astro';
+import { artistPage } from '../../artists';
+import { to, usd, total, citer, type Row } from '../../artists/book';
+
+const page = artistPage('taylor-swift')!;
+const SPEAK = 'taylor-swift-speak-now';
+const N1989 = 'taylor-swift-1989';
+const REP = 'taylor-swift-reputation';
+const FOLK = 'taylor-swift-folklore';
+const MID = 'taylor-swift-midnights';
+
+const rows: Row[] = [
+  {
+    slug: SPEAK, short: 'Speak Now',
+    cells: {
+      buy: [{ id: 'us-2010', name: '2010 US, black', how: 'used' }, { id: 'us-2023', name: '2023 US repress, black' }],
+      tv: [{ id: 'tv-orchid', name: 'Orchid or Lilac, 3 LP' }],
+      extra: [{ id: 'rsd-2018', name: '2018 Record Store Day smoke', how: 'used' }],
+    },
+    say: 'The odd one out: cut at Masterdisk in New York. Every later album here was first cut at Sterling Sound.',
+  },
+  {
+    slug: N1989, short: '1989',
+    cells: {
+      buy: [{ id: 'us-2014', name: '2014 US, black', how: 'used' }, { id: 'us-2022', name: 'US repress, black' }],
+      tv: [{ id: 'tv-optimal', name: 'Crystal Skies Blue, 2 LP' }],
+      extra: [{ id: 'rsd-2018', name: '2018 Record Store Day pink', how: 'used' }],
+    },
+    say: 'On the 2014 album, look for “RJ STERLING” on all four sides.',
+  },
+  {
+    slug: REP, short: 'reputation',
+    cells: {
+      buy: [{ id: 'pd-repress', name: 'Picture disc repress', price: 'about CA$57 when in stock' }],
+      tv: 'Not re-recorded',
+      extra: [{ id: 'orange-2017', name: '2017 FYE orange', price: 'from $3,700 sealed' }],
+    },
+    say: 'Picture discs are noisier than plain vinyl. The orange set avoids that, at a price few will pay.',
+  },
+  {
+    slug: FOLK, short: 'folklore',
+    cells: {
+      buy: [{ id: 'mpo-2020', name: '2020 brown marbled, France', how: 'used' }, { id: 'beige-current', name: 'Beige', how: 'new' }],
+      tv: 'Not needed',
+      extra: [{ id: 'gz-2020', name: '2020 brown, Czech Republic', how: 'used' }],
+    },
+    say: 'The first pressing is also one of the cheapest. It has “RKS” on all four sides.',
+  },
+  {
+    slug: MID, short: 'Midnights',
+    cells: {
+      buy: [{ id: 'jade', name: 'Jade Green', how: 'used' }, { id: 'mahogany', name: 'Mahogany', how: 'used' }],
+      tv: 'Not needed',
+      extra: [{ id: 'lav-precision', name: '2023 Canadian Lavender', how: 'used' }],
+    },
+    say: 'One cut for every color. Take the cheapest one you like the look of.',
+  },
+];
+const cols = [
+  { key: 'buy', name: 'Copy to buy' },
+  { key: 'tv', name: 'Taylor’s Version' },
+  { key: 'extra', name: 'Same cut, higher price' },
+];
+const both1989 = total([N1989, 'us-2014'], [N1989, 'tv-optimal']);
+
+// Seven editions of Midnights, cheapest first. Two colors each: the vinyl and its marbling.
+const swatches = [
+  { id: 'mahogany', name: 'Mahogany', note: 'France', a: '#5A2E1E', b: '#8A5236' },
+  { id: 'moonstone', name: 'Moonstone Blue', note: 'Czech Republic', a: '#5C7FA8', b: '#A9C0D6' },
+  { id: 'blood-moon', name: 'Blood Moon', note: 'France', a: '#C4552B', b: '#E79A63' },
+  { id: 'lav-optimal', name: 'Lavender', note: 'Germany', a: '#A58FC4', b: '#D3C6E4' },
+  { id: 'jade', name: 'Jade Green', note: 'France', a: '#4F8068', b: '#9DBFA8' },
+  { id: 'lav-precision', name: 'Lavender', note: 'Canada', a: '#A58FC4', b: '#D3C6E4' },
+  { id: 'japan-obi', name: 'Moonstone Blue', note: 'with Japanese obi strip', a: '#5C7FA8', b: '#A9C0D6' },
+];
+
+const sources = [
+  { id: 'npr', title: 'Taylor Swift buys back her master recordings', publisher: 'NPR', url: 'https://www.npr.org/2025/05/30/nx-s1-5418039/taylor-swift-masters-rights-big-machine' },
+  { id: 'myvd', title: 'Taylor Swift completionism: every pressing, with runouts', publisher: 'My Vinyl Discography', url: 'https://sites.google.com/view/myvinyldiscography/vinyl-research/taylor-swift-completionism' },
+  { id: 'rsd', title: 'Record Store Day vs bootlegs', publisher: 'My Vinyl Discography', url: 'https://sites.google.com/view/myvinyldiscography/vinyl-research/ts-x-record-store-day/rsd-vs-bootlegs' },
+  { id: 'copper', title: 'Colored vinyl: eye candy, but is it ear candy?', publisher: 'Copper Magazine (J.I. Agnew)', url: 'https://www.psaudio.com/blogs/copper/colored-vinyl-eye-candy-but-is-it-ear-candy' },
+  { id: 'rv-red', title: 'Red (original version), black vinyl', publisher: 'RareVinyl.com', url: 'https://au.rarevinyl.com/products/taylor-swift-red-sealed-uk-2-lp-vinyl-record-double-00843930007103-768235' },
+  { id: 'clash', title: 'Just Played: a column about vinyl records', publisher: 'Clash (Gareth James)', url: 'https://www.clashmusic.com/?p=15917' },
+  { id: 'lobf', title: 'Taylor Swift fans confused by Red (Taylor’s Version) LPs pressed at 45rpm', publisher: 'The Line of Best Fit', url: 'https://thelineofbestfit.com/news/latest-news/taylor-swift-fans-confused-by-red-taylors-version-lps-pressed-at-45rpm' },
+  { id: 'ta-ttpd', title: 'The Tortured Poets Department, review', publisher: 'Tracking Angle (Malachi Lui)', url: 'https://trackingangle.com/music/taylor-swift-tortured-poets-department-review-vinyl' },
+  { id: 'variety', title: 'The Life of a Showgirl vinyl variants', publisher: 'Variety', url: 'https://variety.com/2025/music/news/taylor-swift-vinyl-baby-thats-show-business-showgirl-variants-1236495315' },
+];
+const cites = citer(sources);
+
+const faq = [
+  { q: 'Which Taylor Swift vinyl sounds the best?', a: 'We couldn’t find a proper listening comparison of these pressings, so be wary of anyone who sounds certain. What we can show is who cut each record and where it was pressed. On that evidence we favor copies cut by one engineer on every side, such as the 2014 US 1989 and the 2020 French folklore.' },
+  { q: 'Do different colors of Taylor Swift vinyl sound different?', a: 'Usually not by much. Pigment and marbling raise the background noise a little, but one record engineer writes that for pop the difference between good black and good colored records would stay inaudible to most listeners. Picture discs are the exception, because of the way they are made.', c: ['copper'] },
+  { q: 'Which Taylor Swift albums come on black vinyl?', a: 'The first five: Taylor Swift, Fearless, Speak Now, Red and 1989. We found no official black pressing of reputation, folklore or Midnights, so be suspicious if someone offers you one.', c: ['myvd', 'rv-red'] },
+  { q: 'Is Taylor’s Version vinyl better than the original?', a: `They are different recordings, so it comes down to which performance you prefer. On price there is little in it: 1989 is about ${usd(N1989, 'us-2014')} for a 2014 US copy and ${usd(N1989, 'tv-optimal')} for Taylor’s Version. We found no review comparing the two on vinyl.` },
+  { q: 'Why is reputation so expensive on vinyl?', a: `It is often out of stock. A first-run picture disc sells for about ${usd(REP, 'pd-2017')} on Discogs, but the represses use the same cut, so wait for a restock if you can.` },
+];
+---
+<Artist page={page} rows={rows} sources={sources} faq={faq} cover={N1989}
+  deck="There’s always another color. Most of the time it’s the same record underneath, so choose the recording first and let the price decide the rest."
+  sameAs={['https://en.wikipedia.org/wiki/Taylor_Swift', 'https://musicbrainz.org/artist/20244d07-534f-4eff-b4d4-930878889970']}>
+
+    <section class="split" aria-labelledby="first-h">
+      <h2 id="first-h">Which Taylor Swift record should you buy first?</h2>
+      <div>
+        <p class="lead"><a href={`/best-pressing/${N1989}/`}>1989</a>. You can have the 2014 album and Taylor’s Version for about ${both1989} together, and decide for yourself which one you play.</p>
+        <p>Next, <a href={`/best-pressing/${FOLK}/`}>folklore</a>. The <a href={to(FOLK, 'mpo-2020')}>first French pressing</a> is our pick and sells for about {usd(FOLK, 'mpo-2020')}, less than the copy in shops now.</p>
+        <p>Leave <a href={`/best-pressing/${REP}/`}>reputation</a> until you see a restock. Picture discs are the noisiest way to press a record, and used ones are priced for collectors.</p>
+      </div>
+    </section>
+
+    <section class="band" aria-labelledby="color-h">
+      <div class="band-in">
+        <h2 id="color-h">One record, seven prices</h2>
+        <p class="prose">Every one of these is <a href={`/best-pressing/${MID}/`}>Midnights</a>, made from the same cut by Ryan Smith at Sterling Sound. The plant and the color change. The music in the groove doesn’t.</p>
+        <ul class="sw">
+          {swatches.map((s, i) => (
+            <li><a href={to(MID, s.id)}>
+              <svg viewBox="0 0 200 200" aria-hidden="true">
+                <defs>
+                  <filter id={`m${i}`} x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".012 .03" numOctaves="3" seed={i + 3} /><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  3.2 0 0 0 -1.3" result="n" /><feFlood flood-color={s.b} /><feComposite in2="n" operator="in" /></filter>
+                  <clipPath id={`c${i}`}><circle cx="100" cy="100" r="99" /></clipPath>
+                </defs>
+                <circle cx="100" cy="100" r="99" fill={s.a} />
+                <g clip-path={`url(#c${i})`}><rect width="200" height="200" filter={`url(#m${i})`} /></g>
+                {[90, 80, 70, 60, 50].map((r) => <circle cx="100" cy="100" r={r} fill="none" stroke="#000" stroke-opacity=".12" />)}
+                <circle cx="100" cy="100" r="34" fill="#FFFDF2" /><circle cx="100" cy="100" r="5" fill="#111" />
+              </svg>
+              <strong>{usd(MID, s.id)}</strong>
+              <span class="nm">{s.name}</span>
+              <span>{s.note}</span>
+            </a></li>
+          ))}
+        </ul>
+        <p class="fine">Typical Discogs sale prices. The discs are drawings, so the real colors will differ.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="tv-h">
+      <h2 id="tv-h">The original or Taylor’s Version?</h2>
+      <div class="two">
+        <p>Four of the first six albums were re-recorded: Fearless, Red, Speak Now and 1989. For years the case for buying the new ones was that Swift owned them. In May 2025 she bought back the originals as well, so you can now choose with your ears. <Cites list={cites('npr')} /></p>
+        <p>They aren’t remasters. They’re new performances with extra songs, mastered by different people. If you learned an album by heart on the first recording, buy that one. reputation and the debut never got a new version, and everything from Lover on was hers from the start.</p>
+      </div>
+      <CopyTable rows={rows} cols={cols} caption="Typical prices in US dollars unless marked. The last column shows editions that share a cut with a cheaper copy, sometimes with one side redone." />
+    </section>
+
+    <section class="split" aria-labelledby="marks-h">
+      <h2 id="marks-h">Four sets of initials to look for</h2>
+      <div>
+        <p>Stickers and colors tell you which edition you have. The letters etched near the label tell you who cut it, which matters most on later represses, where sides by different people get mixed.</p>
+        <dl class="ini">
+          <div><dt class="chips"><span>RKS STERLING</span></dt><dd>Ryan Smith. On folklore, Midnights, reputation, and the Taylor’s Versions of Speak Now and 1989.</dd></div>
+          <div><dt class="chips"><span>RJ STERLING</span></dt><dd>Ray Janos. On all four sides of a 2014 US 1989.</dd></div>
+          <div><dt class="chips"><span>JN-H</span></dt><dd>Joe Nino-Hernes, also at Sterling. Usually the sign of a side that was cut again for a repress. Nothing suggests it’s worse.</dd></div>
+          <div><dt class="chips"><span>MASTERDISK SH AD</span></dt><dd>Scott Hull and Alex DeTurk. On the 2010 Speak Now.</dd></div>
+        </dl>
+        <p>Not sure where to look? <a href="/identify-vinyl-pressing/">Here’s how to read a runout</a>.</p>
+      </div>
+    </section>
+
+    <section class="split" aria-labelledby="fake-h">
+      <h2 id="fake-h">How to spot a bootleg</h2>
+      <div>
+        <p>The 2018 Record Store Day editions can sell for hundreds of dollars, so they get copied. The real ones are numbered. The bootlegs described by one careful collector are not. <Cites list={cites('rsd')} /></p>
+        <dl class="skips">
+          <div><dt>Red, clear vinyl</dt><dd>Real copies have the 16-song album and barcode 843930034673. The fake’s sticker promises a “Deluxe Version Including Six Bonus Tracks”. <Cites list={cites('rsd')} /></dd></div>
+          <div><dt>Taylor Swift, clear and turquoise</dt><dd>Real copies have barcode 843930034642 and no Universal logo. The fake has the logo and no barcode. <Cites list={cites('rsd')} /></dd></div>
+          <div><dt>Speak Now, smoke</dt><dd>A gold bootleg turns up with six bonus tracks. The <a href={to(SPEAK, 'rsd-2018')}>real one</a> is smoke-colored in the US, brown from the Czech Republic, and has the normal track list. <Cites list={cites('rsd')} /></dd></div>
+          <div><dt>reputation on clear vinyl</dt><dd>Anything with <a href={to(REP, 'unofficial')}>catalog number BMRCO0600G</a> is unofficial. The real picture disc is BMRCO0600F.</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section aria-labelledby="rest-h">
+      <h2 id="rest-h">Four more records, in brief</h2>
+      <p class="prose">We haven’t written full guides to these yet, so treat this as a starting point.</p>
+      <div class="rest four">
+        <div>
+          <h3>Fearless (Taylor’s Version)</h3>
+          <p>Three LPs. Clash heard “only a few bursts of minor surface noise” and called it “a marked improvement” on the folklore and evermore vinyl. <Cites list={cites('clash')} /></p>
+        </div>
+        <div>
+          <h3>Red (Taylor’s Version)</h3>
+          <p>Four LPs that play at 45 rpm. If the voice sounds low and slow, change the speed on your turntable. The record is fine. <Cites list={cites('lobf')} /></p>
+        </div>
+        <div>
+          <h3>The Tortured Poets Department</h3>
+          <p>Tracking Angle’s copy was flat and nearly silent, but its reviewer found the vinyl “more claustrophobic than the digital master”. <Cites list={cites('ta-ttpd')} /></p>
+        </div>
+        <div>
+          <h3>The Life of a Showgirl</h3>
+          <p>More colors, same songs: the packaging changes and the track list doesn’t. The orange standard edition is the one to get unless you collect them. <Cites list={cites('variety')} /></p>
+        </div>
+      </div>
+      <p><a class="btn" href="/request-a-guide/">Ask for one of these next</a></p>
+    </section>
+</Artist>
+
+<style>
+  .sw{list-style:none;margin:32px 0 20px;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:20px}
+  .sw a{display:block;text-decoration:none}
+  .sw svg{display:block;width:100%;max-width:170px;height:auto;margin-bottom:12px}
+  .sw strong{display:block;font-family:var(--serif);font-weight:600;font-size:1.7rem;line-height:1.1}
+  .sw span{display:block;font-size:.84rem;line-height:1.4;color:var(--muted)}
+  .sw .nm{color:var(--fg);font-weight:600;font-size:.92rem;margin-top:4px}
+  .ini{margin:26px 0}
+  .ini div{display:grid;grid-template-columns:180px minmax(0,1fr);gap:20px;padding:14px 0;border-top:1px solid var(--line)}
+  .ini dd{margin:0}
+  .rest.four{grid-template-columns:repeat(4,minmax(0,1fr));gap:32px}
+  @media (max-width:960px){.sw{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:30px}.rest.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media (max-width:800px){.rest.four{grid-template-columns:minmax(0,1fr);gap:26px}}
+  @media (max-width:560px){.sw{grid-template-columns:repeat(2,minmax(0,1fr))}.ini div{grid-template-columns:minmax(0,1fr);gap:8px}}
+</style>

@@ -5,6 +5,8 @@
 /release/* / 301
 /album/* / 301
 /artist/the-beatles/ /artists/the-beatles/ 301
+/artist/pink-floyd/ /artists/pink-floyd/ 301
+/artist/taylor-swift/ /artists/taylor-swift/ 301
 /artist/* / 301
 /artists/ / 301
 /label/* / 301

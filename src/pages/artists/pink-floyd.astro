@@ -1,0 +1,201 @@
+---
+import Artist from '../../layouts/Artist.astro';
+import Cites from '../../components/Cites.astro';
+import CopyTable from '../../components/CopyTable.astro';
+import { artistPage } from '../../artists';
+import { to, usd, total, citer, type Row } from '../../artists/book';
+
+const page = artistPage('pink-floyd')!;
+const MOON = 'pink-floyd-the-dark-side-of-the-moon';
+const WISH = 'pink-floyd-wish-you-were-here';
+const WALL = 'pink-floyd-the-wall';
+
+const rows: Row[] = [
+  {
+    slug: MOON, short: 'The Dark Side of the Moon',
+    cells: {
+      uk: [{ id: 'uk-early', name: 'Early Harvest repressing', how: 'used' }, { id: 'uk-first', name: 'Harvest first pressing', how: 'used' }],
+      us: [{ id: 'us-1973', name: '1973 Capitol', how: 'used' }],
+      pfr: [{ id: 'pfr-2016', name: 'PFRLP8', how: 'new' }],
+      sax: [{ id: 'saxgray-2003', name: '2003 LP, with Kevin Gray', how: 'used' }],
+    },
+    say: 'The one album where a used reissue beats everything else. The US original is the weak spot.',
+  },
+  {
+    slug: WISH, short: 'Wish You Were Here',
+    cells: {
+      uk: [{ id: 'uk-original', name: '1975 Harvest', how: 'used' }],
+      us: [{ id: 'us-original', name: '1975 Columbia', how: 'used' }],
+      pfr: [{ id: 'pfr-2016', name: 'PFRLP9', how: 'new' }],
+      sax: [{ id: 'sax-2011', name: '2011 LP', how: 'used' }],
+    },
+    say: 'Some listeners would take a clean US original over any reissue, and it costs half what a UK one does.',
+  },
+  {
+    slug: WALL, short: 'The Wall',
+    cells: {
+      uk: [{ id: 'uk-1979', name: '1979 Harvest', how: 'used' }],
+      us: [{ id: 'us-1979', name: '1979 Columbia', how: 'used' }],
+      pfr: [{ id: 'pfr-2016', name: 'PFRLP11', how: 'new' }],
+      sax: [{ id: 'emi-2012', name: '2012 LP, from Sax’s studio', how: 'used' }],
+    },
+    say: 'Both originals were mastered at the same Los Angeles studio, so buy on condition and price.',
+  },
+];
+const cols = [
+  { key: 'uk', name: 'UK original' },
+  { key: 'us', name: 'US original' },
+  { key: 'pfr', name: '2016 reissue' },
+  { key: 'sax', name: 'Doug Sax reissue' },
+];
+const newTotal = total([MOON, 'pfr-2016'], [WISH, 'pfr-2016'], [WALL, 'pfr-2016']);
+
+const sources = [
+  { id: 'sde', title: 'Pink Floyd vinyl mastering confirmed', publisher: 'Super Deluxe Edition', url: 'https://newsite.superdeluxeedition.com/?p=123486' },
+  { id: 'ap-piper', title: 'The Piper at the Gates of Dawn from Sony: first time on vinyl in two decades, but from tape?', publisher: 'Analog Planet (Michael Fremer)', url: 'https://analogplanet.com/node/120398' },
+  { id: 'ap-animals', title: 'Pink Floyd’s new Animals 2018 remix', publisher: 'Analog Planet (Mark Smotroff)', url: 'https://www.analogplanet.com/node/125016' },
+  { id: 'vd-animals', title: 'Graded on a Curve: Animals 2018 remix', publisher: 'The Vinyl District (Steve Matteo)', url: 'https://thevinyldistrict.com/storefront/graded-on-a-curve-pink-floyd-animals-2018-remix-lp-blu-ray' },
+  { id: 'as-animals', title: 'Animals (2018 remix) LP and customer reviews', publisher: 'Acoustic Sounds', url: 'https://store.acousticsounds.com/d/170070/Pink_Floyd-Animals-180_Gram_Vinyl_Record' },
+  { id: 'vrnl-animals', title: 'Animals, UK first issue', publisher: 'vinyl-records.nl', url: 'https://vinyl-records.nl/pink-floyd/pink-floyd-animals-gt-britain-1st-issue-pressing-vinyl-lp-album.html' },
+  { id: 'as-meddle', title: 'Meddle LP and customer reviews', publisher: 'Acoustic Sounds', url: 'https://store.acousticsounds.com/d/117622/Pink_Floyd-Meddle-180_Gram_Vinyl_Record' },
+  { id: 'otr-meddle', title: 'Meddle, all posts', publisher: 'The Skeptical Audiophile (Better Records, a dealer)', url: 'https://ontherecord.co/tag/pinkfmeddl/' },
+  { id: 'sde-8', title: 'Pink Floyd: 8-Tracks', publisher: 'Super Deluxe Edition', url: 'https://superdeluxeedition.com/news/pink-floyd-8-tracks/' },
+];
+const cites = citer(sources);
+
+const faq = [
+  { q: 'Are the 2016 Pink Floyd vinyl reissues analog?', a: 'Not all the way. They were remastered from the original analogue tapes, but the label confirmed that the records were cut from the digital file of that remaster. Buyers and reviewers still rate them well, and they are our best new copy of all three albums.', c: ['sde'] },
+  { q: 'What is the best-sounding pressing of The Dark Side of the Moon?', a: `The 2003 30th anniversary LP, cut all-analog by Doug Sax and Kevin Gray, is our pick at about ${usd(MOON, 'saxgray-2003')} used. The best copy you can buy new is the 2016 reissue, about ${usd(MOON, 'pfr-2016')}.` },
+  { q: 'How much are original Pink Floyd records worth?', a: `It depends almost entirely on the album. A UK first pressing of The Dark Side of the Moon sells for about ${usd(MOON, 'uk-first')}, while a UK original of Wish You Were Here is about ${usd(WISH, 'uk-original')} and The Wall about ${usd(WALL, 'uk-1979')}. These are Discogs medians, so clean and complete copies go for more.` },
+  { q: 'Are US pressings of Pink Floyd any good?', a: `Two out of three. The Wall was mastered in Los Angeles for both countries, and the US copy is cheaper at about ${usd(WALL, 'us-1979')}. Columbia’s own cut of Wish You Were Here has plenty of fans. The 1973 US Dark Side was cut from a copy tape, and reviewers disagree sharply about it.` },
+];
+---
+<Artist page={page} rows={rows} sources={sources} faq={faq} cover={MOON}
+  deck="Two engineers, Doug Sax and Bernie Grundman, are behind most of the Pink Floyd records worth buying. Learn their marks and you can shop for this band with confidence."
+  sameAs={['https://en.wikipedia.org/wiki/Pink_Floyd', 'https://musicbrainz.org/artist/83d91898-7763-47d7-b03b-b92132375c47']}>
+
+    <section class="split" aria-labelledby="first-h">
+      <h2 id="first-h">Which Pink Floyd album should you buy first?</h2>
+      <div>
+        <p class="lead"><a href={`/best-pressing/${WISH}/`}>Wish You Were Here</a>. A used US original is about {usd(WISH, 'us-original')} and the 2016 reissue about {usd(WISH, 'pfr-2016')} new, so you get a very good copy whichever way you go.</p>
+        <p><a href={`/best-pressing/${MOON}/`}>The Dark Side of the Moon</a> takes more thought. The version reviewers like best, the <a href={to(MOON, 'saxgray-2003')}>2003 LP</a>, is long out of print and runs about {usd(MOON, 'saxgray-2003')}. The 2016 copy at {usd(MOON, 'pfr-2016')} will do nicely while you look for one.</p>
+        <p>To buy all three new, get the 2016 editions. Together they come to about ${newTotal}.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="copies-h">
+      <h2 id="copies-h">Original or reissue?</h2>
+      <div class="two">
+        <p>Doug Sax ran the Mastering Lab in Los Angeles. The Wall was mastered there in 1979, and Sax came back to the band’s records in 2003 and 2011. Most of that work is out of print but easy to find used.</p>
+        <p>Bernie Grundman cut the 2016 series that fills the racks today. It was remastered from the original tapes, then cut from the digital file. <Cites list={cites('sde')} /> Grundman also cut the 50th anniversary editions of Dark Side and Wish You Were Here.</p>
+      </div>
+      <CopyTable rows={rows} cols={cols} caption="Prices are what a copy typically costs in US dollars." />
+    </section>
+
+    <section class="band" aria-labelledby="code-h">
+      <div class="band-in">
+        <h2 id="code-h">Same barcode, different record</h2>
+        <p class="prose">When the band’s own label replaced the 2011 and 2012 reissues, it kept some of the barcodes. European copies of Dark Side from 2011 and 2016 share one, and so do the 2012 and 2016 copies of The Wall. A listing that only gives the barcode can’t tell you which you’re getting, so ask for a photo of the runout.</p>
+        <div class="twins">
+          <div class="twin">
+            <p class="bar"><svg viewBox="0 0 190 54" aria-hidden="true">{[...'5099902987613509990298'].map((d, i) => <rect x={i * 8.6} width={1.6 + (Number(d) % 4) * 1.5} height="54" />)}</svg><span>5099902987613</span></p>
+            <h3>The Dark Side of the Moon</h3>
+            <dl>
+              <div><dt class="chips"><span>TML-M</span></dt><dd><a href={to(MOON, 'discovery-2011')}>2011, cut by Doug Sax</a>. About {usd(MOON, 'discovery-2011')} used.</dd></div>
+              <div><dt class="chips"><span>BG</span></dt><dd><a href={to(MOON, 'pfr-2016')}>2016, cut by Bernie Grundman</a>. About {usd(MOON, 'pfr-2016')} new, with PFRLP8 on the label.</dd></div>
+            </dl>
+          </div>
+          <div class="twin">
+            <p class="bar"><svg viewBox="0 0 190 54" aria-hidden="true">{[...'5099902988313509990298'].map((d, i) => <rect x={i * 8.6} width={1.6 + (Number(d) % 4) * 1.5} height="54" />)}</svg><span>5099902988313</span></p>
+            <h3>The Wall</h3>
+            <dl>
+              <div><dt class="chips"><span>TML-M</span></dt><dd><a href={to(WALL, 'emi-2012')}>2012, cut at the Mastering Lab</a>. About {usd(WALL, 'emi-2012')} used, with Harvest labels.</dd></div>
+              <div><dt class="chips"><span>BG</span></dt><dd><a href={to(WALL, 'pfr-2016')}>2016, cut by Bernie Grundman</a>. About {usd(WALL, 'pfr-2016')} new, with Pink Floyd Records labels.</dd></div>
+            </dl>
+          </div>
+        </div>
+        <p class="prose">You’ll also find TML on 1979 copies of The Wall. <a href="/identify-vinyl-pressing/">Our guide to identifying a pressing</a> shows where to look and what the other marks mean.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="inside-h">
+      <h2 id="inside-h">Check what’s inside the sleeve</h2>
+      <p class="prose">Pink Floyd albums came with extras, and sellers don’t always mention what has gone missing. A complete copy is worth paying more for. An incomplete one is a reason to bargain.</p>
+      <ul class="inside">
+        <li>
+          <svg viewBox="0 0 320 190" role="img" aria-label="Drawing of two posters and two stickers">
+            <rect x="8" y="14" width="104" height="150" fill="#111" /><path d="M26 118 60 60l34 58Z" fill="none" stroke="#FFFDF2" stroke-width="2" />
+            <rect x="92" y="28" width="104" height="150" fill="#2C4A46" /><path d="M100 150l32-46 32 46ZM146 150l20-28 20 28Z" fill="#8FB7A4" />
+            <rect x="214" y="30" width="92" height="62" rx="4" fill="#fff" stroke="#000" /><path d="M236 80l24-38 24 38Z" fill="#A87A12" />
+            <rect x="214" y="106" width="92" height="62" rx="4" fill="#fff" stroke="#000" /><path d="M226 156l18-30 18 30ZM260 156l14-24 16 24Z" fill="#B83A26" />
+          </svg>
+          <h3>The Dark Side of the Moon</h3>
+          <p>Two posters and two stickers. The 2016 reissue has them too, so make sure a “complete original” isn’t borrowing its extras.</p>
+        </li>
+        <li>
+          <svg viewBox="0 0 320 190" role="img" aria-label="Drawing of a black shrink-wrapped sleeve with a round sticker, a postcard and an inner sleeve">
+            <rect x="8" y="14" width="160" height="160" fill="#111" /><path d="M20 26l34-6M150 160l12-30" stroke="#666" stroke-width="2" /><circle cx="88" cy="94" r="34" fill="#7E9DB0" /><circle cx="88" cy="94" r="24" fill="none" stroke="#FFFDF2" stroke-width="2" />
+            <rect x="186" y="14" width="124" height="78" fill="#fff" stroke="#000" /><rect x="192" y="20" width="112" height="34" fill="#C7D8DF" /><rect x="192" y="54" width="112" height="32" fill="#5F8796" />
+            <rect x="186" y="104" width="70" height="70" fill="#E6DFC9" stroke="#000" />{[118, 128, 138, 148, 158].map((y) => <path d={`M196 ${y}h50`} stroke="#5E584F" stroke-width="2" />)}
+          </svg>
+          <h3>Wish You Were Here</h3>
+          <p>The sleeve was sold hidden in shrink wrap, black in the UK and blue in the US, with a round sticker. Look for the sticker, the postcard of the diver and the printed inner sleeve.</p>
+        </li>
+        <li>
+          <svg viewBox="0 0 320 190" role="img" aria-label="Drawing of a white brick sleeve with a clear title film lifting off it, and two inner sleeves">
+            <rect x="8" y="14" width="160" height="160" fill="#fff" stroke="#000" />
+            {[0, 1, 2, 3, 4, 5, 6, 7].map((r) => <><path d={`M8 ${14 + r * 20}h160`} stroke="#B9B2A0" />{[0, 1, 2, 3].map((c) => <path d={`M${(r % 2 ? 28 : 48) + c * 40} ${14 + r * 20}v20`} stroke="#B9B2A0" />)}</>)}
+            <path d="M62 44 154 30l10 74-92 14Z" fill="#CBDDE2" fill-opacity=".6" stroke="#000" stroke-dasharray="4 3" /><path d="M84 72l58-9M88 86l40-6" stroke="#B83A26" stroke-width="5" />
+            <rect x="196" y="14" width="96" height="96" fill="#E6DFC9" stroke="#000" /><rect x="214" y="78" width="96" height="96" fill="#D5CBAE" stroke="#000" />
+          </svg>
+          <h3>The Wall</h3>
+          <p>The title was printed on a clear film that peels off the white cover, so it is often gone. Some US copies had a paper insert instead. You should also get two printed inner sleeves.</p>
+        </li>
+      </ul>
+    </section>
+
+    <section class="split" aria-labelledby="skip-h">
+      <h2 id="skip-h">Where the extra money doesn’t help</h2>
+      <dl class="skips">
+        <div><dt>A Dark Side first pressing, if you only want the sound</dt><dd>The solid blue prism on the label takes a UK copy to about {usd(MOON, 'uk-first')}. An <a href={to(MOON, 'uk-early')}>early repressing</a> with A-3 in the runout is about {usd(MOON, 'uk-early')}.</dd></div>
+        <div><dt>The 2023 Dark Side</dt><dd>It costs <a href={to(MOON, 'pfr-2023')}>about the same as the 2016 LP</a>, and the one magazine review we found was lukewarm. Owners like it more than that, so there’s no need to replace one you have.</dd></div>
+        <div><dt>The audiophile half-speeds</dt><dd><a href={to(MOON, 'mfsl')}>Mobile Fidelity’s Dark Side</a> is very quiet but has boosted treble and bass, at about {usd(MOON, 'mfsl')}. CBS cut half-speed versions of <a href={to(WISH, 'cbs-halfspeed')}>Wish You Were Here</a> and <a href={to(WALL, 'cbs-halfspeed')}>The Wall</a>, and opinion is split on both.</dd></div>
+      </dl>
+    </section>
+
+    <section aria-labelledby="rest-h">
+      <h2 id="rest-h">Three more albums, in brief</h2>
+      <p class="prose">We haven’t written full guides to these yet, so treat this as a starting point.</p>
+      <div class="rest">
+        <div>
+          <h3>Animals</h3>
+          <p>The 2018 remix, about $30, is the easy choice. <Cites list={cites('as-animals')} /> Analog Planet called it “an improvement on the original editions in almost every way”, though two copies in a row had the same noise on side two. <Cites list={cites('ap-animals')} /> The Vinyl District gave it a B+. <Cites list={cites('vd-animals')} /> The first UK issue is Harvest SHVL 815, with A-2U and B-2U in the runout. <Cites list={cites('vrnl-animals')} /></p>
+        </div>
+        <div>
+          <h3>Meddle</h3>
+          <p>The current reissue is about $28, from the same Guthrie, Plante and Grundman team. <Cites list={cites('as-meddle')} /> The dealer Better Records gives its top marks to a British Harvest copy and finds the Mobile Fidelity “all mids and highs”. <Cites list={cites('otr-meddle')} /> We found no magazine comparison.</p>
+        </div>
+        <div>
+          <h3>The Piper at the Gates of Dawn</h3>
+          <p>Michael Fremer preferred the bass, dynamics and balance of the 2016 stereo reissue to a second UK pressing, but heard its top end hit a ceiling. <Cites list={cites('ap-piper')} /></p>
+        </div>
+      </div>
+      <p class="prose">One for fans of Animals: the 2026 compilation 8-Tracks has the full “Pigs on the Wing”, with a Snowy White guitar solo that had only been on the 8-track cartridge. <Cites list={cites('sde-8')} /></p>
+      <p><a class="btn" href="/request-a-guide/">Ask for one of these next</a></p>
+    </section>
+</Artist>
+
+<style>
+  .twins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin:32px 0}
+  .twin{background:var(--bg);padding:26px 28px 14px}
+  .bar{display:inline-block;margin:0 0 18px;font-family:var(--mono);font-size:.86rem;letter-spacing:.08em}
+  .bar svg{display:block;width:190px;height:54px;margin-bottom:4px}
+  .bar span{display:block;text-align:center}
+  .twin dl{margin:12px 0 0}
+  .twin dl div{display:grid;grid-template-columns:84px minmax(0,1fr);gap:14px;align-items:start;padding:14px 0;border-top:1px solid var(--line)}
+  .twin dd{margin:0;font-size:.96rem;line-height:1.5}
+  .inside{list-style:none;margin:32px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px}
+  .inside svg{display:block;width:100%;max-width:340px;height:auto;margin-bottom:18px}
+  .inside p{margin:0;font-size:.98rem}
+  @media (max-width:800px){.twins,.inside{grid-template-columns:minmax(0,1fr)}.twin{padding:22px 20px 8px}.inside svg{max-width:280px}}
+</style>
