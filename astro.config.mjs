@@ -1,8 +1,10 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import { guides } from './src/guides/index.ts';
+import { IDENTIFY_CHECKED } from './src/lib/marks.ts';
 
 const checked = new Map(guides.map((g) => [`/best-pressing/${g.slug}/`, g.checked]));
+checked.set('/identify-vinyl-pressing/', IDENTIFY_CHECKED);
 const newest = guides.map((g) => g.checked).sort().at(-1);
 
 export default defineConfig({

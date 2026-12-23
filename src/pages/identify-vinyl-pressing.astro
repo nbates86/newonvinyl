@@ -1,0 +1,400 @@
+---
+import Base from '../layouts/Base.astro';
+import Cites from '../components/Cites.astro';
+import { guides } from '../guides';
+import { markGroups, markSources, examples, IDENTIFY_CHECKED } from '../lib/marks';
+import { SITE_URL, SITE_NAME } from '../lib/site';
+import { AUTHOR } from '../lib/author';
+import { faqLd, ORG_ID, PERSON_ID, WEBSITE_ID, DEFAULT_IMAGE } from '../lib/ld';
+import { faqId } from '../guides/seo';
+
+const num = new Map(markSources.map((s, i) => [s.id, i + 1]));
+const cites = (...ids: string[]) => ids.map((id) => {
+  if (!num.has(id)) throw new Error(`identify page: unknown source ${id}`);
+  return { id, n: num.get(id)! };
+}).sort((a, b) => a.n - b.n);
+
+// Link to a pressing in a guide. Fails the build if the guide or pressing goes away.
+const to = (slug: string, id: string) => {
+  if (!guides.find((g) => g.slug === slug)?.pressings.some((p) => p.id === id)) throw new Error(`identify page: no pressing ${slug}#${id}`);
+  return `/best-pressing/${slug}/#p-${id}`;
+};
+
+const groups = markGroups.map((g) => ({ ...g, marks: g.marks.map((m) => ({ ...m, ex: examples(m) })) }));
+const SHOW = 4;
+
+// Real runouts, taken apart piece by piece.
+const reads = [
+  {
+    title: 'Rumours, a 1977 US copy', href: to('fleetwood-mac-rumours', 'us-original'),
+    parts: [
+      ['BSK-1-3010', 'Catalog number BSK 3010, side 1'],
+      ['LW2', 'Pressed at Capitol’s Los Angeles plant for Warner Bros.'],
+      ['F12', 'We can’t say for certain'],
+      ['KP', 'Cut by Ken Perry'],
+      ['MASTERED BY CAPITOL', 'Cut at Capitol’s studio'],
+    ],
+  },
+  {
+    title: 'The Wall, a 1979 US copy', href: to('pink-floyd-the-wall', 'us-1979'),
+    parts: [
+      ['PAL 36184', 'Matrix number for side one'],
+      ['1A', 'Which lacquer it came from'],
+      ['1S', 'Pressed at Columbia’s Santa Maria plant'],
+      ['TML-X', 'Cut at The Mastering Lab'],
+    ],
+  },
+  {
+    title: 'Fallen, the 2023 reissue', href: to('evanescence-fallen', 'remaster-2023'),
+    parts: [
+      ['CR00703-A', 'Catalog number, side A'],
+      ['STERLING', 'Cut at Sterling Sound'],
+      ['268961E1', 'Metal parts made by GZ Media, side one'],
+      ['MRP5224', 'Pressed at Memphis Record Pressing'],
+    ],
+  },
+];
+
+const faq: { q: string; a: string; c?: string[] }[] = [
+  { q: 'How do I know which pressing of a vinyl record I have?', a: 'Match four things to a listing: the catalog number on the spine and label, the full text in the runout on both sides, the label design, and the small print on the back cover. The runout usually settles it, because two pressings can share a sleeve and a barcode but still have different runouts.' },
+  { q: 'What is the runout or dead wax on a record?', a: 'It is the smooth band between the last song and the label. The numbers and initials scratched or stamped there were put there for the people making the record. They can show the matrix number, who cut the disc and where it was pressed.', c: ['matrix'] },
+  { q: 'Does A1 or -1 in the runout mean a first pressing?', a: 'No. It can mean the first cut of that side, but reissues that are cut again often restart at 1, and a first cut was sometimes rejected before release. Modern plants also use A1 in their own job numbers. You need the label and sleeve to agree before you call it a first pressing.', c: ['matrix'] },
+  { q: 'Does a barcode mean my record is a reissue?', a: 'It depends on when the album came out. Major US labels began printing barcodes on LPs in 1979 and the last of them started in 1983. A barcode on an album from 1975 means a later copy. On an album from 1985 it tells you nothing.', c: ['barcodes'] },
+  { q: 'Can I tell a pressing from the copyright date?', a: 'Not on its own. The date belongs to the recording or the artwork, so reissues often repeat the original year. Pearl Jam’s Ten says 1991 on US copies, but the first US LP came out in November 1994.' },
+  { q: 'Do I need both sides to match?', a: 'Read both. A single copy can pair an early side with a later one, or sides from two different plants. Some US copies of Rumours have one side from Los Angeles and the other from Jacksonville.' },
+];
+
+const albums = [...guides].sort((a, b) => a.artist.replace(/^The /, '').localeCompare(b.artist.replace(/^The /, '')) || a.year - b.year);
+const byArtist = albums.reduce<{ artist: string; items: typeof guides }[]>((acc, g) => {
+  const last = acc.at(-1);
+  if (last?.artist === g.artist) last.items.push(g); else acc.push({ artist: g.artist, items: [g] });
+  return acc;
+}, []);
+
+const markCount = groups.reduce((n, g) => n + g.marks.length, 0);
+const fmt = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+const path = '/identify-vinyl-pressing/';
+const url = SITE_URL + path;
+const title = 'How to Identify Your Vinyl Pressing: Runout Marks Explained';
+const description = 'Find out which pressing of a record you have. Where to look on the disc and sleeve, what the runout marks mean, and what doesn’t prove a first pressing.';
+const jsonld = [
+  {
+    '@context': 'https://schema.org', '@type': 'Article', headline: title, description, url, mainEntityOfPage: url, inLanguage: 'en',
+    image: DEFAULT_IMAGE, datePublished: '2026-12-23', dateModified: IDENTIFY_CHECKED,
+    author: { '@type': 'Person', '@id': PERSON_ID, name: AUTHOR.name, url: SITE_URL + '/about/' },
+    publisher: { '@type': 'Organization', '@id': ORG_ID, name: SITE_NAME, url: SITE_URL + '/' },
+    isPartOf: { '@id': WEBSITE_ID },
+    citation: markSources.map((s) => s.url),
+  },
+  faqLd(faq.map((f) => [f.q, f.a])),
+];
+---
+<Base title={title} bareTitle description={description} type="article" author={AUTHOR.name} modified={IDENTIFY_CHECKED} jsonld={jsonld}
+  crumbs={[{ name: 'Identify a pressing', href: path }]}>
+  <article class="id">
+    <header class="hero">
+      <div>
+        <p class="kicker">Field guide</p>
+        <h1>How to identify your vinyl pressing</h1>
+        <p class="deck">Tilt the record under a lamp and read the smooth band around the label. What’s scratched there, checked against the label and the sleeve, will usually tell you which pressing you have.</p>
+        <p class="byline">By <a href="/about/">{AUTHOR.name}</a>, updated <time datetime={IDENTIFY_CHECKED}>{fmt(IDENTIFY_CHECKED)}</time></p>
+        <p class="jump"><a href="#marks">Look up a mark</a><a href="#first">Is it a first pressing?</a><a href="#albums">Find your album</a></p>
+      </div>
+      <svg class="disc-fig" viewBox="0 0 520 430" role="img" aria-label="Close-up of a record. From the outside in: the grooves of the last song, the smooth runout with the text BSK-1-3010 LW2 F12 KP MASTERED BY CAPITOL scratched into it, and the label with the catalog number and side.">
+        <defs>
+          <clipPath id="crop"><rect width="520" height="430" rx="3" /></clipPath>
+          <radialGradient id="wax" cx="35%" cy="15%" r="90%"><stop offset="0" stop-color="#3a3a3a" /><stop offset="1" stop-color="#141414" /></radialGradient>
+          <path id="arc-song" d="M -40 450 A 300 300 0 0 1 560 450" />
+          <path id="arc-name" d="M 36 450 A 224 224 0 0 1 484 450" />
+          <path id="arc-etch" d="M 73 450 A 187 187 0 0 1 447 450" />
+        </defs>
+        <g clip-path="url(#crop)">
+          <rect width="520" height="430" fill="#0c0c0c" />
+          {[...Array(15)].map((_, i) => <circle cx="260" cy="450" r={266 + i * 15} fill="none" stroke="#262626" stroke-width="1.5" />)}
+          <circle cx="260" cy="450" r="256" fill="url(#wax)" stroke="#444" />
+          <circle cx="260" cy="450" r="150" fill="#B83A26" />
+          <circle cx="260" cy="450" r="142" fill="none" stroke="#FFFDF2" stroke-opacity=".45" />
+          <text class="zone"><textPath href="#arc-song" startOffset="50%" text-anchor="middle">Grooves of the last song</textPath></text>
+          <text class="zone strong"><textPath href="#arc-name" startOffset="50%" text-anchor="middle">The runout, or dead wax</textPath></text>
+          <text class="etch"><textPath href="#arc-etch" startOffset="50%" text-anchor="middle">BSK-1-3010 LW2 F12 KP MASTERED BY CAPITOL</textPath></text>
+          <g text-anchor="middle" fill="#FFFDF2">
+            <text x="260" y="350" class="lab-big">The label</text>
+            <text x="260" y="378" class="lab">Design, address, catalog number</text>
+            <text x="260" y="400" class="lab">BSK 3010 · Side 1</text>
+          </g>
+        </g>
+      </svg>
+    </header>
+
+    <section id="look" aria-labelledby="look-h">
+      <h2 id="look-h">Where to look on the record and the sleeve</h2>
+      <div class="look">
+        <svg class="sleeve-fig" viewBox="0 0 420 400" role="img" aria-label="The back of a record sleeve, with the spine on the left, the catalog number top right, a sticker, the track list, the small print bottom left and the barcode bottom right.">
+          <rect x="34" y="8" width="378" height="384" fill="#F3EEDC" stroke="#000" />
+          <rect x="8" y="8" width="26" height="384" fill="#000" />
+          <text transform="translate(26 200) rotate(-90)" text-anchor="middle" class="sp">SPINE   ·   BSK 3010</text>
+          <text x="396" y="38" text-anchor="end" class="s-strong">Catalog number</text>
+          <text x="396" y="58" text-anchor="end" class="s-mono">BSK 3010</text>
+          <text x="56" y="38" class="s-strong">Track list</text>
+          {[0, 1, 2, 3, 4, 5].map((i) => <rect x="56" y={52 + i * 18} width={[150, 118, 166, 132, 154, 108][i]} height="5" fill="#CFC6AC" />)}
+          <circle cx="318" cy="180" r="58" fill="#B83A26" />
+          <text x="318" y="176" text-anchor="middle" class="s-on">Sticker on</text>
+          <text x="318" y="196" text-anchor="middle" class="s-on">the shrink wrap</text>
+          <text x="56" y="310" class="s-strong">Small print</text>
+          <text x="56" y="332" class="s">© and ℗ dates</text>
+          <text x="56" y="351" class="s">Label address</text>
+          <text x="56" y="370" class="s">Made in…</text>
+          <text x="396" y="310" text-anchor="end" class="s-strong">Barcode</text>
+          <rect x="276" y="322" width="120" height="52" fill="#fff" />
+          {[...Array(24)].map((_, i) => <rect x={284 + i * 4.4} y="328" width={[1, 2.4, 1.6, 3][(i * 7) % 4]} height="40" />)}
+        </svg>
+        <dl class="places">
+          <div><dt>Runout</dt><dd>Copy down everything on both sides, including stray letters and symbols. Handwriting and machine stamps both count, and a phone camera with the light coming from one side helps.</dd></div>
+          <div><dt>Label</dt><dd>Record companies changed their label designs over the years. A Columbia LP with six “eye” logos dates from 1956 to 1962. The two-eye “360 Sound” label ran from 1962 to 1970, and the one after it lasted into the 1990s.<Cites list={cites('labels')} /></dd></div>
+          <div><dt>Spine and catalog number</dt><dd>This narrows the search faster than anything else. A reissue often gets a new number, though some keep the old one.</dd></div>
+          <div><dt>Small print</dt><dd>Look for the country, the company address and any mention of a record club. “Manufactured by RCA Music Service under license” means a club copy, as on this <a href={to('van-halen-van-halen', 'us-club')}>Van Halen</a>.</dd></div>
+          <div><dt>Barcode</dt><dd>In the US, CBS, A&amp;M, Capitol and Warner Bros. began using them in 1979, RCA in 1981, Elektra and Atlantic in 1982, and Motown in 1983. An older album with a barcode is a later copy.<Cites list={cites('barcodes')} /></dd></div>
+          <div><dt>Stickers and inserts</dt><dd>A sticker on the shrink wrap often names the edition or the country of pressing. Posters, lyric sheets and printed inner sleeves show whether an older copy is complete.</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section id="read" aria-labelledby="read-h">
+      <h2 id="read-h">How to read a runout</h2>
+      <p class="prose">Most runouts are a few short codes in a row. One is the matrix number, which identifies the side. The rest belong to the people and factories that made it. Here are three real ones.</p>
+      {reads.map((r) => (
+        <figure class="read">
+          <figcaption><a href={r.href}>{r.title}</a></figcaption>
+          <dl style={`--n:${r.parts.length}`}>{r.parts.map(([code, means]) => <div><dt>{code}</dt><dd>{means}</dd></div>)}</dl>
+        </figure>
+      ))}
+      <p class="prose">Notice that the last one names three companies. Cutting the disc, making the metal parts and pressing the vinyl are separate jobs, and today they often happen in different countries.</p>
+    </section>
+
+    <section id="marks" aria-labelledby="marks-h">
+      <h2 id="marks-h">What the marks in the runout mean</h2>
+      <p class="prose">These {markCount} marks turn up again and again. The links go to the exact pressing in our guides where you can see each one in use.</p>
+      <form class="lookup" hidden role="search">
+        <label for="mark-q">Type what your runout says</label>
+        <input id="mark-q" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ST-A-804517-A MASTERDISK RL SP" />
+        <p class="lookup-msg" role="status"></p>
+      </form>
+      {groups.map((grp) => (
+        <div class="grp" id={grp.id}>
+          <div class="grp-head"><h3>{grp.title}</h3><p>{grp.intro}</p></div>
+          <ul class="marks">
+            {grp.marks.map((m) => (
+              <li data-typed={m.typed} data-re={m.re?.source} data-flags={m.re?.flags}>
+                <p class="chips">{m.mark.map((x) => <span>{x}</span>)}</p>
+                <div>
+                  <h4>{m.name}</h4>
+                  <p>{m.text}{m.sources && <Cites list={cites(...m.sources)} />}</p>
+                  {m.ex.length > 0 && (
+                    <p class="seen">Seen on {m.ex.slice(0, SHOW).map(({ g, p }, i) => <>{i > 0 && ', '}<a href={`/best-pressing/${g.slug}/#p-${p.id}`}>{g.album}</a> ({p.year.match(/\d{4}/)?.[0] ?? 'undated'})</>)}</p>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+      <p class="fine">Where a mark has no footnote, we worked it out from the credits on the records linked beside it. Know one we’re missing? <a href="/report-a-mistake/">Tell us</a>.</p>
+    </section>
+
+    <section id="first" aria-labelledby="first-h">
+      <h2 id="first-h">Is it a first pressing? What doesn’t prove it</h2>
+      <div class="traps">
+        <div>
+          <h3>A “1” or “A1” in the runout</h3>
+          <p>Recuts for reissues often start again at 1, so the number alone proves nothing.<Cites list={cites('matrix')} /> On US Columbia records the letters are misread too. A former Columbia cutting engineer says 1A to 1F were all first cuttings, sent to different plants. A 1F is as early as a 1A.<Cites list={cites('columbia-code')} /></p>
+        </div>
+        <div>
+          <h3>The copyright date</h3>
+          <p>Reissues often repeat the original year. It works the other way as well: US copies of <a href={to('pearl-jam-ten', 'us-1994')}>Ten</a> say 1991, but the first US LP wasn’t sold until November 1994.</p>
+        </div>
+        <div>
+          <h3>A matching sleeve and barcode</h3>
+          <p>The US and European anniversary editions of <a href={to('marvin-gaye-whats-going-on', 'ume-us')}>What’s Going On</a> share a barcode but were cut by different engineers. Two versions of the <a href={to('pearl-jam-ten', 'single-urp')}>single-LP Ten</a> share the sleeve, catalog number and barcode. Only the runout separates them.</p>
+        </div>
+        <div>
+          <h3>An old number in the runout</h3>
+          <p>Lacquers and metal parts get reused. The 2013 <a href={to('nirvana-nevermind', 'geffen-2013')}>Nevermind</a> still shows the number of the 2009 edition it was made from, crossed out.</p>
+        </div>
+        <div>
+          <h3>What the sleeve says about the plant</h3>
+          <p>Sleeves get reused as well. The 2008 <a href={to('bill-evans-waltz-for-debby', 'sax-2008')}>Waltz for Debby</a> says it was pressed at RTI in California. The runout has the dashes of Pallas in Germany.</p>
+        </div>
+      </div>
+      <div class="emi">
+        <h3>UK EMI and Parlophone records tell you more</h3>
+        <p>On Beatles, Pink Floyd and other EMI pressings, turn the record until the matrix number is at the bottom. The number on the left is the “mother” your copy came from. The letters on the right are the stamper, in a code where each letter of GRAMOPHLTD stands for a digit.<Cites list={cites('emi', 'parlophone')} /></p>
+        <div class="gram" role="img" aria-label="G is 1, R is 2, A is 3, M is 4, O is 5, P is 6, H is 7, L is 8, T is 9, D is 0">
+          {'GRAMOPHLTD'.split('').map((l, i) => <span aria-hidden="true"><b>{l}</b>{(i + 1) % 10}</span>)}
+        </div>
+        <p>So “GD” is stamper 10. Low numbers on both the mother and the stamper mean an early copy of that cut. “1” with “G” is as early as that cut gets.</p>
+      </div>
+    </section>
+
+    <section id="match" aria-labelledby="match-h">
+      <h2 id="match-h">Find the exact match</h2>
+      <p class="prose">Search <a href="https://www.discogs.com/search/?type=release&amp;format_exact=Vinyl" rel="noopener">Discogs</a> for the catalog number, then open the versions from your country and compare the “Matrix / Runout” lines with yours. Small differences in spacing don’t matter. A different engineer, studio or plant does. If nothing matches, search for the runout text itself.</p>
+    </section>
+
+    <section id="albums" aria-labelledby="albums-h">
+      <h2 id="albums-h">Find your album</h2>
+      <p class="prose">For these {guides.length} albums we’ve done the matching for you. Each link opens a list of the main pressings, with runouts and sleeve details.</p>
+      <ul class="albums">
+        {byArtist.map((a) => <li><span>{a.artist}</span>{a.items.map((g) => <a href={`/best-pressing/${g.slug}/#identify`}>{g.album}</a>)}</li>)}
+      </ul>
+      <p class="prose">Not here? <a href="/request-a-guide/">Ask us to cover it</a>.</p>
+    </section>
+
+    <section id="faq" aria-labelledby="faq-h">
+      <h2 id="faq-h">Common questions</h2>
+      <dl class="faq">
+        {faq.map((f) => <div><dt id={faqId(f.q)}>{f.q}</dt><dd>{f.a}<Cites list={cites(...(f.c ?? []))} /></dd></div>)}
+      </dl>
+    </section>
+
+    <section id="sources" aria-labelledby="src-h">
+      <h2 id="src-h" class="small-h">Sources</h2>
+      <ol class="sources">
+        {markSources.map((s) => <li id={`src-${s.id}`}><a href={s.url}>{s.title}</a>. {s.publisher}.</li>)}
+      </ol>
+    </section>
+  </article>
+
+  <script>
+    // Runout lookup: keep the marks that appear in what the reader typed, or whose text mentions it.
+    const form = document.querySelector<HTMLFormElement>('.lookup');
+    const input = form?.querySelector('input');
+    const msg = form?.querySelector('.lookup-msg');
+    if (form && input && msg) {
+      const rows = [...document.querySelectorAll<HTMLLIElement>('.marks li')].map((li) => ({
+        li,
+        // Case is ignored here: people rarely type a runout in capitals.
+        re: li.dataset.re ? new RegExp(li.dataset.re, 'i') : null,
+        text: [...li.querySelectorAll('.chips span, h4')]
+          .map((e) => e.textContent!.toLowerCase()).join(' | ') + ` | ${li.dataset.typed ?? ''}`,
+      }));
+      const groups = [...document.querySelectorAll<HTMLElement>('.grp')];
+      const run = () => {
+        const q = input.value.trim();
+        const low = q.toLowerCase();
+        let n = 0;
+        for (const r of rows) {
+          const hit = !q || !!r.re?.test(q) || r.text.split(/[^\p{L}\p{N}*]+/u).includes(low) || (low.length > 2 && r.text.includes(low));
+          r.li.hidden = !hit;
+          if (hit) n++;
+        }
+        for (const g of groups) g.hidden = !g.querySelector('.marks li:not([hidden])');
+        msg.textContent = !q ? '' : n ? `${n} possible ${n === 1 ? 'match' : 'matches'}. Short codes can be a coincidence, so check them against the label and sleeve.` : 'No match. It may be a matrix number or a mark we haven’t covered. Try the initials or a single word.';
+      };
+      form.hidden = false;
+      form.addEventListener('submit', (e) => { e.preventDefault(); run(); });
+      input.addEventListener('input', run);
+      run();
+    }
+  </script>
+</Base>
+
+<style>
+  .id section{scroll-margin-top:80px;margin-top:80px}
+  .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:56px;align-items:center;padding:32px 0 0}
+  .hero h1{font-family:var(--serif);font-weight:600;font-size:clamp(2.6rem,5.2vw,4.3rem);line-height:.97;letter-spacing:-.025em;margin:0 0 20px}
+  .deck{font-family:var(--serif);font-size:clamp(1.15rem,1.7vw,1.32rem);line-height:1.42;margin:0 0 18px;max-width:38ch}
+  .byline{font-size:.88rem;color:var(--muted);margin:0 0 22px}
+  .byline a{color:var(--fg);font-weight:600}
+  .jump{display:flex;flex-wrap:wrap;gap:8px 22px;margin:0;font-weight:600;font-size:.95rem}
+  .jump a:hover,.id section a:hover{color:var(--accent)}
+  .disc-fig,.sleeve-fig{display:block;width:100%;height:auto}
+  .zone{font:500 17px var(--sans);fill:#cfcac0}
+  .zone.strong{font:600 23px var(--serif);fill:#FFFDF2}
+  .etch{font:500 16px var(--mono);fill:#e4e4e4;letter-spacing:.8px}
+  .lab-big{font:600 25px var(--serif)}
+  .lab{font:500 14px var(--sans)}
+
+  h2{font-family:var(--serif);font-weight:600;font-size:clamp(1.8rem,3.6vw,2.6rem);line-height:1.08;letter-spacing:-.015em;margin:0 0 18px;max-width:24ch}
+  h3{font-family:var(--serif);font-weight:600;font-size:1.3rem;line-height:1.2;margin:0 0 6px}
+  .prose{max-width:66ch;margin:0 0 20px}
+
+  .look{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:56px;align-items:start;margin-top:28px}
+  .sleeve-fig .sp{font:600 13px var(--sans);fill:#FFFDF2;letter-spacing:2px;white-space:pre}
+  .s-strong{font:600 18px var(--serif)}.s{font:400 14px var(--sans)}.s-mono{font:500 14px var(--mono)}
+  .s-on{font:600 14px var(--sans);fill:#FFFDF2}
+  .places{margin:0}
+  .places div{display:grid;grid-template-columns:130px 1fr;gap:20px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .places div:first-child{padding-top:0}
+  .places dt{font-weight:600;line-height:1.4}
+  .places dd{margin:0;font-size:.96rem;line-height:1.55}
+
+  .read{margin:0 0 30px}
+  .read figcaption{font-weight:600;margin-bottom:8px}
+  .read dl{display:grid;grid-template-columns:repeat(var(--n),auto);justify-content:start;margin:0}
+  .read dt{font-family:var(--mono);font-size:1rem;letter-spacing:.05em;color:#e4e4e4;background:#161616;padding:14px 22px 14px 16px;white-space:nowrap}
+  .read dd{margin:0;padding:10px 16px 0 16px;font-size:.88rem;line-height:1.4;color:var(--muted);max-width:24ch;border-left:1px solid var(--fg)}
+
+  .lookup{margin:0 0 12px;max-width:640px}
+  .lookup label{display:block;font-weight:600;margin-bottom:6px}
+  .lookup input{font:500 1rem var(--mono);width:100%;padding:13px 14px;border:1px solid var(--fg);border-radius:2px;background:#fff;color:var(--fg)}
+  .lookup input::placeholder{color:#8b8579}
+  .lookup input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  .lookup-msg{margin:8px 0 0;font-size:.9rem;color:var(--muted);min-height:1.5em}
+  .grp{display:grid;grid-template-columns:230px minmax(0,1fr);gap:44px;padding:28px 0 12px;border-top:1px solid var(--fg);margin-top:20px;scroll-margin-top:64px}
+  .grp[hidden],.marks li[hidden],.lookup[hidden]{display:none}
+  .grp-head p{font-size:.92rem;color:var(--muted);margin:0}
+  .marks{list-style:none;margin:0;padding:0}
+  .marks li{display:grid;grid-template-columns:190px minmax(0,1fr);gap:24px;padding:0 0 18px;margin:0 0 18px;border-bottom:1px solid var(--line)}
+  .marks li:last-child{border-bottom:0}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin:0;align-content:start}
+  .chips span{font-family:var(--mono);font-size:.84rem;letter-spacing:.04em;line-height:1.3;color:#e4e4e4;background:#161616;padding:6px 10px;border-radius:2px}
+  .marks h4{font-size:1.02rem;font-weight:600;margin:0 0 2px;line-height:1.4}
+  .marks li div p{margin:0;font-size:.96rem;line-height:1.55;max-width:62ch}
+  .marks li div .seen{font-size:.86rem;color:var(--muted);margin-top:5px}
+  .seen a{color:var(--fg)}
+
+  .traps{columns:2;column-gap:56px;margin-top:26px}
+  .traps div{break-inside:avoid;margin:0 0 28px}
+  .traps p{margin:0}
+  .emi{background:var(--paper);padding:30px 34px;margin-top:12px}
+  .emi p{max-width:70ch;margin:0}
+  .gram{display:flex;flex-wrap:wrap;gap:8px 0;margin:18px 0}
+  .gram span{display:grid;justify-items:center;min-width:46px;font-size:.95rem;color:var(--muted);border-left:1px solid #cfc6ac}
+  .gram span:last-child{border-right:1px solid #cfc6ac}
+  .gram b{font-family:var(--mono);font-size:1.3rem;color:var(--fg);line-height:1.3}
+
+  .albums{list-style:none;margin:26px 0;padding:0;columns:4 210px;column-gap:32px;font-size:.95rem}
+  .albums li{break-inside:avoid;margin:0 0 14px;line-height:1.4}
+  .albums span{display:block;font-size:.82rem;color:var(--muted)}
+  .albums a{display:block;font-weight:600;text-decoration:none;padding:2px 0}
+  .albums a:hover{text-decoration:underline}
+
+  .faq{margin:0;columns:2;column-gap:56px}
+  .faq div{break-inside:avoid;margin:0 0 26px}
+  .faq dt{font-family:var(--serif);font-size:1.2rem;font-weight:600;line-height:1.25;margin:0 0 6px;scroll-margin-top:80px}
+  .faq dd{margin:0}
+  .small-h{font-size:1.3rem}
+  .sources{columns:2 300px;column-gap:36px;padding-left:20px;font-size:.84rem;margin:0}
+  .sources li{margin:0 0 8px;break-inside:avoid;scroll-margin-top:80px}
+  .sources li:target{background:var(--paper)}
+
+  @media (max-width:860px){
+    .hero,.look{grid-template-columns:minmax(0,1fr);gap:30px}
+    .sleeve-fig{max-width:420px}
+    .grp{grid-template-columns:minmax(0,1fr);gap:20px}
+    .traps,.faq{columns:1}
+    .read dl{display:block}
+    .read dl div{display:grid;grid-template-columns:minmax(0,11.5rem) minmax(0,1fr)}
+    .read dt{font-size:.86rem;padding:10px 12px;white-space:normal}
+    .read dd{border-left:0;padding:9px 0 9px 14px;border-bottom:1px solid var(--line);max-width:none}
+  }
+  @media (max-width:560px){
+    .id section{margin-top:60px}
+    .hero{padding-top:18px}
+    .marks li{grid-template-columns:minmax(0,1fr);gap:8px}
+    .places div{grid-template-columns:minmax(0,1fr);gap:2px}
+    .emi{padding:22px 18px}
+    .gram span{min-width:20%}
+    .albums{columns:1}
+  }
+</style>
