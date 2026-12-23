@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import GuideCard from '../../components/GuideCard.astro';
 import { latestFirst } from '../../guides';
+import { artistPages, artistUrl } from '../../artists';
 import { SITE_URL } from '../../lib/site';
 const jsonld = [{
   '@context': 'https://schema.org', '@type': 'ItemList', name: 'Best vinyl pressings of classic albums',
@@ -14,6 +15,7 @@ const jsonld = [{
     <p class="kicker">The pressing guides</p>
     <h1>The best vinyl pressing of every album we've covered</h1>
     <p class="deck">Each guide compares every major pressing of one album, from the original to the latest reissue, and tells you which to buy new, which to hunt used and which to skip. <a href="/best-pressing/how-we-pick/">How we pick</a>.</p>
+    <p>Collecting one band? Start with {artistPages.map((a, i) => <>{i > 0 && ', '}<a href={artistUrl(a.slug)}>{a.link.charAt(0).toLowerCase() + a.link.slice(1)}</a></>)}.</p>
   </header>
   <div class="cards">{latestFirst.map((g) => <GuideCard g={g} />)}</div>
   <aside class="ask">

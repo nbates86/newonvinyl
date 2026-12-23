@@ -1,4 +1,5 @@
 import { latestFirst } from '../guides';
+import { artistPages, artistUrl } from '../artists';
 import { SITE_URL } from '../lib/site';
 export function GET() {
   const lines = [
@@ -8,6 +9,9 @@ export function GET() {
     '',
     '## Pressing guides',
     ...latestFirst.map((g) => `- [Best pressing of ${g.album} by ${g.artist}](${SITE_URL}/best-pressing/${g.slug}/): ${g.answer}`),
+    '',
+    '## Artists',
+    ...artistPages.map((a) => `- [${a.link}](${SITE_URL}${artistUrl(a.slug)}): ${a.description}`),
     '',
     '## Identifying a pressing',
     `- [How to identify your vinyl pressing](${SITE_URL}/identify-vinyl-pressing/): where to look on the record and sleeve, and what runout marks such as RL, STERLING, TML and a circled U mean`,

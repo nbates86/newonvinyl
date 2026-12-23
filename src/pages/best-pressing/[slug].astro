@@ -7,6 +7,7 @@ import { SITE_URL, SITE_NAME } from '../../lib/site';
 import { faqLd, ORG_ID, PERSON_ID, WEBSITE_ID } from '../../lib/ld';
 import ReportForm from '../../components/ReportForm.astro';
 import Cites from '../../components/Cites.astro';
+import { artistPage, artistUrl } from '../../artists';
 import { guideTitle, guideDescription, guideKeywords, faqId, spoken } from '../../guides/seo';
 
 export function getStaticPaths() {
@@ -38,6 +39,10 @@ const groups = [
   ...(strays.length ? [{ name: 'Copies to avoid', items: strays }] : []),
 ];
 
+// Artists with their own page get a link to it and to their other guides.
+const hub = artistPage(g.artistSlug);
+const siblings = hub ? guides.filter((x) => x.artistSlug === g.artistSlug && x.slug !== g.slug).sort((a, b) => a.year - b.year) : [];
+
 const title = guideTitle(g);
 const url = `${SITE_URL}/best-pressing/${g.slug}/`;
 const description = guideDescription(g);
@@ -68,7 +73,7 @@ const jsonld = [
 ];
 ---
 <Base title={title} description={description} jsonld={jsonld} image={g.cover.url} type="article" bareTitle author={g.author.name} modified={g.checked}
-  crumbs={[{ name: 'Guides', href: '/best-pressing/' }, { name: `${g.artist}: ${g.album}`, href: `/best-pressing/${g.slug}/` }]}>
+  crumbs={[{ name: 'Guides', href: '/best-pressing/' }, ...(hub ? [{ name: hub.name, href: artistUrl(hub.slug) }] : []), { name: hub ? g.album : `${g.artist}: ${g.album}`, href: `/best-pressing/${g.slug}/` }]}>
   <article class="pg">
     <header class="hero">
       <figure class="sleeve">
@@ -210,6 +215,14 @@ const jsonld = [
             {g.faq.map((f) => (<><dt id={faqId(f.q)}>{f.q}</dt><dd>{f.a} <Cites list={cites(f.sources)} /></dd></>))}
           </dl>
         </section>
+
+        {hub && (
+          <section id="more" aria-labelledby="more-h">
+            <p class="sec">More {spoken(g.artist)}</p>
+            <h2 id="more-h" class="q"><a href={artistUrl(hub.slug)}>{hub.link}</a></h2>
+            <p class="prose">What to buy first, and what holds true across the albums. We also have guides to {siblings.map((x, i) => <>{i > 0 && (i === siblings.length - 1 ? ' and ' : ', ')}<a href={`/best-pressing/${x.slug}/`}>{x.album}</a></>)}.</p>
+          </section>
+        )}
 
         <section id="reports" aria-labelledby="rep-h">
           <p class="sec">Collector reports</p>
